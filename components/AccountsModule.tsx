@@ -39,6 +39,7 @@ import {
   Monitor,
 } from "lucide-react";
 import OwnerMobileSnapshot from "@/components/OwnerMobileSnapshot";
+import { useTheme } from "@/context/ThemeContext";
 import {
   AccountTransaction,
   PortalWallet,
@@ -71,6 +72,76 @@ import { getEmployees, Employee } from "@/lib/services/employee.service";
 
 export type AccountsSubTab = "daybook" | "counter_pos" | "khata";
 export const VALID_SUBTABS: AccountsSubTab[] = ["daybook", "counter_pos", "khata"];
+
+/* ============================ KPI CARD ============================ */
+interface KpiCardProps {
+  label: string;
+  value: string;
+  icon: React.ReactNode;
+  color: "emerald" | "cyan" | "indigo" | "teal" | "red" | "amber";
+  sublabel: string;
+  trend?: string;
+  isDark: boolean;
+}
+
+const KPI_COLORS: Record<string, { bgLight: string; bgDark: string; borderLight: string; borderDark: string; iconLight: string; iconDark: string; textLight: string; textDark: string; subLight: string; subDark: string }> = {
+  emerald: {
+    bgLight: "bg-emerald-50", borderLight: "border-emerald-200", iconLight: "text-emerald-500", textLight: "text-emerald-900", subLight: "text-emerald-600/70",
+    bgDark: "bg-[#0e1625]/60", borderDark: "border-emerald-500/30", iconDark: "text-emerald-400", textDark: "text-white", subDark: "text-emerald-300/80",
+  },
+  cyan: {
+    bgLight: "bg-cyan-50", borderLight: "border-cyan-200", iconLight: "text-cyan-500", textLight: "text-cyan-900", subLight: "text-cyan-600/70",
+    bgDark: "bg-[#0e1625]/60", borderDark: "border-cyan-500/30", iconDark: "text-cyan-400", textDark: "text-white", subDark: "text-cyan-300/80",
+  },
+  indigo: {
+    bgLight: "bg-indigo-50", borderLight: "border-indigo-200", iconLight: "text-indigo-500", textLight: "text-indigo-900", subLight: "text-indigo-600/70",
+    bgDark: "bg-[#0e1625]/60", borderDark: "border-indigo-500/30", iconDark: "text-indigo-400", textDark: "text-white", subDark: "text-indigo-300/80",
+  },
+  teal: {
+    bgLight: "bg-teal-50", borderLight: "border-teal-200", iconLight: "text-teal-500", textLight: "text-teal-900", subLight: "text-teal-600/70",
+    bgDark: "bg-[#0e1625]/60", borderDark: "border-teal-500/30", iconDark: "text-teal-400", textDark: "text-white", subDark: "text-teal-300/80",
+  },
+  red: {
+    bgLight: "bg-red-50", borderLight: "border-red-200", iconLight: "text-red-500", textLight: "text-red-900", subLight: "text-red-600/70",
+    bgDark: "bg-[#0e1625]/60", borderDark: "border-red-500/30", iconDark: "text-red-400", textDark: "text-white", subDark: "text-red-300/80",
+  },
+  amber: {
+    bgLight: "bg-amber-50", borderLight: "border-amber-200", iconLight: "text-amber-500", textLight: "text-amber-900", subLight: "text-amber-600/70",
+    bgDark: "bg-[#0e1625]/60", borderDark: "border-amber-500/30", iconDark: "text-amber-400", textDark: "text-white", subDark: "text-amber-300/80",
+  },
+};
+
+function KpiCard({ label, value, icon, color, sublabel, trend, isDark }: KpiCardProps) {
+  const c = KPI_COLORS[color];
+  const containerClass = isDark ? `${c.bgDark} ${c.borderDark}` : `${c.bgLight} ${c.borderLight}`;
+  const iconClass = isDark ? c.iconDark : c.iconLight;
+  const textClass = isDark ? c.textDark : c.textLight;
+  const subClass = isDark ? c.subDark : c.subLight;
+
+  return (
+    <div className={`rounded-2xl border p-3.5 flex flex-col justify-between shadow-sm transition ${containerClass}`}>
+      <div className="flex items-center justify-between">
+        <span className={`text-[9px] uppercase font-bold tracking-wider ${subClass}`}>
+          {label}
+        </span>
+        <div className="rounded-lg p-1.5" style={{ backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)" }}>
+          {React.cloneElement(icon as React.ReactElement, { size: 12, className: iconClass })}
+        </div>
+      </div>
+      <p className={`text-xl font-black font-mono mt-1.5 ${textClass}`}>
+        ₹ {value}
+      </p>
+      <p className={`text-[9px] font-medium text-slate-600 dark:text-slate-400 ${subClass}`}>
+        {sublabel}
+      </p>
+      {trend && (
+        <span className={`text-[9px] font-bold mt-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+          {trend}
+        </span>
+      )}
+    </div>
+  );
+}
 
 interface AccountsModuleProps {
   initialTab?: AccountsSubTab;
@@ -148,6 +219,7 @@ export function AccountsModule({ initialTab, hideHeaderWidgets = false }: Accoun
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
+  const { isDark } = useTheme();
   const showMobileSnapshot = subTab === "daybook" && (viewMode === "snapshot" || (viewMode === "auto" && isMobileScreen));
 
   useEffect(() => {
@@ -1793,160 +1865,135 @@ export function AccountsModule({ initialTab, hideHeaderWidgets = false }: Accoun
         />
       ) : (
         <>
-          {/* 2. Combined Single-Screen Command Bar: Wallets (Left) + Financial KPIs (Right) */}
-      {!hideHeaderWidgets && (
-        <div className="grid gap-3.5 lg:grid-cols-12">
-        {/* Left: Compact Portal Advance Wallets (5 cols) */}
-        <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#0c1322] p-3.5 flex flex-col justify-between shadow-lg">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80 pb-2 mb-2.5">
-            <div className="flex items-center gap-2">
-              <div className="flex h-6 w-6 items-center justify-center rounded-lg border border-cyan-400/30 bg-cyan-400/10 text-cyan-600 dark:text-cyan-300">
-                <Landmark size={13} />
+          {/* 2. Overview Dashboard: KPI Cards + Wallets */}
+      {!hideHeaderWidgets && subTab === "daybook" && (
+        <div className="grid gap-4 lg:grid-cols-12">
+          {/* Left: Portal Advance Wallets (4 cols) */}
+          <div className="lg:col-span-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-cyan-400/30 bg-cyan-400/10 text-cyan-600 dark:text-cyan-300">
+                  <Landmark size={13} />
+                </div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                  Bank & Portal Accounts
+                </h3>
               </div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                Bank & Portal Accounts
-              </h3>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400">Total:</span>
-              <span className="font-mono text-xs font-black text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-500/30 px-2 py-0.5 rounded-md">
+              <span className="font-mono text-xs font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-500/30 px-2.5 py-0.5 rounded-md">
                 ₹ {wallets.reduce((s, w) => s + w.balance, 0).toLocaleString("en-IN")}
               </span>
             </div>
-          </div>
 
-          {/* 4 Wallets Compact 2x2 Grid */}
-          <div className="grid grid-cols-2 gap-2">
-            {wallets.map((wallet) => {
-              const isLow = wallet.balance <= wallet.min_alert_balance;
-              return (
-                <div
-                  key={wallet.id}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800/90 bg-slate-50/70 dark:bg-[#0e1625] p-2.5 flex items-center justify-between hover:border-slate-300 dark:hover:border-slate-700 transition"
-                >
-                  <div className="min-w-0 pr-1">
-                    <p className="text-[11px] font-bold text-slate-700 dark:text-slate-300 truncate" title={wallet.name}>
-                      {wallet.name}
-                    </p>
-                    <p className="font-mono text-sm font-black text-slate-900 dark:text-white mt-0.5">
-                      ₹ {wallet.balance.toLocaleString("en-IN")}
-                    </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              {wallets.map((wallet) => {
+                const isLow = wallet.balance <= wallet.min_alert_balance;
+                return (
+                  <div
+                    key={wallet.id}
+                    className="rounded-2xl border p-3 flex flex-col justify-between hover:border-slate-700/50 dark:hover:border-cyan-500/50 transition"
+                    style={{ borderColor: isLow ? (isDark ? "border-amber-500/50" : "border-amber-300/60") : undefined }}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-1.5">
+                        <div className="flex h-5 w-5 items-center justify-center rounded bg-cyan-950/20 text-cyan-400 border border-cyan-900/40 text-[9px]">
+                          <Landmark size={9} />
+                        </div>
+                        <p className="text-[10px] font-bold text-slate-700 dark:text-slate-300 truncate" title={wallet.name}>
+                          {wallet.name}
+                        </p>
+                      </div>
+                      {isLow && (
+                        <span className="flex items-center gap-1 text-[9px] font-bold text-amber-400 bg-amber-900/20 border border-amber-800/40 px-2 py-0.5 rounded-md">
+                          <AlertTriangle size={10} /> Low
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Available</span>
+                      <span className="font-mono text-lg font-black text-white">
+                        ₹ {wallet.balance.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                    <div className="mt-3 pt-2 border-t border-slate-800/40 flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTargetWallet(wallet);
+                          setShowTopupModal(true);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[10px] font-bold text-amber-300 hover:bg-amber-500/20 transition"
+                        title="Deposit / Top Up"
+                      >
+                        <Plus size={11} />
+                        <span>Top Up</span>
+                      </button>
+                      <div className="flex items-center gap-1">
+                        <span className="text-[9px] font-mono text-slate-500 dark:text-slate-400">Min: ₹{wallet.min_alert_balance}</span>
+                      </div>
+                    </div>
                   </div>
+                );
+              })}
+              {wallets.length === 0 && (
+                <div className="col-span-2 rounded-xl border border-dashed border-slate-600/50 bg-slate-900/50 p-4 flex flex-col items-center justify-center text-center">
+                  <Landmark size={24} className="text-slate-600 mb-2" />
+                  <p className="text-xs text-slate-400 font-medium">No accounts yet</p>
                   <button
                     type="button"
-                    onClick={() => {
-                      setTargetWallet(wallet);
-                      setShowTopupModal(true);
-                    }}
-                    className="shrink-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] font-bold text-cyan-600 dark:text-cyan-300 hover:border-cyan-400 hover:bg-cyan-50 dark:hover:bg-cyan-500/10 transition"
-                    title="Deposit / Top-up Bank Account"
+                    onClick={() => setShowWalletForm(true)}
+                    className="mt-2 inline-flex items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-[10px] font-bold text-cyan-300 hover:bg-cyan-500/20 transition"
                   >
-                    +Top-up
+                    <Plus size={11} />
+                    <span>Add Account</span>
                   </button>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right: Compact 5-Metric Financial Strip (7 cols) */}
-        <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-          {/* Cash in Drawer */}
-          <div className="rounded-2xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50/80 dark:bg-gradient-to-br dark:from-[#0e1625] dark:to-[#0f231e] p-3 flex flex-col justify-between shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-700 dark:text-emerald-400">
-                Cash In Drawer
-              </span>
-              <div className="rounded-lg bg-emerald-500/15 p-1 text-emerald-700 dark:text-emerald-300">
-                <IndianRupee size={12} />
-              </div>
+              )}
             </div>
-            <p className="text-xl font-black text-emerald-950 dark:text-white font-mono mt-1">
-              ₹ {summary.cashInHand.toFixed(0)}
-            </p>
-            <p className="text-[9.5px] text-emerald-700/80 dark:text-slate-400 truncate">Physical drawer</p>
           </div>
 
-          {/* UPI / Bank In */}
-          <div className="rounded-2xl border border-cyan-300 dark:border-cyan-500/30 bg-cyan-50/80 dark:bg-gradient-to-br dark:from-[#0e1625] dark:to-[#102336] p-3 flex flex-col justify-between shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-cyan-700 dark:text-cyan-400">
-                UPI / Bank In
-              </span>
-              <div className="rounded-lg bg-cyan-500/15 p-1 text-cyan-700 dark:text-cyan-300">
-                <CreditCard size={12} />
-              </div>
-            </div>
-            <p className="text-xl font-black text-cyan-950 dark:text-white font-mono mt-1">
-              ₹ {summary.upiReceived.toFixed(0)}
-            </p>
-            <p className="text-[9.5px] text-cyan-700/80 dark:text-slate-400 truncate">GPay / PhonePe</p>
+          {/* Right: Financial KPI Cards (8 cols) */}
+          <div className="lg:col-span-8 grid gap-3 lg:grid-cols-4">
+            {/* Cash in Drawer */}
+            <KpiCard
+              label="Cash In Drawer"
+              value={summary.cashInHand.toFixed(0)}
+              icon={<IndianRupee size={14} />}
+              color="emerald"
+              sublabel="Physical drawer"
+              trend={summary.cashInHand > 0 ? "+ today" : "—"}
+              isDark={isDark}
+            />
+            {/* UPI / Bank In */}
+            <KpiCard
+              label="UPI / Bank In"
+              value={summary.upiReceived.toFixed(0)}
+              icon={<CreditCard size={14} />}
+              color="cyan"
+              sublabel="GPay / PhonePe"
+              trend={summary.upiReceived > 0 ? "+ today" : "—"}
+              isDark={isDark}
+            />
+            {/* Shop Revenue */}
+            <KpiCard
+              label="Shop Revenue"
+              value={summary.realShopRevenue.toFixed(0)}
+              icon={<Sparkles size={14} />}
+              color="indigo"
+              sublabel="Services + Xerox"
+              trend={summary.realShopRevenue > 0 ? "+ today" : "—"}
+              isDark={isDark}
+            />
+            {/* Net Profit */}
+            <KpiCard
+              label="Net Profit"
+              value={Math.abs(summary.netShopProfit).toFixed(0)}
+              icon={summary.netShopProfit >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
+              color={summary.netShopProfit >= 0 ? "teal" : "red"}
+              sublabel={`After ₹${summary.totalExpense.toFixed(0)} exp`}
+              trend={summary.netShopProfit >= 0 ? "Profit" : "Loss"}
+              isDark={isDark}
+            />
           </div>
-
-          {/* Real Shop Revenue */}
-          <div className="rounded-2xl border border-indigo-300 dark:border-indigo-500/30 bg-indigo-50/80 dark:bg-gradient-to-br dark:from-[#0e1625] dark:to-[#171a35] p-3 flex flex-col justify-between shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-indigo-700 dark:text-indigo-400">
-                Shop Revenue
-              </span>
-              <div className="rounded-lg bg-indigo-500/15 p-1 text-indigo-700 dark:text-indigo-300">
-                <Sparkles size={12} />
-              </div>
-            </div>
-            <p className="text-xl font-black text-indigo-950 dark:text-white font-mono mt-1">
-              ₹ {summary.realShopRevenue.toFixed(0)}
-            </p>
-            <p className="text-[9.5px] text-indigo-700/80 dark:text-slate-400 truncate">Services + Xerox</p>
-          </div>
-
-          {/* Net Profit */}
-          <div className={`rounded-2xl border p-3 flex flex-col justify-between shadow-sm ${
-            summary.netShopProfit >= 0
-              ? "border-teal-300 dark:border-teal-500/30 bg-teal-50/80 dark:bg-gradient-to-br dark:from-[#0e1625] dark:to-[#0d2a29]"
-              : "border-red-300 dark:border-red-500/30 bg-red-50/80 dark:bg-gradient-to-br dark:from-[#0e1625] dark:to-[#2a0d0d]"
-          }`}>
-            <div className="flex items-center justify-between">
-              <span className={`text-[10px] uppercase font-bold tracking-wider ${
-                summary.netShopProfit >= 0 ? "text-teal-700 dark:text-teal-400" : "text-red-700 dark:text-red-400"
-              }`}>
-                Net Profit
-              </span>
-              <div className={`rounded-lg p-1 ${
-                summary.netShopProfit >= 0 ? "bg-teal-500/15 text-teal-700 dark:text-teal-300" : "bg-red-500/15 text-red-700 dark:text-red-300"
-              }`}>
-                {summary.netShopProfit >= 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
-              </div>
-            </div>
-            <p className={`text-xl font-black font-mono mt-1 ${
-              summary.netShopProfit >= 0 ? "text-teal-950 dark:text-white" : "text-red-950 dark:text-white"
-            }`}>
-              ₹ {summary.netShopProfit.toFixed(0)}
-            </p>
-            <p className="text-[9.5px] text-slate-600 dark:text-slate-400 truncate">After ₹{summary.totalExpense.toFixed(0)} exp</p>
-          </div>
-
-          {/* Customer Khata */}
-          <Link
-            href="/dashboard/khata"
-            className="rounded-2xl border border-amber-300 dark:border-amber-500/30 bg-amber-50/80 dark:bg-gradient-to-br dark:from-[#0e1625] dark:to-[#291e10] p-3 flex flex-col justify-between cursor-pointer hover:border-amber-400/60 transition group shadow-sm col-span-2 sm:col-span-1"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-amber-700 dark:text-amber-400">
-                Customer Dues
-              </span>
-              <div className="rounded-lg bg-amber-500/15 p-1 text-amber-700 dark:text-amber-300 group-hover:scale-110 transition">
-                <Clock3 size={12} />
-              </div>
-            </div>
-            <p className="text-xl font-black text-amber-900 dark:text-amber-300 font-mono mt-1">
-              ₹ {khataList.reduce((sum, k) => sum + k.amount, 0).toFixed(0)}
-            </p>
-            <p className="text-[9.5px] text-amber-700 dark:text-amber-400/80 flex items-center justify-between">
-              <span>{khataList.length} dues</span>
-              <span className="underline group-hover:text-amber-950 dark:group-hover:text-white">View &rarr;</span>
-            </p>
-          </Link>
-        </div>
         </div>
       )}
 

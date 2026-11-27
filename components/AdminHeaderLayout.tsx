@@ -688,8 +688,8 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
           </div>
         </div>
 
-        {/* Dedicated Module Navigation Links */}
-        <nav className="flex items-center rounded-xl border border-slate-800/90 bg-[#121b2f] p-1 overflow-x-auto max-w-full shadow-inner">
+        {/* ===== PRIMARY MODULE NAVIGATION ===== */}
+        <nav className="flex items-center gap-1 rounded-xl border border-slate-800/90 bg-[#121b2f] p-1 overflow-x-auto max-w-full shadow-inner">
           {navLinks.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -710,6 +710,10 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
           })}
         </nav>
 
+        {/* Visual separator between primary nav and secondary actions */}
+        <div className="h-5 w-px bg-slate-700 mx-2 hidden sm:block" />
+
+        {/* ===== SECONDARY ACTIONS ===== */}
         <div className="flex items-center gap-2">
           {/* Subscription Status Indicator */}
           {subState && (
