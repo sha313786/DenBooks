@@ -125,7 +125,7 @@ function KpiCard({ label, value, icon, color, sublabel, trend, isDark }: KpiCard
           {label}
         </span>
         <div className="rounded-lg p-1.5" style={{ backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)" }}>
-          {React.cloneElement(icon as React.ReactElement, { size: 12, className: iconClass })}
+          {React.cloneElement(icon as React.ReactElement, { className: iconClass } as any)}
         </div>
       </div>
       <p className={`text-xl font-black font-mono mt-1.5 ${textClass}`}>
@@ -241,7 +241,8 @@ export function AccountsModule({ initialTab, hideHeaderWidgets = false }: Accoun
   }, []);
 
   // Modals state
-  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+  const [showWalletForm, setShowWalletForm] = useState(false);
+const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [invMode, setInvMode] = useState<"citizen" | "counter" | "custom">("citizen");
   const [invDate, setInvDate] = useState<string>(getTodayDateString());
   const [invCustomerName, setInvCustomerName] = useState("");
