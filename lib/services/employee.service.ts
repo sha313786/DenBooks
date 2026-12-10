@@ -1,21 +1,24 @@
 import { supabase } from "@/lib/supabase";
 import { getCurrentTenantSubscription, getPlanLimits } from "@/lib/services/subscription.service";
+import { EmployeePermissions, UserRole, getRolePermissions } from "@/types";
 
-export type EmployeeRole =
-  | "Counter Staff"
-  | "CSC Operator"
-  | "Xerox & DTP Desk"
-  | "Branch Supervisor"
-  | "Receptionist";
+export type EmployeeRole = "Super Admin" | "Business Owner" | "Manager" | "Staff" | "Receptionist" | "Cashier";
+export type { EmployeePermissions };
 
-export type EmployeePermissions = {
-  canCreateInvoice: boolean; // Issue invoices, Counter POS & Xerox
-  canManageRequests: boolean; // Add & manage citizen service requests
-  canSettleCredit: boolean; // Settle customer credit/khata
-  canViewDaybookSummary: boolean; // View shift cash drawer summary
-  canIssueTokens: boolean; // Create queue token for first-come-first-serve
-  canRecordExpense?: boolean; // Record shop operational expense (paper, tea, maintenance)
-};
+/**
+ * Normalizes a role string to the new UserRole type.
+ * Maps legacy role names to the new standardized UserRole values.
+ */
+export function normalizeRole(role: string): UserRole {
+  const legacyToNewRole: Record<string, UserRole> = {
+    "Counter Staff": "Staff",
+    "CSC Operator": "Staff",
+    "Xerox & DTP Desk": "Staff",
+    "Branch Supervisor": "Business Owner",
+    "Receptionist": "Receptionist",
+  };
+  return legacyToNewRole[role] ?? "Staff";
+}
 
 export type Employee = {
   id: string;
@@ -263,18 +266,11 @@ export async function staffLogin(
         id: "emp-demo-desk",
         name: "Staff Desk (Demo)",
         phone: "",
-        role: "Branch Supervisor",
+        role: normalizeRole("Branch Supervisor"),
         pin: "1234",
         isActive: true,
         joinedDate: "2026-01-01",
-        permissions: {
-          canCreateInvoice: true,
-          canManageRequests: true,
-          canSettleCredit: true,
-          canViewDaybookSummary: true,
-          canIssueTokens: true,
-          canRecordExpense: true,
-        },
+        permissions: getRolePermissions(normalizeRole("Branch Supervisor")),
       };
       const list = [demoEmp, ...employees];
       saveToStorage(list);
@@ -297,7 +293,7 @@ export async function staffLogin(
     role: found.role,
     loginTime: new Date().toISOString(),
     token: `token-${found.id}-${Date.now()}`,
-    permissions: found.permissions,
+    permissions: getRolePermissions(found.role),
   };
 
   if (typeof window !== "undefined") {
@@ -332,19 +328,9 @@ export function getStaffSession(): StaffSession | null {
           return null;
         }
 
-        const isRecOrAdmin =
-          sess.role === "Receptionist" ||
-          sess.employeeId === "emp-admin-owner" ||
-          sess.role === "Branch Supervisor";
         return {
           ...sess,
-          permissions: {
-            canCreateInvoice: sess.permissions?.canCreateInvoice ?? true,
-            canManageRequests: isRecOrAdmin,
-            canSettleCredit: sess.permissions?.canSettleCredit ?? (sess.role !== "Receptionist"),
-            canViewDaybookSummary: sess.permissions?.canViewDaybookSummary ?? true,
-            canIssueTokens: isRecOrAdmin,
-          },
+          permissions: getRolePermissions(sess.role),
         };
       }
     }

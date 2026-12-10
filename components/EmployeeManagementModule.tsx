@@ -35,6 +35,7 @@ import {
   createEmployee,
   updateEmployee,
   deleteEmployee,
+  normalizeRole,
 } from "@/lib/services/employee.service";
 import {
   getCurrentTenantSubscription,
@@ -66,7 +67,7 @@ export default function EmployeeManagementModule() {
   const [formName, setFormName] = useState("");
   const [formPhone, setFormPhone] = useState("");
   const [formEmail, setFormEmail] = useState("");
-  const [formRole, setFormRole] = useState<EmployeeRole>("Counter Staff");
+  const [formRole, setFormRole] = useState<EmployeeRole>(normalizeRole("Counter Staff"));
   const [formPin, setFormPin] = useState("1234");
   const [formIsActive, setFormIsActive] = useState(true);
   const [formNotes, setFormNotes] = useState("");

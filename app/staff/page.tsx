@@ -50,6 +50,7 @@ import {
   staffLogout,
   getEmployeeById,
   EmployeePermissions,
+  normalizeRole,
 } from "@/lib/services/employee.service";
 import {
   AccountTransaction,
@@ -116,9 +117,9 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
   const isReceptionistOrAdmin = useMemo(() => {
     if (!session) return false;
     return (
-      session.role === "Receptionist" ||
+      normalizeRole(session.role) === "Receptionist" ||
       session.employeeId === "emp-admin-owner" ||
-      session.role === "Branch Supervisor"
+      normalizeRole(session.role) === "Business Owner"
     );
   }, [session]);
 
