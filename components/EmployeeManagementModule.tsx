@@ -449,7 +449,7 @@ export default function EmployeeManagementModule() {
             <option value="CSC Operator">CSC Operator</option>
             <option value="Receptionist">Receptionist</option>
             <option value="Xerox & DTP Desk">Xerox & DTP Desk</option>
-            <option value="Branch Supervisor">Branch Supervisor</option>
+            <option value="Business Owner">Business Owner</option>
           </select>
 
           <select
@@ -524,7 +524,7 @@ export default function EmployeeManagementModule() {
                               ? "bg-pink-500/15 text-pink-300 border-pink-400/30"
                               : emp.role === "Counter Staff"
                               ? "bg-cyan-500/15 text-cyan-300 border-cyan-400/30"
-                              : emp.role === "Branch Supervisor"
+                              : emp.role === normalizeRole("Branch Supervisor")
                               ? "bg-amber-500/15 text-amber-300 border-amber-400/30"
                               : "bg-slate-800 text-slate-300 border-slate-700"
                           }`}
@@ -701,7 +701,7 @@ export default function EmployeeManagementModule() {
                         setFormCanRequests(true);
                         setFormCanIssueTokens(true);
                         setFormCanSettle(false);
-                      } else if (newRole === "Branch Supervisor") {
+                      } else if (newRole === "Business Owner") {
                         // Supervisor has all permissions
                         setFormCanInvoice(true);
                         setFormCanRequests(true);
@@ -720,7 +720,7 @@ export default function EmployeeManagementModule() {
                     <option value="CSC Operator">CSC Operator</option>
                     <option value="Receptionist">Receptionist (Front Desk)</option>
                     <option value="Xerox & DTP Desk">Xerox & DTP Desk</option>
-                    <option value="Branch Supervisor">Branch Supervisor</option>
+                    <option value="Business Owner">Business Owner</option>
                   </select>
                 </div>
               </div>

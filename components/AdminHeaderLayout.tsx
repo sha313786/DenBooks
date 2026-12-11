@@ -1117,7 +1117,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                               <option value="Counter Staff">Counter Staff (Desk)</option>
                               <option value="Operator">Operator (Services)</option>
                               <option value="Receptionist">Receptionist (Front)</option>
-                              <option value="Branch Supervisor">Branch Supervisor (Admin)</option>
+                              <option value="Business Owner">Business Owner (Admin)</option>
                             </select>
                           </div>
                         </div>
