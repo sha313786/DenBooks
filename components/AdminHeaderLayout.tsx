@@ -95,6 +95,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
   const pathname = usePathname();
   const router = useRouter();
   const [shopName, setShopName] = useState("");
+  const [logoUrl, setLogoUrl] = useState("/logo.png");
   const [ownerName, setOwnerName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -191,6 +192,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
             setPhone("");
           }
           if (parsed.address) setAddress(parsed.address);
+          if (parsed.logoUrl) setLogoUrl(parsed.logoUrl);
           if (parsed.state) setStateName(parsed.state);
           if (parsed.centerCode && parsed.centerCode !== "KNR059") {
             setCenterCode(parsed.centerCode);
@@ -642,7 +644,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
         <div className="flex items-center gap-3">
           <Link href="/dashboard" className="flex h-9 w-9 shrink-0 items-center justify-center group">
             <img
-              src="/logo.png"
+              src={logoUrl || "/logo.png"}
               alt="DenBooks Logo"
               className="h-9 w-9 rounded-xl shadow-md shadow-cyan-500/25 object-cover group-hover:scale-105 transition"
             />

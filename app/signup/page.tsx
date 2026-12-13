@@ -15,6 +15,8 @@ import {
   Sparkles,
   Sun,
   Moon,
+  Upload,
+  X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import {
@@ -28,6 +30,7 @@ export default function SignupPage() {
   const { isDark, toggleTheme } = useTheme();
 
   const [shopName, setShopName] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
   const [ownerName, setOwnerName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -36,11 +39,45 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image file for the business logo.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 256;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          setLogoUrl(canvas.toDataURL("image/png", 0.85));
+        } else if (typeof reader.result === "string") {
+          setLogoUrl(reader.result);
+        }
+      };
+      if (typeof reader.result === "string") {
+        img.src = reader.result;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
     setError("");
 
-    if (!shopName.trim()) {
+    const normalizedShopName = shopName.trim().toUpperCase();
+    if (!normalizedShopName) {
       setError("Please enter your Shop / Center Name.");
       return;
     }
@@ -74,7 +111,8 @@ export default function SignupPage() {
             data: {
               full_name: ownerName.trim(),
               phone: phone.trim(),
-              shop_name: shopName.trim(),
+              shop_name: normalizedShopName,
+              logo_url: logoUrl || undefined,
               state: stateName,
             },
           },
@@ -93,7 +131,7 @@ export default function SignupPage() {
 
       const newSub: TenantSubscription = {
         id: authUserId,
-        shop_name: shopName.trim(),
+        shop_name: normalizedShopName,
         owner_name: ownerName.trim(),
         owner_phone: phone.trim(),
         owner_email: email.trim(),
@@ -112,7 +150,8 @@ export default function SignupPage() {
       if (typeof window !== "undefined") {
         const tenantProfile = {
           id: authUserId,
-          name: shopName.trim(),
+          name: normalizedShopName,
+          logoUrl: logoUrl || "",
           owner: ownerName.trim(),
           phone: phone.trim(),
           email: email.trim(),
@@ -213,15 +252,64 @@ export default function SignupPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Friends Cyber World & Akshaya"
+                  placeholder="E.G. FRIENDS CYBER WORLD & AKSHAYA"
                   value={shopName}
-                  onChange={(e) => setShopName(e.target.value)}
-                  className={`w-full rounded-xl border pl-10 pr-4 py-2.5 text-xs outline-none focus:border-cyan-400 transition ${
+                  onChange={(e) => setShopName(e.target.value.toUpperCase())}
+                  className={`w-full rounded-xl border pl-10 pr-4 py-2.5 text-xs uppercase outline-none focus:border-cyan-400 transition ${
                     isDark
                       ? "border-slate-700/80 bg-slate-900/90 text-white placeholder-slate-500"
                       : "border-slate-300 bg-slate-50 text-slate-900 placeholder-slate-400"
                   }`}
                 />
+              </div>
+            </div>
+
+            <div>
+              <label
+                className={`text-[11px] font-semibold uppercase tracking-wider block mb-1 ${
+                  isDark ? "text-slate-300" : "text-slate-700"
+                }`}
+              >
+                Business Logo <span className="font-normal normal-case text-slate-400">(Optional)</span>
+              </label>
+              <div className="flex items-center gap-3">
+                {logoUrl ? (
+                  <div className="relative h-11 w-11 shrink-0 rounded-xl overflow-hidden border border-slate-300 dark:border-zinc-700 bg-white">
+                    <img src={logoUrl} alt="Business Logo Preview" className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setLogoUrl("")}
+                      aria-label="Remove business logo"
+                      className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-600 text-white shadow-xs"
+                    >
+                      <X size={10} />
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-dashed ${
+                      isDark ? "border-zinc-700 bg-zinc-900 text-zinc-500" : "border-slate-300 bg-slate-50 text-slate-400"
+                    }`}
+                  >
+                    <Store size={16} />
+                  </div>
+                )}
+                <label
+                  className={`flex-1 inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer transition ${
+                    isDark
+                      ? "border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
+                      : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  <Upload size={14} />
+                  <span>{logoUrl ? "Change Logo" : "Upload Logo (PNG / JPG)"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoUpload}
+                    className="sr-only"
+                  />
+                </label>
               </div>
             </div>
 
