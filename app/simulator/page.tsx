@@ -39,7 +39,20 @@ const SERVICE_PRESETS = {
 export default function SimulatorPage() {
   const [selectedService, setSelectedService] = useState<keyof typeof SERVICE_PRESETS>("passport");
   const [paperSize, setPaperSize] = useState<"58mm" | "80mm">("80mm");
+  const [customTotal, setCustomTotal] = useState<number>(SERVICE_PRESETS.passport.customerPaid);
+  const [customGovt, setCustomGovt] = useState<number>(SERVICE_PRESETS.passport.govtFee);
+
   const sim = SERVICE_PRESETS[selectedService];
+  const customerPaid = Math.max(0, customTotal);
+  const govtFee = Math.max(0, Math.min(customGovt, customerPaid));
+  const shopProfit = Math.max(0, customerPaid - govtFee);
+  const marginPct = customerPaid > 0 ? Math.round((shopProfit / customerPaid) * 100) : 0;
+
+  function handlePresetSelect(key: keyof typeof SERVICE_PRESETS) {
+    setSelectedService(key);
+    setCustomTotal(SERVICE_PRESETS[key].customerPaid);
+    setCustomGovt(SERVICE_PRESETS[key].govtFee);
+  }
 
   return (
     <MarketingShell>
@@ -68,7 +81,7 @@ export default function SimulatorPage() {
                   <button
                     key={key}
                     type="button"
-                    onClick={() => setSelectedService(key)}
+                    onClick={() => handlePresetSelect(key)}
                     className={`rounded-lg px-3.5 py-2.5 text-left text-xs font-semibold transition cursor-pointer ${
                       selectedService === key
                         ? "bg-indigo-600 text-white"
@@ -81,25 +94,57 @@ export default function SimulatorPage() {
               </div>
             </div>
 
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1.5">
+                  Customer Paid (₹)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={customTotal}
+                  onChange={(e) => setCustomTotal(Number(e.target.value) || 0)}
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1.5">
+                  Govt / Portal Fee (₹)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={customGovt}
+                  onChange={(e) => setCustomGovt(Number(e.target.value) || 0)}
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+              </div>
+            </div>
+
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4">
                 <p className="text-xs text-slate-500 dark:text-slate-400">Customer Paid</p>
-                <p className="mt-1 font-mono text-2xl font-bold text-slate-900 dark:text-white">
-                  ₹ {sim.customerPaid.toLocaleString("en-IN")}
+                <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
+                  ₹ {customerPaid.toLocaleString("en-IN")}
                 </p>
               </div>
               <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4">
                 <p className="text-xs text-slate-500 dark:text-slate-400">Portal Deducted</p>
-                <p className="mt-1 font-mono text-2xl font-bold text-amber-600 dark:text-amber-400">
-                  ₹ {sim.govtFee.toLocaleString("en-IN")}
+                <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
+                  ₹ {govtFee.toLocaleString("en-IN")}
                 </p>
               </div>
               <div className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 p-4">
-                <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                  Real Shop Profit
-                </p>
-                <p className="mt-1 font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-300">
-                  ₹ {sim.shopProfit.toLocaleString("en-IN")}
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                    Real Shop Profit
+                  </p>
+                  <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                    {marginPct}%
+                  </span>
+                </div>
+                <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+                  ₹ {shopProfit.toLocaleString("en-IN")}
                 </p>
               </div>
             </div>
@@ -160,15 +205,15 @@ export default function SimulatorPage() {
                   </div>
                   <div className="flex justify-between">
                     <span>Govt Fee:</span>
-                    <span>₹{sim.govtFee.toFixed(2)}</span>
+                    <span>₹{govtFee.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Service Charge:</span>
-                    <span>₹{sim.shopProfit.toFixed(2)}</span>
+                    <span>₹{shopProfit.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between border-t border-dashed border-slate-300 dark:border-slate-700 pt-1.5 font-bold text-xs">
                     <span>TOTAL PAID:</span>
-                    <span>₹{sim.customerPaid.toFixed(2)}</span>
+                    <span>₹{customerPaid.toFixed(2)}</span>
                   </div>
                 </div>
                 <p className="mt-3 text-center text-[10px] text-slate-400">
