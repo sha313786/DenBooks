@@ -136,43 +136,29 @@ export default function SignupPage() {
   return (
     <div
       className={`relative flex min-h-screen items-center justify-center px-4 py-12 transition-colors ${
-        isDark ? "bg-[#070b13] text-slate-100" : "bg-[#f8fafc] text-slate-900"
+        isDark ? "bg-[#09090b] text-zinc-100" : "bg-[#f8fafc] text-slate-900"
       }`}
     >
-      {/* Background Cyber / Daylight Glow */}
-      <div
-        className={`pointer-events-none absolute inset-0 ${
-          isDark
-            ? "bg-[linear-gradient(rgba(0,220,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,220,255,0.03)_1px,transparent_1px)]"
-            : "bg-[linear-gradient(rgba(14,165,233,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(14,165,233,0.06)_1px,transparent_1px)]"
-        } bg-[size:45px_45px]`}
-      />
-      <div
-        className={`pointer-events-none absolute left-1/2 top-1/2 h-[450px] w-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px] ${
-          isDark ? "bg-cyan-500/10" : "bg-cyan-400/15"
-        }`}
-      />
-
       <div className="relative w-full max-w-md">
         {/* Top bar with Theme Switcher */}
         <div className="flex justify-end mb-3">
           <button
             type="button"
             onClick={toggleTheme}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border cursor-pointer ${
               isDark
-                ? "bg-slate-900/90 border-slate-700/80 text-amber-300 hover:border-amber-400/50 hover:bg-slate-800"
-                : "bg-white border-slate-300 text-slate-800 hover:border-cyan-500 shadow-xs"
+                ? "bg-zinc-900 border-zinc-800 text-zinc-200 hover:bg-zinc-800"
+                : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 shadow-2xs"
             }`}
           >
             {isDark ? (
               <>
-                <Sun size={13} className="text-amber-400 fill-amber-400/20" />
-                <span>Bright</span>
+                <Sun size={13} className="text-amber-400" />
+                <span>Light</span>
               </>
             ) : (
               <>
-                <Moon size={13} className="text-cyan-600 fill-cyan-600/20" />
+                <Moon size={13} className="text-slate-600" />
                 <span>Dark</span>
               </>
             )}
@@ -180,10 +166,10 @@ export default function SignupPage() {
         </div>
 
         <div
-          className={`rounded-3xl border p-8 shadow-2xl backdrop-blur-xl transition-all ${
+          className={`rounded-xl border p-8 shadow-sm transition-all ${
             isDark
-              ? "border-slate-800/90 bg-[#0c1322]/90"
-              : "border-slate-200 bg-white shadow-slate-200/60"
+              ? "border-zinc-800 bg-zinc-900"
+              : "border-slate-200 bg-white"
           }`}
         >
           {/* Header */}
@@ -191,11 +177,11 @@ export default function SignupPage() {
             <Link href="/" className="inline-flex items-center gap-2.5 mb-2 group">
               <img
                 src="/logo.png"
-                alt="DenBooks 360 Logo"
-                className="h-11 w-11 rounded-xl shadow-md shadow-cyan-500/25 object-cover group-hover:scale-105 transition border border-cyan-500/30"
+                alt="DenBooks Logo"
+                className="h-10 w-10 rounded-lg border border-slate-200 dark:border-zinc-700 object-cover"
               />
               <span className={`text-xl font-black ${isDark ? "text-white" : "text-slate-950"}`}>
-                DenBooks 360
+                DenBooks
               </span>
             </Link>
             <h1 className={`mt-2 text-xl font-black ${isDark ? "text-white" : "text-slate-950"}`}>
@@ -381,7 +367,7 @@ export default function SignupPage() {
                 : "border-slate-200 bg-slate-50 text-slate-500"
             }`}
           >
-            <b>Statutory Notice:</b> DenBooks 360 is an independent commercial utility software developed by SRB Studios. It is not affiliated with, authorized by, sponsored by, or endorsed by CSC e-Governance Services India Limited, Akshaya State Project, e-Mitra, Jan Seva Kendra, or any Central/State Government department.
+            <b>Statutory Notice:</b> DenBooks is an independent commercial utility software developed by SRB Studios. It is not affiliated with, authorized by, sponsored by, or endorsed by CSC e-Governance Services India Limited, Akshaya State Project, e-Mitra, Jan Seva Kendra, or any Central/State Government department.
           </div>
 
           <div className="mt-4 text-center text-xs text-slate-400">

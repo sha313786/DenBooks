@@ -141,7 +141,7 @@ export default function SubscriptionInvoiceModal({
       <html lang="en">
         <head>
           <meta charset="utf-8" />
-          <title>Tax Invoice - ${invoiceNumber} - DenBooks 360</title>
+          <title>Tax Invoice - ${invoiceNumber} - DenBooks</title>
           <style>
             @page {
               size: A4 portrait;
@@ -312,7 +312,7 @@ export default function SubscriptionInvoiceModal({
         </head>
         <body>
           <div class="no-print" style="background:#0f172a; color:#fff; padding:10px 16px; border-radius:8px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-weight:bold; font-size:12px;">DenBooks 360 Official Tax Invoice</span>
+            <span style="font-weight:bold; font-size:12px;">DenBooks Official Tax Invoice</span>
             <button onclick="window.print()" style="background:#38bdf8; color:#0f172a; border:none; padding:6px 14px; border-radius:6px; font-weight:bold; cursor:pointer;">Print / Save PDF</button>
           </div>
 
@@ -322,7 +322,7 @@ export default function SubscriptionInvoiceModal({
               <tr>
                 <td style="vertical-align: top;">
                   <div style="display: flex; align-items: center;">
-                    <img src="${logoUrl}" alt="DenBooks 360" class="logo-img" />
+                    <img src="${logoUrl}" alt="DenBooks" class="logo-img" />
                     <div style="display: inline-block;">
                       <div class="brand-title">DenBooks <span style="color:#0284c7;">360</span></div>
                       <div class="brand-sub">SaaS License Tax Invoice</div>
@@ -426,10 +426,10 @@ export default function SubscriptionInvoiceModal({
             <!-- Disclaimers & Notes -->
             <div class="disclaimer-box">
               <p>
-                <strong>Tax & Statutory Note:</strong> This computer-generated receipt serves as official proof of SaaS license renewal. Direct UPI transfer settled with ${config.payee_name || "DenBooks 360"}.
+                <strong>Tax & Statutory Note:</strong> This computer-generated receipt serves as official proof of SaaS license renewal. Direct UPI transfer settled with ${config.payee_name || "DenBooks"}.
               </p>
               <p style="margin-top: 3px;">
-                DenBooks 360 is an independent commercial utility software developed by ${config.company_name || "SRB Studios"}.
+                DenBooks is an independent commercial utility software developed by ${config.company_name || "SRB Studios"}.
               </p>
             </div>
           </div>
@@ -604,7 +604,7 @@ export default function SubscriptionInvoiceModal({
                 <div className="flex items-center gap-3">
                   <img
                     src="/logo.png"
-                    alt="DenBooks 360"
+                    alt="DenBooks"
                     className="h-10 w-10 rounded-xl object-cover shadow-sm border border-cyan-500/20 print:border-slate-300"
                   />
                   <div>
@@ -723,10 +723,10 @@ export default function SubscriptionInvoiceModal({
             {/* Footer Statutory Disclaimers */}
             <div className="pt-3 border-t border-slate-800/80 text-[10px] leading-relaxed text-slate-400 print:text-slate-600 space-y-1">
               <p>
-                <b>Tax & Statutory Note:</b> This computer-generated receipt serves as official proof of SaaS license renewal. Direct UPI transfer settled with {config.payee_name || "DenBooks 360"}.
+                <b>Tax & Statutory Note:</b> This computer-generated receipt serves as official proof of SaaS license renewal. Direct UPI transfer settled with {config.payee_name || "DenBooks"}.
               </p>
               <p>
-                DenBooks 360 is an independent commercial utility software developed by {config.company_name || "SRB Studios"}.
+                DenBooks is an independent commercial utility software developed by {config.company_name || "SRB Studios"}.
               </p>
             </div>
           </div>

@@ -1365,7 +1365,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             <div class="footer">
               <p>Thank you for choosing ${centerProfile.name}!</p>
               <p style="font-size: 8px; margin-top: 3px;">Computer generated receipt • Counter: ${session?.employeeName || "Staff"}</p>
-              <p style="font-size: 7.5px; margin-top: 2px; color: #555; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">Powered by DenBooks 360</p>
+              <p style="font-size: 7.5px; margin-top: 2px; color: #555; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">Powered by DenBooks</p>
             </div>
           </div>
 
@@ -1948,7 +1948,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
           <div class="divider" style="margin-top: 14px;"></div>
           <div class="center sub" style="font-size: 8px;">
-            Powered by DenBooks 360
+            Powered by DenBooks
           </div>
 
           <script>

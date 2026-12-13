@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ArrowLeft, Shield, Lock, Eye, CheckCircle, Database, Smartphone, Mail, Building } from "lucide-react";
 
 export const metadata = {
-  title: "Privacy Policy | DenBooks 360",
-  description: "Privacy policy detailing data isolation, local storage, citizen records security, and statutory compliance on DenBooks 360.",
+  title: "Privacy Policy | DenBooks",
+  description: "Privacy policy detailing data isolation, local storage, citizen records security, and statutory compliance on DenBooks.",
 };
 
 export default function PrivacyPage() {
@@ -63,10 +63,10 @@ export default function PrivacyPage() {
               Overview & Privacy Commitment
             </h2>
             <p>
-              At <b>DenBooks 360</b> (operated by <b>SRB Studios</b>), we respect and protect the privacy of citizen service kiosk entrepreneurs, cyber center owners, and the citizens whose service records are managed through our point-of-sale platform.
+              At <b>DenBooks</b> (operated by <b>SRB Studios</b>), we respect and protect the privacy of citizen service kiosk entrepreneurs, cyber center owners, and the citizens whose service records are managed through our point-of-sale platform.
             </p>
             <p>
-              This Privacy Policy explains how information is collected, stored, processed, and safeguarded when using the DenBooks 360 web applications and cloud services.
+              This Privacy Policy explains how information is collected, stored, processed, and safeguarded when using the DenBooks web applications and cloud services.
             </p>
           </section>
 
@@ -138,7 +138,7 @@ export default function PrivacyPage() {
               Local-First Offline Storage & Security
             </h2>
             <p>
-              To maintain high counter speed during morning citizen rushes and tolerate broadband outages, DenBooks 360 utilizes browser-level IndexedDB and encrypted local cache on your shop terminal. Data synchronizes over encrypted Transport Layer Security (TLS 1.3 / SSL) with Supabase Cloud PostgreSQL databases guarded by strict Row-Level Security (RLS) policies.
+              To maintain high counter speed during morning citizen rushes and tolerate broadband outages, DenBooks utilizes browser-level IndexedDB and encrypted local cache on your shop terminal. Data synchronizes over encrypted Transport Layer Security (TLS 1.3 / SSL) with Supabase Cloud PostgreSQL databases guarded by strict Row-Level Security (RLS) policies.
             </p>
             <p>
               Clerks operating the <b>/staff</b> counter POS have restricted permissions: they cannot access the owner&rsquo;s cloud database keys, total center profit summaries, or export sensitive customer directories without administrative authorization.
@@ -154,7 +154,7 @@ export default function PrivacyPage() {
               Third-Party Services & Integrations
             </h2>
             <p>
-              DenBooks 360 interacts with limited third-party services exclusively to facilitate essential software functionality:
+              DenBooks interacts with limited third-party services exclusively to facilitate essential software functionality:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-slate-300">
               <li><b>WhatsApp Web / Deep Linking:</b> Used to generate formatted thermal slips or balance alerts directly from your shop device; we do not intercept your personal WhatsApp chats.</li>
@@ -232,7 +232,7 @@ export default function PrivacyPage() {
               Refund & Cancellation Policy
             </Link>
           </div>
-          <p>© {new Date().getFullYear()} DenBooks 360 • SRB Studios</p>
+          <p>© {new Date().getFullYear()} DenBooks • SRB Studios</p>
         </div>
       </main>
     </div>

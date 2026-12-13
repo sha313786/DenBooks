@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ArrowLeft, RefreshCw, AlertCircle, CheckCircle, Clock, ShieldCheck, Mail, Building, Phone } from "lucide-react";
 
 export const metadata = {
-  title: "Refund & Cancellation Policy | DenBooks 360",
-  description: "Official cancellation, accidental transfer, duplicate payment, and refund policy for DenBooks 360 subscription services.",
+  title: "Refund & Cancellation Policy | DenBooks",
+  description: "Official cancellation, accidental transfer, duplicate payment, and refund policy for DenBooks subscription services.",
 };
 
 export default function RefundPolicyPage() {
@@ -63,10 +63,10 @@ export default function RefundPolicyPage() {
               14-Day Risk-Free Trial Period
             </h2>
             <p>
-              To ensure every CSC, Akshaya, E-Mitra, and cyber-center operator has sufficient opportunity to test thermal printer compatibility (58mm/80mm), offline queue tokens, and daybook fee isolation before paying any subscription fee, <b>DenBooks 360 provides a 14-Day Full Free Trial</b> on all newly registered centers.
+              To ensure every CSC, Akshaya, E-Mitra, and cyber-center operator has sufficient opportunity to test thermal printer compatibility (58mm/80mm), offline queue tokens, and daybook fee isolation before paying any subscription fee, <b>DenBooks provides a 14-Day Full Free Trial</b> on all newly registered centers.
             </p>
             <p>
-              No credit card, advance deposit, or banking details are required to initiate the trial. You only pay if you find DenBooks 360 valuable for your daily shop operations.
+              No credit card, advance deposit, or banking details are required to initiate the trial. You only pay if you find DenBooks valuable for your daily shop operations.
             </p>
           </section>
 
@@ -145,7 +145,7 @@ export default function RefundPolicyPage() {
               Platform Unavailability & Prolonged Downtime SLA
             </h2>
             <p>
-              DenBooks 360 is engineered with local-first offline fallback so counter billing never stops during internet failures. However, in the rare event of prolonged cloud synchronization failure attributable exclusively to our infrastructure exceeding 72 consecutive hours:
+              DenBooks is engineered with local-first offline fallback so counter billing never stops during internet failures. However, in the rare event of prolonged cloud synchronization failure attributable exclusively to our infrastructure exceeding 72 consecutive hours:
             </p>
             <p>
               Affected subscribers will receive an automatic <b>prorated subscription extension (free days credited)</b> or a prorated refund for the unused duration upon written request.
@@ -220,7 +220,7 @@ export default function RefundPolicyPage() {
               Privacy Policy
             </Link>
           </div>
-          <p>© {new Date().getFullYear()} DenBooks 360 • SRB Studios</p>
+          <p>© {new Date().getFullYear()} DenBooks • SRB Studios</p>
         </div>
       </main>
     </div>

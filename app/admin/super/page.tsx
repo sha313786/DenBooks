@@ -336,7 +336,7 @@ export default function SuperAdminPage() {
 
     const updated = saveSuperAdminConfig({
       upi_id: cleanUpi,
-      payee_name: configPayee.trim() || "DenBooks 360",
+      payee_name: configPayee.trim() || "DenBooks",
       company_name: configCompanyName.trim() || "SRB Studios",
       company_address: configCompanyAddress.trim() || "SRB Studios, Kerala, India",
       support_email: configSupportEmail.trim() || "support@denbooks.in",
@@ -402,12 +402,9 @@ export default function SuperAdminPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center bg-[#070b13] px-4 py-12 text-slate-100 font-sans">
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(0,220,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,220,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px]" />
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-500/10 blur-[130px]" />
-
+      <div className="relative flex min-h-screen items-center justify-center bg-[#f8fafc] dark:bg-[#09090b] px-4 py-12 text-slate-900 dark:text-zinc-100 font-sans">
         <div className="relative w-full max-w-md">
-          <div className="rounded-3xl border border-slate-800 bg-[#0c1322]/95 p-8 shadow-2xl backdrop-blur-xl">
+          <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 shadow-sm">
             <div className="text-center mb-6">
               <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-400/10 text-cyan-400 border border-cyan-400/20 mb-3 shadow-lg shadow-cyan-400/10">
                 <ShieldCheck size={28} />
@@ -775,7 +772,7 @@ export default function SuperAdminPage() {
 
                         <a
                           href={`https://wa.me/91${sub.owner_phone}?text=${encodeURIComponent(
-                            `Hello ${sub.owner_name}, regarding your DenBooks 360 subscription payment of ₹${sub.amount} (UTR: ${sub.utr_number})...`
+                            `Hello ${sub.owner_name}, regarding your DenBooks subscription payment of ₹${sub.amount} (UTR: ${sub.utr_number})...`
                           )}`}
                           target="_blank"
                           rel="noreferrer"
@@ -1006,7 +1003,7 @@ export default function SuperAdminPage() {
 
           const testUpiUri = generateUpiUri({
             upiId: configUpiId.trim() || "denbooks@upi",
-            payeeName: configPayee.trim() || "DenBooks 360",
+            payeeName: configPayee.trim() || "DenBooks",
             amount: testQrAmount,
             note: "DenBooks Test Verification",
           });
@@ -1065,7 +1062,7 @@ export default function SuperAdminPage() {
                       <div>
                         <p className="text-[10px] text-slate-400 uppercase font-semibold">Testing Target:</p>
                         <p className="font-mono text-cyan-300 font-bold">{configUpiId || "denbooks@upi"}</p>
-                        <p className="text-slate-300 font-semibold">{configPayee || "DenBooks 360"}</p>
+                        <p className="text-slate-300 font-semibold">{configPayee || "DenBooks"}</p>
                       </div>
 
                       <div>
@@ -1138,7 +1135,7 @@ export default function SuperAdminPage() {
                       required
                       value={configPayee}
                       onChange={(e) => setConfigPayee(e.target.value)}
-                      placeholder="e.g. DenBooks 360"
+                      placeholder="e.g. DenBooks"
                       className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs text-white focus:border-cyan-400 outline-none"
                     />
                     <p className="text-[10px] text-slate-500 mt-1">Displayed as the transaction receiver name</p>
@@ -1149,7 +1146,7 @@ export default function SuperAdminPage() {
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] text-amber-200/90 flex items-start gap-2.5 shadow-sm">
                   <AlertTriangle size={15} className="text-amber-400 shrink-0 mt-0.5" />
                   <div className="leading-relaxed">
-                    <strong className="text-amber-300 font-bold">Bank / VPA Name Match Tip:</strong> Ensure your Payee Name (e.g. <strong>{configPayee || "DenBooks 360"}</strong>) matches or closely aligns with the legal account name registered to <strong>{configUpiId || "your UPI ID"}</strong>. When users scan and pay with GPay or PhonePe, the bank's registered legal account name will be displayed.
+                    <strong className="text-amber-300 font-bold">Bank / VPA Name Match Tip:</strong> Ensure your Payee Name (e.g. <strong>{configPayee || "DenBooks"}</strong>) matches or closely aligns with the legal account name registered to <strong>{configUpiId || "your UPI ID"}</strong>. When users scan and pay with GPay or PhonePe, the bank's registered legal account name will be displayed.
                   </div>
                 </div>
 

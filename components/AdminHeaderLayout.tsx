@@ -298,7 +298,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
 
   function startEditingModalUpi() {
     setModalEditUpiId(superConfig.upi_id || "denbooks@upi");
-    setModalEditPayee(superConfig.payee_name || "DenBooks 360");
+    setModalEditPayee(superConfig.payee_name || "DenBooks");
     setModalUpiError("");
     setIsEditingModalUpi(true);
   }
@@ -312,7 +312,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
     }
     const updated = saveSuperAdminConfig({
       upi_id: cleanUpi,
-      payee_name: modalEditPayee.trim() || "DenBooks 360",
+      payee_name: modalEditPayee.trim() || "DenBooks",
     });
     setSuperConfig(updated);
     setIsEditingModalUpi(false);
@@ -1840,7 +1840,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                         type="text"
                         value={modalEditPayee}
                         onChange={(e) => setModalEditPayee(e.target.value)}
-                        placeholder="e.g. DenBooks 360"
+                        placeholder="e.g. DenBooks"
                         className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white focus:border-cyan-400 focus:outline-none"
                       />
                     </div>
@@ -1877,7 +1877,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                       </button>
                     </div>
                     <div className="text-[10px] text-slate-400">
-                      Payee: <strong className="text-slate-200">{superConfig.payee_name || "DenBooks 360"}</strong>
+                      Payee: <strong className="text-slate-200">{superConfig.payee_name || "DenBooks"}</strong>
                     </div>
                     <div className="text-[10px] text-slate-400">
                       Amount: <strong className="text-emerald-400 font-mono">₹{currentPlanAmount}</strong>
@@ -1913,7 +1913,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
               <a
                 href={`https://wa.me/${superConfig.whatsapp_number.replace("+", "").replace(/\s+/g, "")}?text=${encodeURIComponent(
                   [
-                    `*DenBooks 360 - Unlock & Renewal Request*`,
+                    `*DenBooks - Unlock & Renewal Request*`,
                     ``,
                     `🏪 *Center Name:* ${shopName}`,
                     `👤 *Owner Name:* ${ownerName}`,

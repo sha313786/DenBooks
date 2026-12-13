@@ -202,7 +202,7 @@ export function AccountsModule({ initialTab, hideHeaderWidgets = false }: Accoun
     phone: string;
     centerCode: string;
   }>({
-    name: "DenBooks 360",
+    name: "DenBooks",
     phone: "",
     centerCode: "",
   });
@@ -233,7 +233,7 @@ export function AccountsModule({ initialTab, hideHeaderWidgets = false }: Accoun
           const cleanCenterCode = parsed.centerCode === "KNR059" ? "" : (parsed.centerCode || "");
           const cleanPhone = parsed.phone === "9876543210" ? "" : (parsed.phone || "");
           setCenterProfile({
-            name: parsed.name || "DenBooks 360",
+            name: parsed.name || "DenBooks",
             phone: cleanPhone,
             centerCode: cleanCenterCode,
           });

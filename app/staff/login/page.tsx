@@ -83,36 +83,32 @@ export default function StaffLoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#070b13] px-4 py-8 text-slate-100">
+    <main className="relative flex min-h-screen items-center justify-center bg-[#f8fafc] dark:bg-[#09090b] px-4 py-8 text-slate-900 dark:text-zinc-100">
       {/* Top Right Controls */}
       <div className="absolute top-4 right-4 z-50 flex items-center gap-2">
         <ThemeToggle />
       </div>
 
-      {/* Background Cyber Grid */}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(0,220,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,220,255,0.03)_1px,transparent_1px)] bg-[size:45px_45px]" />
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[450px] w-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-500/10 blur-[100px]" />
-
       <div className="relative w-full max-w-md">
-        <div className="rounded-3xl border border-slate-800/90 bg-[#0c1322]/90 p-8 shadow-2xl backdrop-blur-xl">
+        <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 shadow-sm">
           {/* Header */}
           <div className="text-center">
-            <div className="mx-auto mb-2 flex h-16 w-16 items-center justify-center">
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center">
               <img
                 src="/logo.png"
                 alt="DenBooks Logo"
-                className="h-16 w-16 rounded-2xl shadow-[0_0_25px_rgba(0,229,255,0.35)] object-cover"
+                className="h-12 w-12 rounded-xl border border-slate-200 dark:border-zinc-700 object-cover"
               />
             </div>
 
-            <h1 className="mt-4 text-xl font-black uppercase tracking-wider text-white">
+            <h1 className="mt-3 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               {centerName}
             </h1>
-            <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-cyan-500/10 px-3 py-0.5 text-xs font-semibold text-cyan-300 border border-cyan-400/20">
-              <ShieldCheck size={13} />
+            <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-md bg-slate-100 dark:bg-zinc-800 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700">
+              <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" />
               <span>Staff Counter Desk Login</span>
             </div>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-xs text-slate-500 dark:text-zinc-400">
               Enter your registered mobile number and PIN to begin your counter shift.
             </p>
           </div>

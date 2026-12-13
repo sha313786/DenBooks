@@ -189,7 +189,7 @@ export default function SubscriptionManagementModule({
   // Generate UPI URI & QR Code
   const upiUri = generateUpiUri({
     upiId: superConfig.upi_id || "denbooks@upi",
-    payeeName: superConfig.payee_name || "DenBooks 360",
+    payeeName: superConfig.payee_name || "DenBooks",
     amount: payableAmount,
     note: `DenBooks ${currentPlanDef.name} (${billingCycle === "annual" ? "Annual" : "Monthly"})`,
   });
@@ -208,7 +208,7 @@ export default function SubscriptionManagementModule({
   // Quick edit UPI ID & Payee Name
   function startEditingUpi() {
     setEditUpiId(superConfig.upi_id || "denbooks@upi");
-    setEditPayeeName(superConfig.payee_name || "DenBooks 360");
+    setEditPayeeName(superConfig.payee_name || "DenBooks");
     setUpiError("");
     setUpiSaveFeedback("");
     setIsEditingUpi(true);
@@ -221,7 +221,7 @@ export default function SubscriptionManagementModule({
       setUpiError("Please enter a valid UPI ID (e.g. yourname@okaxis or merchant@upi)");
       return;
     }
-    const cleanPayee = editPayeeName.trim() || "DenBooks 360";
+    const cleanPayee = editPayeeName.trim() || "DenBooks";
     const updated = saveSuperAdminConfig({
       upi_id: cleanUpi,
       payee_name: cleanPayee,
@@ -708,7 +708,7 @@ export default function SubscriptionManagementModule({
                         type="text"
                         value={editPayeeName}
                         onChange={(e) => setEditPayeeName(e.target.value)}
-                        placeholder="e.g. DenBooks 360"
+                        placeholder="e.g. DenBooks"
                         className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400"
                       />
                     </div>
@@ -757,7 +757,7 @@ export default function SubscriptionManagementModule({
                       </button>
                     </div>
                     <span className="text-[10px] text-slate-400 block mt-1">
-                      Payee: <strong className="text-slate-200">{superConfig.payee_name || "DenBooks 360"}</strong>
+                      Payee: <strong className="text-slate-200">{superConfig.payee_name || "DenBooks"}</strong>
                     </span>
                   </>
                 )}

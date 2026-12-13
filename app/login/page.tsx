@@ -149,20 +149,9 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Demo Sandbox Link */}
-          <div className="mt-4 pt-4 border-t border-slate-800 text-center">
-            <Link
-              href="/demo"
-              className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-cyan-300 transition"
-            >
-              <span>Explore without signing in?</span>
-              <span className="font-bold text-cyan-400 hover:underline">Try Live Sandbox</span>
-            </Link>
-          </div>
-
-          <div className="mt-3 text-center text-xs text-slate-400">
+          <div className="mt-5 pt-4 border-t border-slate-200 dark:border-zinc-800 text-center text-xs text-slate-500 dark:text-zinc-400">
             Don't have an account?{" "}
-            <Link href="/signup" className="font-bold text-cyan-400 hover:underline">
+            <Link href="/signup" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
               Start Free Trial
             </Link>
           </div>

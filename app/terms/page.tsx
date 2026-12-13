@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ArrowLeft, Shield, FileText, CheckCircle, Scale, Building, Mail, MapPin } from "lucide-react";
 
 export const metadata = {
-  title: "Terms of Service | DenBooks 360",
-  description: "Terms and conditions governing the use of DenBooks 360 platform, subscription billing, and multi-tenant services.",
+  title: "Terms of Service | DenBooks",
+  description: "Terms and conditions governing the use of DenBooks platform, subscription billing, and multi-tenant services.",
 };
 
 export default function TermsPage() {
@@ -63,10 +63,10 @@ export default function TermsPage() {
               Acceptance of Terms
             </h2>
             <p>
-              These Terms of Service (&ldquo;Terms&rdquo;) govern the access and use of the <b>DenBooks 360</b> cloud platform, desktop web applications, counter point-of-sale (POS) modules, and associated digital services operated by <b>SRB Studios</b> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;).
+              These Terms of Service (&ldquo;Terms&rdquo;) govern the access and use of the <b>DenBooks</b> cloud platform, desktop web applications, counter point-of-sale (POS) modules, and associated digital services operated by <b>SRB Studios</b> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;).
             </p>
             <p>
-              By accessing, creating an account on, or subscribing to DenBooks 360, you (&ldquo;User&rdquo;, &ldquo;Tenant&rdquo;, or &ldquo;Center Operator&rdquo;) agree to be legally bound by these Terms and our Privacy Policy. If you do not agree to these terms, you must discontinue using the platform immediately.
+              By accessing, creating an account on, or subscribing to DenBooks, you (&ldquo;User&rdquo;, &ldquo;Tenant&rdquo;, or &ldquo;Center Operator&rdquo;) agree to be legally bound by these Terms and our Privacy Policy. If you do not agree to these terms, you must discontinue using the platform immediately.
             </p>
           </section>
 
@@ -79,7 +79,7 @@ export default function TermsPage() {
               Service Scope & Intended Use
             </h2>
             <p>
-              DenBooks 360 is specialized accounting, token management, and point-of-sale software engineered specifically for <b>Citizen Service Centers</b> (including Common Service Centers [CSC], e-District kiosks, Akshaya Centers, E-Mitra, Jan Seva Kendras, and Cyber Cafes across India).
+              DenBooks is specialized accounting, token management, and point-of-sale software engineered specifically for <b>Citizen Service Centers</b> (including Common Service Centers [CSC], e-District kiosks, Akshaya Centers, E-Mitra, Jan Seva Kendras, and Cyber Cafes across India).
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-slate-300">
               <li>
@@ -89,7 +89,7 @@ export default function TermsPage() {
                 <b>Local-First Resilience:</b> Front-desk operators can queue tokens and issue thermal slips even during intermittent shop broadband outages; entries synchronize once internet connection is re-established.
               </li>
               <li>
-                <b>Independent Software Provider:</b> DenBooks 360 is an independent administrative software platform and is <i>not</i> affiliated with, endorsed by, or an official agency of CSC e-Governance Services India Limited, state government portals, or any municipal authority.
+                <b>Independent Software Provider:</b> DenBooks is an independent administrative software platform and is <i>not</i> affiliated with, endorsed by, or an official agency of CSC e-Governance Services India Limited, state government portals, or any municipal authority.
               </li>
             </ul>
           </section>
@@ -103,7 +103,7 @@ export default function TermsPage() {
               Subscriptions, Billing & Verified Merchant Payments
             </h2>
             <p>
-              DenBooks 360 offers subscription tiers (Single Counter, Pro Center Hub, and Multi-Branch) on both monthly and annual billing cycles, starting with a <b>14-Day Full Free Trial</b> without requiring upfront payment information.
+              DenBooks offers subscription tiers (Single Counter, Pro Center Hub, and Multi-Branch) on both monthly and annual billing cycles, starting with a <b>14-Day Full Free Trial</b> without requiring upfront payment information.
             </p>
             <div className="rounded-2xl border border-cyan-500/30 bg-cyan-950/20 p-4 space-y-2">
               <h3 className="font-bold text-cyan-300 flex items-center gap-1.5 text-xs sm:text-sm">
@@ -162,7 +162,7 @@ export default function TermsPage() {
               &ldquo;As-Is&rdquo; Operational Disclaimer & Liability Shield
             </h2>
             <p>
-              DenBooks 360 is administrative software provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis.
+              DenBooks is administrative software provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis.
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-slate-300">
               <li>
@@ -186,7 +186,7 @@ export default function TermsPage() {
               WhatsApp Khata Messaging & No Telemarketing Liability
             </h2>
             <p>
-              DenBooks 360 includes features that allow operators to trigger formatted receipts and Customer Khata (Udhar) balance alerts directly to citizen WhatsApp numbers via their device&rsquo;s WhatsApp client:
+              DenBooks includes features that allow operators to trigger formatted receipts and Customer Khata (Udhar) balance alerts directly to citizen WhatsApp numbers via their device&rsquo;s WhatsApp client:
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-slate-300">
               <li>
@@ -266,7 +266,7 @@ export default function TermsPage() {
               Refund & Cancellation Policy
             </Link>
           </div>
-          <p>© {new Date().getFullYear()} DenBooks 360 • SRB Studios</p>
+          <p>© {new Date().getFullYear()} DenBooks • SRB Studios</p>
         </div>
       </main>
     </div>

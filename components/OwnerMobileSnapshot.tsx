@@ -50,7 +50,7 @@ export default function OwnerMobileSnapshot({
   transactions,
   selectedDate,
   centerCode = "",
-  centerName = "DenBooks 360",
+  centerName = "DenBooks",
   onSwitchToDesktop,
   onOpenInvoiceModal,
   onOpenExpenseModal,

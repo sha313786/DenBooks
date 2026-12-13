@@ -281,12 +281,12 @@ export default function DemoSandboxPage() {
           <Link href="/" className="flex items-center gap-3">
             <img
               src="/logo.png"
-              alt="DenBooks 360 Logo"
+              alt="DenBooks Logo"
               className="h-10 w-10 rounded-xl shadow-lg shadow-cyan-500/25 object-cover"
             />
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-lg font-black tracking-tight text-white">DenBooks 360</span>
+                <span className="text-lg font-black tracking-tight text-white">DenBooks</span>
                 <span className="text-[10px] font-bold text-cyan-300 bg-cyan-950/70 border border-cyan-800/60 px-2 py-0.5 rounded-full">
                   Interactive Sandbox
                 </span>
@@ -790,7 +790,7 @@ export default function DemoSandboxPage() {
               <div className="text-center text-[9px] text-slate-500 mt-3 pt-2 border-t border-dashed border-slate-400">
                 Thank you for visiting Apex Seva Kendra!
                 <br />
-                Powered by DenBooks 360
+                Powered by DenBooks
               </div>
             </div>
 
@@ -863,7 +863,7 @@ export default function DemoSandboxPage() {
       {/* FOOTER */}
       <footer className="relative z-10 border-t border-slate-800 px-6 py-6 text-xs text-slate-500">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-          <p>© 2026 DenBooks 360 Interactive Sandbox. All simulated balances and entries reset on reload.</p>
+          <p>© 2026 DenBooks Interactive Sandbox. All simulated balances and entries reset on reload.</p>
           <p className="flex items-center gap-1.5 font-medium text-slate-400">
             <span>Developed by</span>
             <span className="font-bold text-cyan-400">SRB Studios</span>
