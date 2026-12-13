@@ -187,7 +187,7 @@ export default function LandingPage() {
                       </div>
                       <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/70 p-3.5">
                         <p className="text-[11px] text-slate-500 dark:text-zinc-400">Govt Fee</p>
-                        <p className="mt-1 font-mono text-xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
+                        <p className="mt-1 font-mono text-xl font-bold tabular-nums whitespace-nowrap text-amber-600 dark:text-amber-400">
                           −₹{current.govt.toLocaleString("en-IN")}
                         </p>
                       </div>

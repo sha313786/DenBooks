@@ -663,7 +663,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
         </div>
 
         {/* ===== PRIMARY MODULE NAVIGATION ===== */}
-        <nav className="flex items-center gap-1 rounded-xl border border-slate-800/90 bg-[#121b2f] p-1 overflow-x-auto max-w-full shadow-inner">
+        <nav className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800/90 bg-[#121b2f] p-1 max-w-full shadow-inner">
           {navLinks.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
