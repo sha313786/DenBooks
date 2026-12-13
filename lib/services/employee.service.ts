@@ -363,7 +363,8 @@ export function staffLogout(): void {
     try {
       localStorage.removeItem(STORAGE_KEY_STAFF_SESSION);
       localStorage.removeItem(STORAGE_KEY_STAFF_SESSION_LEGACY);
-      document.cookie = "dd_staff_session=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+      document.cookie = "dd_staff_session=; path=/; max-age=0; SameSite=Lax";
+      document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
     } catch {}
   }
 }

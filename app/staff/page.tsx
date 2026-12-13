@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
+import { supabase } from "@/lib/supabase";
 import {
   Users,
   LogOut,
@@ -391,9 +392,14 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
     }
   }
 
-  function handleLogout() {
-    if (confirm("End your shift and logout from Counter Desk?")) {
-      staffLogout();
+  async function handleLogout() {
+    staffLogout();
+    try {
+      await supabase.auth.signOut();
+    } catch {}
+    if (typeof window !== "undefined") {
+      window.location.href = "/staff/login";
+    } else {
       router.replace("/staff/login");
     }
   }

@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { isAdminEmail } from "@/lib/admin-auth";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
 import {
   TenantSubscription,
   PaymentSubmission,
@@ -398,11 +399,7 @@ export default function SuperAdminPage() {
 
   // --- LOGIN GATEWAY ---
   if (checkingAuth) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070b13] text-slate-300 text-xs">
-        Verifying admin session...
-      </div>
-    );
+    return <LoadingSpinner fullScreen label="Verifying admin session..." />;
   }
 
   if (!isAuthenticated) {
