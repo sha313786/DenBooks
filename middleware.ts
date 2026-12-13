@@ -6,6 +6,12 @@ import { isAdminEmail } from "@/lib/admin-auth";
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  const isAuthEntryRoute =
+    pathname === "/" ||
+    pathname === "/login" ||
+    pathname === "/admin/login" ||
+    pathname === "/staff/login";
+
   const isAdminRoute =
     pathname.startsWith("/admin") &&
     !pathname.startsWith("/admin/login") &&
@@ -13,7 +19,7 @@ export async function middleware(request: NextRequest) {
   const isDashboardRoute = pathname.startsWith("/dashboard");
   const isStaffRoute = pathname.startsWith("/staff") && !pathname.startsWith("/staff/login");
 
-  if (!isAdminRoute && !isDashboardRoute && !isStaffRoute) {
+  if (!isAuthEntryRoute && !isAdminRoute && !isDashboardRoute && !isStaffRoute) {
     return NextResponse.next();
   }
 
@@ -63,6 +69,18 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Auto-open dashboard when opening /, /login, /admin/login, or /staff/login while already logged in
+  if (isAuthEntryRoute) {
+    if (hasVerifiedSupabaseUser) {
+      const target = isAdminEmail(verifiedUserEmail) ? "/admin/super" : "/dashboard";
+      return NextResponse.redirect(new URL(target, request.url));
+    }
+    if (hasValidStaffCookie && (pathname === "/" || pathname === "/staff/login")) {
+      return NextResponse.redirect(new URL("/staff", request.url));
+    }
+    return response;
+  }
+
   if (isAdminRoute) {
     if (!hasVerifiedSupabaseUser || !isAdminEmail(verifiedUserEmail)) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
@@ -91,5 +109,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/dashboard/:path*", "/staff/:path*"],
+  matcher: ["/", "/login", "/admin/:path*", "/dashboard/:path*", "/staff/:path*"],
 };
