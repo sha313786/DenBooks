@@ -127,55 +127,25 @@ export default function LandingPage() {
 
   return (
     <div
-      className={`relative min-h-screen overflow-x-hidden font-sans transition-colors duration-200 selection:bg-cyan-400 selection:text-slate-950 ${
-        isDark ? "bg-[#070b13] text-slate-100" : "bg-[#f8fafc] text-slate-900"
+      className={`relative min-h-screen overflow-x-hidden font-sans transition-colors duration-200 selection:bg-indigo-600 selection:text-white ${
+        isDark ? "bg-[#0b1120] text-slate-100" : "bg-[#f8fafc] text-slate-900"
       }`}
     >
-      {/* Background Neon / Light Grid & Radial Glows */}
-      <div
-        className={`pointer-events-none absolute inset-0 ${
-          isDark
-            ? "bg-[linear-gradient(rgba(0,220,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,220,255,0.03)_1px,transparent_1px)]"
-            : "bg-[linear-gradient(rgba(14,165,233,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(14,165,233,0.06)_1px,transparent_1px)]"
-        } bg-[size:48px_48px]`}
-      />
-      <div
-        className={`pointer-events-none absolute left-1/2 top-12 h-[600px] w-[600px] -translate-x-1/2 rounded-full blur-[150px] ${
-          isDark ? "bg-cyan-500/10" : "bg-cyan-400/15"
-        }`}
-      />
-      <div
-        className={`pointer-events-none absolute right-10 top-[650px] h-[450px] w-[450px] rounded-full blur-[140px] ${
-          isDark ? "bg-emerald-500/10" : "bg-emerald-400/12"
-        }`}
-      />
-
       {/* TOP ANNOUNCEMENT BAR */}
       <div
         className={`relative z-50 border-b px-4 py-2 text-center text-xs font-medium transition-colors ${
           isDark
-            ? "bg-gradient-to-r from-cyan-950/80 via-slate-900 to-emerald-950/80 border-cyan-800/40 text-slate-200"
-            : "bg-gradient-to-r from-cyan-50 via-slate-100 to-emerald-50 border-cyan-200/80 text-slate-700"
+            ? "bg-slate-900 border-slate-800 text-slate-300"
+            : "bg-slate-900 border-slate-800 text-slate-200"
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 flex-wrap">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-black border ${
-              isDark
-                ? "bg-cyan-400/20 text-cyan-300 border-cyan-400/40"
-                : "bg-cyan-100 text-cyan-800 border-cyan-300"
-            }`}
-          >
-            <Flame size={12} className="animate-pulse" /> NEW 2026 EDITION
-          </span>
-          <span>Verified UPI Merchant • 0% Gateway Markup • 14-Day Free Trial!</span>
+          <span>Direct UPI Merchant Billing · 0% Gateway Markup · 14-Day Free Trial</span>
           <Link
             href="/demo"
-            className={`font-bold underline ml-1 inline-flex items-center gap-0.5 ${
-              isDark ? "text-cyan-300 hover:text-cyan-200" : "text-cyan-700 hover:text-cyan-900"
-            }`}
+            className="font-semibold text-indigo-300 hover:text-white underline underline-offset-2 ml-1 inline-flex items-center gap-1"
           >
-            Test Live Sandbox <ArrowRight size={12} />
+            Try Live Sandbox <ArrowRight size={12} />
           </Link>
         </div>
       </div>
@@ -184,159 +154,147 @@ export default function LandingPage() {
       <nav
         className={`sticky top-0 z-40 border-b backdrop-blur-md px-4 sm:px-6 py-3.5 transition-colors ${
           isDark
-            ? "border-slate-800/80 bg-[#070b13]/85"
-            : "border-slate-200/90 bg-white/90 shadow-sm shadow-slate-200/50"
+            ? "border-slate-800 bg-[#0b1120]/90"
+            : "border-slate-200 bg-white/95"
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
+          <Link href="/" className="flex items-center gap-2.5 group">
             <img
               src="/logo.png"
               alt="DenBooks Logo"
-              className={`h-10 w-10 rounded-xl shadow-lg group-hover:scale-105 transition object-cover border ${
-                isDark ? "border-cyan-500/30 shadow-cyan-500/25" : "border-cyan-300 shadow-cyan-400/20"
-              }`}
+              className="h-9 w-9 rounded-lg border border-slate-200 dark:border-slate-700 object-cover"
             />
-            <span className={`text-xl font-black tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+            <span className={`text-lg font-bold tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
               DenBooks
             </span>
           </Link>
 
+          <div className="hidden md:flex items-center gap-6 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <a href="#features" className="hover:text-indigo-600 dark:hover:text-white transition">Features</a>
+            <a href="#pricing" className="hover:text-indigo-600 dark:hover:text-white transition">Pricing</a>
+            <Link href="/demo" className="hover:text-indigo-600 dark:hover:text-white transition">Live Sandbox</Link>
+          </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* THEME TOGGLE BUTTON (Dark & Bright) */}
             <button
               type="button"
               onClick={toggleTheme}
-              title={isDark ? "Switch to Bright Mode" : "Switch to Dark Mode"}
+              title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
               aria-label="Toggle Theme"
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition border cursor-pointer ${
                 isDark
-                  ? "bg-slate-900/90 border-slate-700/80 text-amber-300 hover:border-amber-400/50 hover:bg-slate-800"
-                  : "bg-slate-100 border-slate-300 text-slate-800 hover:border-cyan-500 hover:bg-white shadow-xs"
+                  ? "bg-slate-900 border-slate-700 text-slate-200 hover:bg-slate-800"
+                  : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
               }`}
             >
               {isDark ? (
                 <>
-                  <Sun size={14} className="text-amber-400 fill-amber-400/20" />
-                  <span className="text-[11px] font-bold">Bright</span>
+                  <Sun size={14} className="text-amber-400" />
+                  <span className="text-[11px]">Light</span>
                 </>
               ) : (
                 <>
-                  <Moon size={14} className="text-cyan-600 fill-cyan-600/20" />
-                  <span className="text-[11px] font-bold">Dark</span>
+                  <Moon size={14} className="text-slate-600" />
+                  <span className="text-[11px]">Dark</span>
                 </>
               )}
             </button>
 
             <Link
               href="/login"
-              className={`px-3 sm:px-4 py-1.5 rounded-xl text-xs font-bold border transition ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
                 isDark
-                  ? "border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 hover:text-white hover:border-cyan-400"
-                  : "border-cyan-600/30 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 hover:text-cyan-950 shadow-xs"
+                  ? "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
               Sign In
+            </Link>
+            <Link
+              href="/signup"
+              className="hidden sm:inline-flex px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition"
+            >
+              Start Free Trial
             </Link>
           </div>
         </div>
       </nav>
 
       {/* HERO SECTION */}
-      <section className="relative z-10 px-4 sm:px-6 pt-12 pb-16 text-center lg:pt-20 lg:pb-24">
-        <div className="mx-auto max-w-5xl">
-          {/* Target Audience Pill */}
-          <div
-            className={`mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold backdrop-blur-md shadow-xs ${
+      <section className="relative z-10 px-4 sm:px-6 pt-14 pb-16 text-center lg:pt-20 lg:pb-20">
+        <div className="mx-auto max-w-4xl">
+          <p
+            className={`mb-4 inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-medium ${
               isDark
-                ? "border-cyan-400/30 bg-cyan-950/40 text-cyan-300"
-                : "border-cyan-300 bg-cyan-50/80 text-cyan-800"
+                ? "border-slate-700 bg-slate-800/70 text-slate-300"
+                : "border-slate-200 bg-white text-slate-600 shadow-2xs"
             }`}
           >
-            <Sparkles size={14} className="text-cyan-500" />
-            <span>Tailored for CSC Digital Seva • Akshaya E-Centres • Jan Seva Kendra • Cyber Cafes</span>
-          </div>
+            Built for CSC Digital Seva, Akshaya Centres &amp; Cyber Cafés
+          </p>
 
           <h1
-            className={`text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.12] ${
-              isDark ? "text-white" : "text-slate-950"
+            className={`text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.12] ${
+              isDark ? "text-white" : "text-slate-900"
             }`}
           >
             Separate Government Wallet Fees from{" "}
-            <span
-              className={
-                isDark
-                  ? "bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 bg-clip-text text-transparent"
-                  : "bg-gradient-to-r from-cyan-700 via-teal-700 to-emerald-700 bg-clip-text text-transparent font-black"
-              }
-            >
+            <span className={isDark ? "text-emerald-400" : "text-emerald-600"}>
               Real Shop Profit.
             </span>
           </h1>
 
           <p
-            className={`mx-auto mt-6 max-w-3xl text-sm sm:text-lg font-normal leading-relaxed ${
+            className={`mx-auto mt-5 max-w-2xl text-base sm:text-lg font-normal leading-relaxed ${
               isDark ? "text-slate-300" : "text-slate-600"
             }`}
           >
-            Stop guessing your daily take-home earnings with general retail apps. DenBooks reconciles e-District & CSC advance wallets, prints 58mm/80mm thermal receipts, balances front-desk shift drawers, and automates WhatsApp Khata reminders.
+            Stop guessing your daily take-home earnings with generic retail apps. DenBooks reconciles e-District &amp; CSC advance wallets, prints 58mm/80mm thermal receipts, balances shift drawers, and tracks customer credit.
           </p>
 
           {/* Hero CTAs */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/signup"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-7 py-3.5 text-sm font-black text-slate-950 shadow-xl shadow-cyan-400/25 hover:brightness-110 active:scale-95 transition"
+              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 transition"
             >
               <span>Start 14-Day Free Trial</span>
               <ArrowRight size={16} />
             </Link>
             <Link
               href="/demo"
-              className={`inline-flex items-center gap-2 rounded-xl border px-6 py-3.5 text-sm font-bold transition shadow-xs ${
+              className={`inline-flex items-center gap-2 rounded-lg border px-5 py-3 text-sm font-semibold transition ${
                 isDark
-                  ? "border-slate-700 bg-slate-900/90 text-white hover:border-slate-500 hover:bg-slate-800"
-                  : "border-slate-300 bg-white text-slate-800 hover:border-slate-400 hover:bg-slate-50"
+                  ? "border-slate-700 bg-slate-900 text-white hover:bg-slate-800"
+                  : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
               }`}
             >
-              <Play size={14} className="text-cyan-500 fill-cyan-500" />
-              <span>Explore Sandbox</span>
-            </Link>
-            <Link
-              href="/promo"
-              className={`inline-flex items-center gap-2 rounded-xl border px-5 py-3.5 text-sm font-bold transition shadow-xs ${
-                isDark
-                  ? "border-cyan-500/40 bg-cyan-950/30 text-cyan-300 hover:border-cyan-400 hover:bg-cyan-950/50"
-                  : "border-cyan-300 bg-cyan-50 text-cyan-800 hover:border-cyan-400 hover:bg-cyan-100"
-              }`}
-            >
-              <Sparkles size={14} className="text-cyan-400" />
-              <span>Watch 36s Promo Reel</span>
+              <Play size={14} className="text-indigo-600 dark:text-indigo-400" />
+              <span>Explore Live Sandbox</span>
             </Link>
           </div>
 
-          {/* Friction Reducer */}
-          <p className={`mt-3 text-xs font-semibold ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-            ⚡ No Credit Card Required • Instant Setup • Works on Any PC
+          <p className={`mt-4 text-xs font-medium ${isDark ? "text-slate-400" : "text-slate-500"}`}>
+            No credit card required · Works on any Windows, Mac, or Android browser
           </p>
 
           {/* Trust Highlights */}
           <div
-            className={`mt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs font-semibold ${
+            className={`mt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs font-medium ${
               isDark ? "text-slate-400" : "text-slate-600"
             }`}
           >
             <div className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
-              <span>Direct UPI QR • Zero Gateway Fees</span>
+              <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>Direct UPI QR · 0% Gateway Fees</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
-              <span>58mm & 80mm Thermal Printer Ready</span>
+              <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>58mm &amp; 80mm Thermal Printer Ready</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
+              <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>Local-First Offline Fallback</span>
             </div>
           </div>

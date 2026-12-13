@@ -23,45 +23,36 @@ html {
 body {
   margin: 0;
   background-color: var(--background);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(6, 182, 212, 0.12), transparent),
-    radial-gradient(ellipse 60% 40% at 85% 60%, rgba(16, 185, 129, 0.05), transparent);
   color: var(--foreground);
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   letter-spacing: -0.011em;
 }
 
 ::selection {
-  background: var(--cyan);
-  color: #001018;
+  background: #4f46e5;
+  color: #ffffff;
 }
 
 .glow {
-  box-shadow: 0 0 45px rgba(0, 211, 255, .14), inset 0 0 30px rgba(0, 211, 255, .035);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .grid-bg {
-  background-image:
-    linear-gradient(rgba(0, 224, 255, .035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 224, 255, .035) 1px, transparent 1px);
-  background-size: 42px 42px;
+  background-color: transparent;
 }
 
 .text-gradient {
-  background: linear-gradient(90deg, #fff 0%, #fff 40%, #00e7ff 72%, #1787ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #4f46e5;
 }
 
 .service-card {
-  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 
 .service-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(0, 229, 255, .55);
-  box-shadow: 0 0 35px rgba(0, 200, 255, .10);
+  transform: translateY(-2px);
+  border-color: rgba(79, 70, 229, 0.35);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
 }
 
 /* Hide scrollbar for Chrome, Safari, Edge, Firefox */
@@ -109,18 +100,13 @@ html[data-theme="light"] {
 html.light body,
 html[data-theme="light"] body {
   background-color: #f8fafc !important;
+  background-image: none !important;
   color: #0f172a !important;
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(79, 70, 229, 0.06), transparent),
-    radial-gradient(ellipse 60% 40% at 85% 60%, rgba(5, 150, 105, 0.05), transparent) !important;
 }
 
 html.light .text-gradient,
 html[data-theme="light"] .text-gradient {
-  background: linear-gradient(90deg, #0f172a 0%, #4f46e5 58%, #059669 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #4f46e5;
 }
 
 /* 1. Page & Deep Canvas Backgrounds -> Crisp Light Background */

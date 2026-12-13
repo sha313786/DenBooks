@@ -680,14 +680,13 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-black tracking-tight text-white">{shopName || "DenBooks 360"}</span>
-              <span className="text-[10px] font-bold bg-cyan-950/70 text-cyan-300 border border-cyan-800/60 px-2 py-0.5 rounded-full flex items-center gap-1">
-                <Sparkles size={10} />
-                <span>Admin Suite</span>
+              <span className="text-sm font-bold tracking-tight text-white">{shopName || "DenBooks"}</span>
+              <span className="text-[10px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md">
+                Owner
               </span>
             </div>
             <p className="text-[11px] text-slate-400 font-medium">
-              {ownerName ? `${ownerName} • ` : ""}<span className="text-slate-300">{stateName}</span>
+              {ownerName ? `${ownerName} · ` : ""}<span className="text-slate-300">{stateName}</span>
             </p>
           </div>
         </div>

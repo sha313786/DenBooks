@@ -67,37 +67,29 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#070b13] px-4 py-8 text-slate-100">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#f8fafc] dark:bg-[#0b1120] px-4 py-8 text-slate-900 dark:text-slate-100">
       {/* Top Right Controls */}
       <div className="absolute top-4 right-4 z-50 flex items-center gap-2">
         <ThemeToggle />
       </div>
 
-      {/* Background Cyber Glow */}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(0,220,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,220,255,0.03)_1px,transparent_1px)] bg-[size:45px_45px]" />
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[450px] w-[450px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-500/10 blur-[120px]" />
-
       <div className="relative w-full max-w-md">
-        <div className="rounded-3xl border border-slate-800/90 bg-[#0c1322]/90 p-8 shadow-2xl backdrop-blur-xl">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm">
           <div className="text-center">
             <Link
               href="/"
-              className="inline-block mx-auto mb-1 group"
+              className="inline-block mx-auto mb-2 group"
             >
               <img
                 src="/logo.png"
-                alt="DenBooks 360 Logo"
-                className="h-14 w-14 rounded-2xl shadow-lg shadow-cyan-500/25 object-cover mx-auto group-hover:scale-105 transition"
+                alt="DenBooks Logo"
+                className="h-12 w-12 rounded-xl border border-slate-200 dark:border-slate-700 object-cover mx-auto transition"
               />
             </Link>
-            <h1 className="mt-4 text-xl font-black uppercase tracking-wider text-white">
-              DenBooks 360
+            <h1 className="mt-3 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Sign in to DenBooks
             </h1>
-            <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-cyan-500/10 px-3 py-0.5 text-xs font-semibold text-cyan-300 border border-cyan-400/20">
-              <ShieldCheck size={13} />
-              <span>Center Admin Sign In</span>
-            </div>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
               Enter your center owner credentials to access your accounting dashboard.
             </p>
           </div>
@@ -150,9 +142,9 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 py-3 text-xs font-black text-slate-950 hover:brightness-110 transition shadow-lg shadow-cyan-400/25 disabled:opacity-50"
+              className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 py-2.5 text-xs font-semibold text-white transition shadow-xs disabled:opacity-50"
             >
-              <span>{loading ? "Signing in..." : "Sign In to Admin Suite"}</span>
+              <span>{loading ? "Signing in..." : "Sign In to Dashboard"}</span>
               <ArrowRight size={15} />
             </button>
           </form>
