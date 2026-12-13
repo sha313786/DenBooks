@@ -746,8 +746,15 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
               await supabase.auth.signOut();
               if (typeof document !== "undefined") {
                 document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
+                document.cookie = "dd_staff_session=; path=/; max-age=0; SameSite=Lax";
+                try {
+                  localStorage.removeItem("dd_staff_session_v2");
+                  localStorage.removeItem("dd_staff_session_v1");
+                } catch {}
+                window.location.href = "/";
+              } else {
+                router.push("/");
               }
-              router.push("/");
             }}
             className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-200 transition ml-1 px-2 py-1 rounded-lg hover:bg-slate-800/50 cursor-pointer"
             title="Sign Out"

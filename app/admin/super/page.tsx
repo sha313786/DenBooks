@@ -257,6 +257,11 @@ export default function SuperAdminPage() {
     await supabase.auth.signOut();
     if (typeof document !== "undefined") {
       document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
+      document.cookie = "dd_staff_session=; path=/; max-age=0; SameSite=Lax";
+      try {
+        localStorage.removeItem("dd_staff_session_v2");
+        localStorage.removeItem("dd_staff_session_v1");
+      } catch {}
     }
     setIsAuthenticated(false);
     setAdminEmail("");
