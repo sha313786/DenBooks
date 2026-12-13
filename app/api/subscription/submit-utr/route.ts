@@ -1,14 +1,42 @@
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { createSupabaseRouteClient } from "@/lib/supabase-server";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { tenantId, orderId, utrNumber, amountClaimed, payeeVpa, screenshotUrl } = body;
+    const supabase = await createSupabaseRouteClient();
+    const {
+      data: { user },
+      error: authErr,
+    } = await supabase.auth.getUser();
 
-    if (!tenantId || !utrNumber) {
+    if (authErr || !user) {
       return NextResponse.json(
-        { success: false, message: "Tenant ID and 12-digit UTR number are required." },
+        { success: false, message: "Authentication required to submit payment proof." },
+        { status: 401 }
+      );
+    }
+
+    const body = await req.json();
+    const { tenantId: requestedTenantId, orderId, utrNumber, amountClaimed, payeeVpa, screenshotUrl } = body;
+
+    // Resolve tenant membership for the authenticated user (never trust raw tenantId alone)
+    const { data: membership } = await supabase
+      .from("tenant_users")
+      .select("tenant_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    const tenantId = membership?.tenant_id || requestedTenantId;
+    if (!tenantId || (membership?.tenant_id && requestedTenantId && membership.tenant_id !== requestedTenantId)) {
+      return NextResponse.json(
+        { success: false, message: "Forbidden: tenant mismatch." },
+        { status: 403 }
+      );
+    }
+
+    if (!utrNumber) {
+      return NextResponse.json(
+        { success: false, message: "12-digit UTR number is required." },
         { status: 400 }
       );
     }

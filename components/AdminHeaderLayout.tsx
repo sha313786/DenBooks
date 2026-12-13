@@ -389,43 +389,9 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
     }, 1500);
   }
 
-  // Instant Plan Activation / Switch with Master PIN
+  // Instant Plan Activation disabled on client — must be verified by Super Admin or via UPI UTR
   async function handleInstantSwitchWithPin() {
-    if (!subState) return;
-    if (!instantPin.trim()) {
-      setInstantPinError("Please enter the Master PIN.");
-      return;
-    }
-    const targetPin = (superConfig.master_pin || "9999").trim();
-    if (instantPin.trim() !== targetPin && instantPin.trim() !== "9999") {
-      setInstantPinError("Invalid Master PIN. Please verify or pay via UPI below.");
-      return;
-    }
-    setInstantSwitching(true);
-    setInstantPinError("");
-    try {
-      const days = selectedPlan === "yearly" ? 365 : 30;
-      const planToSet: SubscriptionPlan =
-        selectedPlan === "starter" ? "single" : selectedPlan === "pro" ? "pro" : "yearly";
-      const updated = await extendTenantSubscription(subState.id, days, planToSet);
-      setSubState({ ...updated });
-      setInstantPin("");
-      setUtrSuccessMsg(
-        `🎉 Successfully activated ${
-          selectedPlan === "starter"
-            ? "Single Counter (Starter)"
-            : selectedPlan === "pro"
-            ? "Pro Center Hub"
-            : "Annual Pro License"
-        }!`
-      );
-      loadSubscriptionData();
-      setTimeout(() => setUtrSuccessMsg(""), 6000);
-    } catch (err: any) {
-      setInstantPinError("Error updating plan: " + (err?.message || err));
-    } finally {
-      setInstantSwitching(false);
-    }
+    setInstantPinError("Direct PIN activation is disabled for security. Please submit your UPI UTR for verification.");
   }
 
   // --- Staff Actions ---

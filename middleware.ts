@@ -1,34 +1,95 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { isAdminEmail } from "@/lib/admin-auth";
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Protect admin, dashboard, and staff routes (except login pages)
-  const isAdminPath = pathname.startsWith('/admin') && !pathname.startsWith('/admin/login');
-  const isDashboardPath = pathname.startsWith('/dashboard');
-  const isStaffPath = pathname.startsWith('/staff') && !pathname.startsWith('/staff/login');
+  const isAdminRoute =
+    pathname.startsWith("/admin") &&
+    !pathname.startsWith("/admin/login") &&
+    !pathname.startsWith("/admin/super");
+  const isDashboardRoute = pathname.startsWith("/dashboard");
+  const isStaffRoute = pathname.startsWith("/staff") && !pathname.startsWith("/staff/login");
 
-  if (isAdminPath || isDashboardPath || isStaffPath) {
-    const hasStaffSession = Boolean(request.cookies.get('dd_staff_session'));
-    const hasAdminSession = Boolean(request.cookies.get('dd_admin_session'));
-    const hasSupabaseSession = request.cookies
-      .getAll()
-      .some((c) => c.name.startsWith('sb-') && c.name.includes('-auth-token') && Boolean(c.value));
+  if (!isAdminRoute && !isDashboardRoute && !isStaffRoute) {
+    return NextResponse.next();
+  }
 
-    const isAuthenticated = isStaffPath
-      ? hasStaffSession || hasSupabaseSession
-      : hasSupabaseSession || hasAdminSession || hasStaffSession;
+  let response = NextResponse.next({ request });
 
-    if (!isAuthenticated) {
-      const loginUrl = isAdminPath ? '/admin/login' : isDashboardPath ? '/login' : '/staff/login';
-      return NextResponse.redirect(new URL(loginUrl, request.url));
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+
+  let verifiedUserEmail: string | null = null;
+  let hasVerifiedSupabaseUser = false;
+
+  if (supabaseUrl && supabaseAnonKey && !supabaseUrl.includes("placeholder.supabase.co")) {
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet: Array<{ name: string; value: string; options: CookieOptions }>) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options)
+          );
+        },
+      },
+    });
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user) {
+      hasVerifiedSupabaseUser = true;
+      verifiedUserEmail = user.email ?? null;
     }
   }
 
-  return NextResponse.next();
+  // Validate staff session structure if present
+  let hasValidStaffCookie = false;
+  const rawStaffCookie = request.cookies.get("dd_staff_session")?.value;
+  if (rawStaffCookie) {
+    try {
+      const parsed = JSON.parse(decodeURIComponent(rawStaffCookie));
+      hasValidStaffCookie = Boolean(parsed?.employeeId && parsed?.token);
+    } catch {
+      hasValidStaffCookie = false;
+    }
+  }
+
+  if (isAdminRoute) {
+    if (!hasVerifiedSupabaseUser || !isAdminEmail(verifiedUserEmail)) {
+      return NextResponse.redirect(new URL("/admin/login", request.url));
+    }
+    return response;
+  }
+
+  if (isDashboardRoute) {
+    const hasOfflineAdminFallback =
+      (!supabaseUrl || supabaseUrl.includes("placeholder.supabase.co")) &&
+      Boolean(request.cookies.get("dd_admin_session"));
+    if (!hasVerifiedSupabaseUser && !hasOfflineAdminFallback) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+    return response;
+  }
+
+  if (isStaffRoute) {
+    if (!hasValidStaffCookie && !hasVerifiedSupabaseUser) {
+      return NextResponse.redirect(new URL("/staff/login", request.url));
+    }
+    return response;
+  }
+
+  return response;
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/dashboard/:path*', '/staff/:path*'],
+  matcher: ["/admin/:path*", "/dashboard/:path*", "/staff/:path*"],
 };

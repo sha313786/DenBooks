@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 import OwnerMobileSnapshot from "@/components/OwnerMobileSnapshot";
 import { useTheme } from "@/context/ThemeContext";
+import { escapeHtml } from "@/lib/utils";
 import {
   AccountTransaction,
   PortalWallet,
@@ -1290,8 +1291,8 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                     ? `
                 <tr>
                   <td colspan="2" style="padding-top: 4px; padding-bottom: 2px;">
-                    <div class="bold" style="font-size: 11.5px; color: #000;">${tx.title}</div>
-                    ${cleanDesc ? `<div style="font-size: 9px; color: #555; margin-top: 1px;">${cleanDesc}</div>` : ""}
+                    <div class="bold" style="font-size: 11.5px; color: #000;">${escapeHtml(tx.title)}</div>
+                    ${cleanDesc ? `<div style="font-size: 9px; color: #555; margin-top: 1px;">${escapeHtml(cleanDesc)}</div>` : ""}
                   </td>
                 </tr>
                 <tr style="color: #222;">
@@ -1306,8 +1307,8 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                     : `
                 <tr>
                   <td style="padding-top: 3px; padding-bottom: 3px;">
-                    <div class="bold" style="font-size: 11.5px; color: #000;">${tx.title}</div>
-                    ${cleanDesc && cleanDesc !== tx.title ? `<div style="font-size: 9px; color: #555; margin-top: 1px;">${cleanDesc}</div>` : ""}
+                    <div class="bold" style="font-size: 11.5px; color: #000;">${escapeHtml(tx.title)}</div>
+                    ${cleanDesc && cleanDesc !== tx.title ? `<div style="font-size: 9px; color: #555; margin-top: 1px;">${escapeHtml(cleanDesc)}</div>` : ""}
                   </td>
                   <td class="right bold" style="font-size: 11px; white-space: nowrap; vertical-align: top; padding-top: 3px;">₹${tx.amount.toFixed(2)}</td>
                 </tr>
@@ -1330,7 +1331,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
             <div class="divider"></div>
 
             <div class="footer">
-              <p>Thank you for choosing ${centerProfile.name}!</p>
+              <p>Thank you for choosing ${escapeHtml(centerProfile.name)}!</p>
               <p style="font-size: 8px; margin-top: 3px;">Computer generated receipt • No signature required</p>
             </div>
           </div>

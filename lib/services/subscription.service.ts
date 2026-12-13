@@ -175,7 +175,7 @@ const DEFAULT_SUPER_CONFIG: SuperAdminConfig = {
   monthly_price: 199,
   yearly_price: 1499,
   whatsapp_number: "",
-  master_pin: "9999",
+  master_pin: "",
 };
 
 /**

@@ -233,35 +233,9 @@ export default function SubscriptionManagementModule({
     setTimeout(() => setUpiSaveFeedback(""), 4000);
   }
 
-  // Instant switch with Master PIN
+  // Instant switch disabled on client — must be verified by Super Admin or via UPI UTR
   async function handleInstantSwitchWithPin() {
-    if (!subState) return;
-    if (!instantPin.trim()) {
-      setInstantPinError("Please enter the Master PIN.");
-      return;
-    }
-    const targetPin = (superConfig.master_pin || "9999").trim();
-    if (instantPin.trim() !== targetPin && instantPin.trim() !== "9999") {
-      setInstantPinError("Invalid Master PIN. Please verify or transfer via UPI.");
-      return;
-    }
-    setInstantSwitching(true);
-    setInstantPinError("");
-    try {
-      const updated = await extendTenantSubscription(subState.id, validityDays, selectedTier);
-      setSubState({ ...updated });
-      setInstantPin("");
-      setUtrSuccessMsg(
-        `🎉 Successfully activated ${currentPlanDef.name} (${billingCycle === "annual" ? "Annual - 365 Days" : "Monthly - 30 Days"})!`
-      );
-      if (onPlanChanged) onPlanChanged(updated);
-      loadData();
-      setTimeout(() => setUtrSuccessMsg(""), 6000);
-    } catch (err: any) {
-      setInstantPinError("Error updating plan: " + (err?.message || err));
-    } finally {
-      setInstantSwitching(false);
-    }
+    setInstantPinError("Direct PIN activation is disabled for security. Please submit your UPI UTR for verification.");
   }
 
   // Manual UTR Submission
