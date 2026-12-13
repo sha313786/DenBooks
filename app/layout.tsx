@@ -1,6 +1,8 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { GlobalTransitionLoader } from "@/components/GlobalTransitionLoader";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -87,7 +89,12 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans transition-colors duration-150">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <Suspense fallback={null}>
+            <GlobalTransitionLoader />
+          </Suspense>
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

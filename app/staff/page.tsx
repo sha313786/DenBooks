@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import { supabase } from "@/lib/supabase";
+import { triggerGlobalLoader } from "@/components/GlobalTransitionLoader";
 import {
   Users,
   LogOut,
@@ -393,6 +394,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
   }
 
   async function handleLogout() {
+    triggerGlobalLoader("Signing out...");
     staffLogout();
     try {
       await supabase.auth.signOut();

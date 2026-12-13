@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { triggerGlobalLoader } from "@/components/GlobalTransitionLoader";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
   Receipt,
@@ -743,6 +744,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
           <button
             type="button"
             onClick={async () => {
+              triggerGlobalLoader("Signing out...");
               await supabase.auth.signOut();
               if (typeof document !== "undefined") {
                 document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";

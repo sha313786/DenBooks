@@ -15,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { staffLogin, getStaffSession, staffLogout } from "@/lib/services/employee.service";
+import { triggerGlobalLoader, stopGlobalLoader } from "@/components/GlobalTransitionLoader";
 import ThemeToggle from "@/components/ThemeToggle";
 
 
@@ -65,10 +66,12 @@ export default function StaffLoginPage() {
     }
 
     setLoading(true);
+    triggerGlobalLoader("Verifying PIN...");
     try {
       await staffLogin(identifier.trim(), pin.trim());
       router.replace("/staff");
     } catch (err: any) {
+      stopGlobalLoader();
       const msg: string = err.message || "";
       if (msg.includes("No active employee")) {
         setError("Mobile number not recognised. Ask your admin to add you in Employee Management first.");

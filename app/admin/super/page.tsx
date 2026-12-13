@@ -40,6 +40,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { isAdminEmail } from "@/lib/admin-auth";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { triggerGlobalLoader, stopGlobalLoader } from "@/components/GlobalTransitionLoader";
 import {
   TenantSubscription,
   PaymentSubmission,
@@ -227,6 +228,7 @@ export default function SuperAdminPage() {
     }
 
     setLoginLoading(true);
+    triggerGlobalLoader("Signing in...");
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: trimmedEmail,
@@ -246,7 +248,9 @@ export default function SuperAdminPage() {
       setIsAuthenticated(true);
       setAdminEmail(data.user?.email || trimmedEmail);
       setLoginPassword("");
+      stopGlobalLoader();
     } catch (err: unknown) {
+      stopGlobalLoader();
       const msg = err instanceof Error ? err.message : "Failed to sign in with Supabase.";
       setPinError(msg);
     } finally {
@@ -255,6 +259,7 @@ export default function SuperAdminPage() {
   }
 
   async function handleLogout() {
+    triggerGlobalLoader("Signing out...");
     await supabase.auth.signOut();
     if (typeof document !== "undefined") {
       document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
@@ -267,6 +272,7 @@ export default function SuperAdminPage() {
     setIsAuthenticated(false);
     setAdminEmail("");
     setLoginPassword("");
+    stopGlobalLoader();
   }
 
   function notify(msg: string) {

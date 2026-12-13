@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { isAdminEmail } from "@/lib/admin-auth";
+import { triggerGlobalLoader, stopGlobalLoader } from "@/components/GlobalTransitionLoader";
 import ThemeToggle from "@/components/ThemeToggle";
 
 export default function LoginPage() {
@@ -40,6 +41,7 @@ export default function LoginPage() {
     }
 
     setLoading(true);
+    triggerGlobalLoader("Signing in...");
     try {
       const { data, error: authError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
@@ -60,6 +62,7 @@ export default function LoginPage() {
         router.push("/dashboard");
       }
     } catch (err: any) {
+      stopGlobalLoader();
       setError(err.message || "Failed to sign in. Please verify your email and password.");
     } finally {
       setLoading(false);

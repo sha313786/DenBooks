@@ -3,9 +3,10 @@ import React from "react";
 interface LoadingSpinnerProps {
   label?: string;
   fullScreen?: boolean;
+  compact?: boolean;
 }
 
-export function LoadingSpinner({ label = "Loading...", fullScreen = false }: LoadingSpinnerProps) {
+export function LoadingSpinner({ label = "Loading...", fullScreen = false, compact = false }: LoadingSpinnerProps) {
   const content = (
     <div className="flex flex-col items-center justify-center gap-3.5">
       <div className="relative flex h-12 w-12 items-center justify-center">
@@ -33,5 +34,5 @@ export function LoadingSpinner({ label = "Loading...", fullScreen = false }: Loa
     );
   }
 
-  return <div className="flex w-full items-center justify-center py-12">{content}</div>;
+  return <div className={`flex w-full items-center justify-center ${compact ? "py-1" : "py-12"}`}>{content}</div>;
 }
