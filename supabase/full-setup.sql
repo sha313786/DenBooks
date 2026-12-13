@@ -135,15 +135,20 @@ CREATE TABLE IF NOT EXISTS public.service_requests (
 CREATE TABLE IF NOT EXISTS public.queue_tokens (
     id TEXT PRIMARY KEY,
     token_number TEXT NOT NULL,
+    token_sequence INTEGER NOT NULL DEFAULT 1,
+    date DATE NOT NULL DEFAULT CURRENT_DATE,
     customer_name TEXT NOT NULL,
     customer_phone TEXT,
-    service_category TEXT,
-    status TEXT NOT NULL DEFAULT 'WAITING',
+    service_requested TEXT,
+    priority TEXT NOT NULL DEFAULT 'Normal',
+    status TEXT NOT NULL DEFAULT 'Waiting',
     counter_assigned TEXT,
-    issued_by TEXT,
-    issued_date DATE NOT NULL DEFAULT CURRENT_DATE,
-    created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-    updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+    notes TEXT,
+    employee_id TEXT,
+    employee_name TEXT,
+    called_at TIMESTAMPTZ,
+    completed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
 
 -- 8. Counter Products & Service Charges
