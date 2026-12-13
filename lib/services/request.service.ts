@@ -144,75 +144,108 @@ export async function createServiceRequest(
     console.warn("RPC failed, falling back to direct table inserts:", rpcErr);
   }
 
-  // Direct table fallback
-  // 1. Look up or create customer
-  let customerId: string | null = null;
-
-  const { data: existingCust } = await supabase
-    .from("customers")
-    .select("id")
-    .eq("phone", validated.phone)
-    .maybeSingle();
-
-  if (existingCust?.id) {
-    customerId = existingCust.id;
-    // Update name/email if provided
-    await supabase
-      .from("customers")
-      .update({
-        full_name: validated.fullName,
-        ...(validated.email ? { email: validated.email } : {}),
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", customerId);
-  } else {
-    const { data: newCust, error: custErr } = await supabase
-      .from("customers")
-      .insert({
-        full_name: validated.fullName,
-        phone: validated.phone,
-        email: validated.email,
-      })
-      .select("id")
-      .single();
-
-    if (custErr || !newCust) {
-      console.error("Direct customer insert failed:", custErr);
-      throw new Error(custErr?.message || "Failed to create customer record.");
-    }
-    customerId = newCust.id;
-  }
-
-  // 2. Generate unique Request ID (DD360-YYYYMMDD-XXXX)
+  // Direct table fallback, then localStorage fallback if Supabase tables are unavailable
   const datePrefix = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
-  const requestId = `DD360-${datePrefix}-${randomSuffix}`;
+  const requestId = `DD-${datePrefix}-${randomSuffix}`;
 
-  // 3. Insert service request
-  const { data: newReq, error: reqErr } = await supabase
-    .from("service_requests")
-    .insert({
-      request_id: requestId,
+  try {
+    let customerId: string | null = null;
+
+    const { data: existingCust } = await supabase
+      .from("customers")
+      .select("id")
+      .eq("phone", validated.phone)
+      .maybeSingle();
+
+    if (existingCust?.id) {
+      customerId = existingCust.id;
+      await supabase
+        .from("customers")
+        .update({
+          full_name: validated.fullName,
+          ...(validated.email ? { email: validated.email } : {}),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", customerId);
+    } else {
+      const { data: newCust, error: custErr } = await supabase
+        .from("customers")
+        .insert({
+          full_name: validated.fullName,
+          phone: validated.phone,
+          email: validated.email,
+        })
+        .select("id")
+        .single();
+
+      if (custErr || !newCust) {
+        throw new Error(custErr?.message || "Failed to create customer record.");
+      }
+      customerId = newCust.id;
+    }
+
+    const { data: newReq, error: reqErr } = await supabase
+      .from("service_requests")
+      .insert({
+        request_id: requestId,
+        customer_id: customerId,
+        service: validated.service,
+        contact_method: data.contactMethod,
+        description: validated.description,
+        status: "Pending",
+      })
+      .select()
+      .single();
+
+    if (reqErr) {
+      throw new Error(reqErr.message || "Failed to submit service request.");
+    }
+
+    return {
+      request_id: newReq?.request_id || requestId,
       customer_id: customerId,
       service: validated.service,
       contact_method: data.contactMethod,
       description: validated.description,
-      status: "Pending",
-    })
-    .select()
-    .single();
-
-  if (reqErr) {
-    console.error("Direct service request insert failed:", reqErr);
-    throw new Error(reqErr.message || "Failed to submit service request.");
+      status: "Pending" as RequestStatus,
+    };
+  } catch (fallbackErr) {
+    console.warn("Supabase request tables unavailable, saving to localStorage:", fallbackErr);
+    const nowIso = new Date().toISOString();
+    const localCustId = `cust-${Date.now()}`;
+    const localEntry = {
+      id: `req-${Date.now()}`,
+      request_id: requestId,
+      customer_id: localCustId,
+      service: validated.service,
+      contact_method: data.contactMethod,
+      description: validated.description,
+      status: "Pending" as RequestStatus,
+      created_at: nowIso,
+      updated_at: nowIso,
+      customers: {
+        id: localCustId,
+        full_name: validated.fullName,
+        phone: validated.phone,
+        email: validated.email,
+        created_at: nowIso,
+      },
+    };
+    if (typeof window !== "undefined") {
+      try {
+        const existing = JSON.parse(localStorage.getItem("dd_service_requests_v1") || "[]");
+        const list = Array.isArray(existing) ? [localEntry, ...existing] : [localEntry];
+        localStorage.setItem("dd_service_requests_v1", JSON.stringify(list));
+      } catch {}
+    }
+    return {
+      request_id: requestId,
+      customer_id: localCustId,
+      service: validated.service,
+      contact_method: data.contactMethod,
+      description: validated.description,
+      status: "Pending" as RequestStatus,
+    };
   }
-
-  return {
-    request_id: newReq?.request_id || requestId,
-    customer_id: customerId,
-    service: validated.service,
-    contact_method: data.contactMethod,
-    description: validated.description,
-    status: "Pending" as RequestStatus,
-  };
 }

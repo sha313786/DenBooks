@@ -615,7 +615,12 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       charges: defaultCharge,
       total: onlinePayment + defaultCharge,
     };
-    const next = [...invItems, newItem];
+    const isSingleEmptyRow =
+      invItems.length === 1 &&
+      !invItems[0].service_name.trim() &&
+      Number(invItems[0].charges || 0) === 0 &&
+      Number(invItems[0].online_payment || 0) === 0;
+    const next = isSingleEmptyRow ? [newItem] : [...invItems, newItem];
     setInvItems(next);
     const newTotal = next.reduce((acc, it) => acc + (Number(it.online_payment) || 0) + (Number(it.charges) || 0), 0);
     if (allocatedCredit === 0 && allocatedUpi === 0) {
@@ -2435,22 +2440,22 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             {/* 2. 4 Metric KPI Cards */}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {/* Card 1: Now Serving */}
-              <div className="rounded-2xl border border-pink-500/30 bg-pink-950/20 p-4 shadow-sm relative overflow-hidden">
+              <div className="rounded-2xl border border-pink-200 dark:border-pink-500/30 bg-pink-50 dark:bg-pink-950/20 p-4 shadow-sm relative overflow-hidden">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-pink-300 uppercase tracking-wider">Now Serving</span>
-                  <Megaphone size={16} className="text-pink-400" />
+                  <span className="text-xs font-bold text-pink-700 dark:text-pink-300 uppercase tracking-wider">Now Serving</span>
+                  <Megaphone size={16} className="text-pink-600 dark:text-pink-400" />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-black text-white">
+                  <span className="text-2xl font-black text-slate-900 dark:text-white">
                     {queueStats.currentServing ? queueStats.currentServing.token_number : "None"}
                   </span>
                   {queueStats.currentServing && (
-                    <span className="text-xs font-semibold text-pink-300">
+                    <span className="text-xs font-semibold text-pink-700 dark:text-pink-300">
                       at {queueStats.currentServing.counter_assigned || "Counter 1"}
                     </span>
                   )}
                 </div>
-                <div className="mt-1 text-[11px] text-pink-300/80 truncate">
+                <div className="mt-1 text-[11px] font-medium text-pink-800 dark:text-pink-300/80 truncate">
                   {queueStats.currentServing ? queueStats.currentServing.customer_name : "Click 'Call Next' to invite"}
                 </div>
               </div>

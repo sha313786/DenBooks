@@ -177,6 +177,10 @@ html.light .bg-slate-850:not(.keep-dark), html[data-theme="light"] .bg-slate-850
 }
 
 /* 3. Semi-transparent Cards & Surface Overlays */
+html.light .bg-\[\#0c1424\], html[data-theme="light"] .bg-\[\#0c1424\],
+html.light .bg-\[\#141f33\], html[data-theme="light"] .bg-\[\#141f33\],
+html.light .bg-\[\#090d16\]\/60, html[data-theme="light"] .bg-\[\#090d16\]\/60,
+html.light .bg-slate-950\/60, html[data-theme="light"] .bg-slate-950\/60,
 html.light .bg-\[\#0e1526\]\/90, html[data-theme="light"] .bg-\[\#0e1526\]\/90,
 html.light .bg-\[\#0c1322\]\/90, html[data-theme="light"] .bg-\[\#0c1322\]\/90,
 html.light .bg-\[\#070b13\]\/85, html[data-theme="light"] .bg-\[\#070b13\]\/85,

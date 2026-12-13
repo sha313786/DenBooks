@@ -2659,16 +2659,16 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
             if (e.target === e.currentTarget) setShowInvoiceModal(false);
           }}
         >
-          <div className="w-full max-w-4xl lg:max-w-5xl overflow-hidden rounded-2xl border border-slate-700/80 bg-[#0c1424] shadow-2xl flex flex-col max-h-[94vh]">
+          <div className="w-full max-w-4xl lg:max-w-5xl overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0c1424] shadow-2xl flex flex-col max-h-[94vh]">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-800 bg-[#141f33] px-5 sm:px-6 py-3.5">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#141f33] px-5 sm:px-6 py-3.5">
               <div className="flex items-center gap-3">
-                <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/15 p-2 text-cyan-300">
+                <div className="rounded-xl border border-indigo-200 dark:border-cyan-500/30 bg-indigo-50 dark:bg-cyan-500/15 p-2 text-indigo-600 dark:text-cyan-300">
                   <Receipt size={18} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-white text-base">Add Invoice & Record Transaction</h3>
-                  <p className="text-xs text-slate-400">
+                  <h3 className="font-bold text-slate-900 dark:text-white text-base">Add Invoice & Record Transaction</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Create invoice, collect payment & record income to Daybook
                   </p>
                 </div>
@@ -2676,7 +2676,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
               <button
                 type="button"
                 onClick={() => setShowInvoiceModal(false)}
-                className="rounded-lg p-1 text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                className="rounded-lg p-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition"
               >
                 <X size={18} />
               </button>
@@ -3678,8 +3678,8 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                   <Plus size={13} />
                   <span>
                     {pricingTab === "counter"
-                      ? (showAddProdForm ? "Hide Form" : "+ Add Product")
-                      : (showAddServiceForm ? "Hide Form" : "+ Add Service")}
+                      ? (showAddProdForm ? "Hide Form" : "Add Product")
+                      : (showAddServiceForm ? "Hide Form" : "Add Service")}
                   </span>
                 </button>
 

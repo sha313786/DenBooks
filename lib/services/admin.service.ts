@@ -302,7 +302,18 @@ export async function getAdminRequests(
       error
     );
 
-    let list = [...mockAdminRequests];
+    let localSaved: AdminRequest[] = [];
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("dd_service_requests_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) localSaved = parsed;
+        }
+      } catch {}
+    }
+
+    let list = [...localSaved, ...mockAdminRequests];
 
     if (filters?.status && filters.status !== "All") {
       list = list.filter((r) => r.status === filters.status);
