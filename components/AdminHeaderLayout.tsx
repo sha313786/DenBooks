@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
   Receipt,
@@ -91,6 +92,7 @@ interface AdminHeaderLayoutProps {
 
 export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [shopName, setShopName] = useState("");
   const [ownerName, setOwnerName] = useState("");
   const [phone, setPhone] = useState("");
@@ -738,14 +740,21 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
             <span className="hidden sm:inline">Settings</span>
           </button>
 
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-200 transition ml-1 px-2 py-1 rounded-lg hover:bg-slate-800/50"
-            title="Exit Admin"
+          <button
+            type="button"
+            onClick={async () => {
+              await supabase.auth.signOut();
+              if (typeof document !== "undefined") {
+                document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
+              }
+              router.push("/");
+            }}
+            className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-200 transition ml-1 px-2 py-1 rounded-lg hover:bg-slate-800/50 cursor-pointer"
+            title="Sign Out"
           >
             <LogOut size={13} />
-            <span className="hidden sm:inline">Exit</span>
-          </Link>
+            <span className="hidden sm:inline">Sign Out</span>
+          </button>
         </div>
       </header>
 
