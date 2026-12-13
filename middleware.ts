@@ -5,17 +5,23 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Protect admin, dashboard, and staff routes (except login pages)
-  const isProtectedPath =
-    (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')) ||
-    pathname.startsWith('/dashboard') ||
-    (pathname.startsWith('/staff') && !pathname.startsWith('/staff/login'));
+  const isAdminPath = pathname.startsWith('/admin') && !pathname.startsWith('/admin/login');
+  const isDashboardPath = pathname.startsWith('/dashboard');
+  const isStaffPath = pathname.startsWith('/staff') && !pathname.startsWith('/staff/login');
 
-  if (isProtectedPath) {
-    const sessionCookie = request.cookies.get('dd_staff_session');
+  if (isAdminPath || isDashboardPath || isStaffPath) {
+    const hasStaffSession = Boolean(request.cookies.get('dd_staff_session'));
+    const hasAdminSession = Boolean(request.cookies.get('dd_admin_session'));
+    const hasSupabaseSession = request.cookies
+      .getAll()
+      .some((c) => c.name.startsWith('sb-') && c.name.includes('-auth-token') && Boolean(c.value));
 
-    if (!sessionCookie) {
-      // Redirect to login if not authenticated
-      const loginUrl = pathname.startsWith('/admin') ? '/admin/login' : '/staff/login';
+    const isAuthenticated = isStaffPath
+      ? hasStaffSession || hasSupabaseSession
+      : hasSupabaseSession || hasAdminSession || hasStaffSession;
+
+    if (!isAuthenticated) {
+      const loginUrl = isAdminPath ? '/admin/login' : isDashboardPath ? '/login' : '/staff/login';
       return NextResponse.redirect(new URL(loginUrl, request.url));
     }
   }

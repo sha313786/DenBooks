@@ -121,6 +121,7 @@ export default function SignupPage() {
           trialDaysLeft: 14,
         };
         localStorage.setItem("denbooks_current_tenant", JSON.stringify(tenantProfile));
+        document.cookie = "dd_admin_session=1; path=/; max-age=86400; SameSite=Lax";
       }
 
       router.push("/dashboard");

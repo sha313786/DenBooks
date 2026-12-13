@@ -255,6 +255,9 @@ export default function SuperAdminPage() {
 
   async function handleLogout() {
     await supabase.auth.signOut();
+    if (typeof document !== "undefined") {
+      document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
+    }
     setIsAuthenticated(false);
     setAdminEmail("");
     setLoginPassword("");

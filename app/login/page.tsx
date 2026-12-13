@@ -50,6 +50,10 @@ export default function LoginPage() {
         throw authError;
       }
 
+      if (typeof document !== "undefined") {
+        document.cookie = "dd_admin_session=1; path=/; max-age=86400; SameSite=Lax";
+      }
+
       if (pathname?.startsWith("/admin") && isAdminEmail(data.user?.email)) {
         router.push("/admin/super");
       } else {
