@@ -1432,23 +1432,29 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
         description: reqNotes.trim() || `Counter Customer Application: ${reqService.trim()}`,
       });
 
-      // Also record in daybook transaction
-      await createAccountTransaction({
-        transaction_date: getTodayDateString(),
-        type: "income",
-        category: "Service Request",
-        title: reqService.trim(),
-        description: `Customer Request: ${reqCustName.trim()} (${reqCustPhone.trim()})`,
-        amount: totalAmt,
-        govt_fee: gf,
-        service_charge: sc,
-        payment_method: "Cash",
-        customer_name: reqCustName.trim(),
-        customer_phone: reqCustPhone.trim(),
-        is_settled: true,
-        employee_id: session?.employeeId || "emp-1",
-        employee_name: session?.employeeName || "Counter Staff",
-      });
+      // Also record in daybook transaction when an amount is specified
+      if (totalAmt > 0) {
+        try {
+          await createAccountTransaction({
+            transaction_date: getTodayDateString(),
+            type: "income",
+            category: "Service Request",
+            title: reqService.trim(),
+            description: `Customer Request: ${reqCustName.trim()} (${reqCustPhone.trim()})`,
+            amount: totalAmt,
+            govt_fee: gf,
+            service_charge: sc,
+            payment_method: "Cash",
+            customer_name: reqCustName.trim(),
+            customer_phone: reqCustPhone.trim(),
+            is_settled: true,
+            employee_id: session?.employeeId || "emp-1",
+            employee_name: session?.employeeName || "Counter Staff",
+          });
+        } catch (txErr) {
+          console.warn("Non-fatal daybook sync warning for service request:", txErr);
+        }
+      }
 
       setShowRequestModal(false);
       setReqCustName("");
@@ -1458,7 +1464,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       loadData();
     } catch (err) {
       console.error(err);
-      alert("Failed to create request.");
+      alert(err instanceof Error ? err.message : "Failed to create request.");
     } finally {
       setSavingRequest(false);
     }

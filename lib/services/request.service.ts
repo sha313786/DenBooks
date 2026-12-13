@@ -58,10 +58,10 @@ function validateInput(
   }
 
   if (
-    !/^[6-9]\d{9}$/.test(phone)
+    !/^\d{10,15}$/.test(phone)
   ) {
     throw new Error(
-      "Please enter a valid Indian mobile number."
+      "Please enter a valid 10-digit mobile number."
     );
   }
 
