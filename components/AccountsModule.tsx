@@ -119,26 +119,28 @@ function KpiCard({ label, value, icon, color, sublabel, trend, isDark }: KpiCard
   const subClass = isDark ? c.subDark : c.subLight;
 
   return (
-    <div className={`rounded-2xl border p-3.5 flex flex-col justify-between shadow-sm transition ${containerClass}`}>
-      <div className="flex items-center justify-between">
-        <span className={`text-[9px] uppercase font-bold tracking-wider ${subClass}`}>
+    <div className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 shadow-sm transition ${containerClass}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className={`text-[11px] uppercase font-bold tracking-wider ${subClass}`}>
           {label}
         </span>
-        <div className="rounded-lg p-1.5" style={{ backgroundColor: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)" }}>
+        <div className="rounded-xl p-2" style={{ backgroundColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
           {React.cloneElement(icon as React.ReactElement, { className: iconClass } as any)}
         </div>
       </div>
-      <p className={`text-xl font-black font-mono mt-1.5 ${textClass}`}>
+      <p className={`text-2xl font-black font-mono tabular-nums tracking-tight ${textClass}`}>
         ₹ {value}
       </p>
-      <p className={`text-[9px] font-medium text-slate-600 dark:text-slate-400 ${subClass}`}>
-        {sublabel}
-      </p>
-      {trend && (
-        <span className={`text-[9px] font-bold mt-1 ${isDark ? "text-slate-400" : "text-slate-500"}`}>
-          {trend}
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800/70">
+        <span className={`text-[11px] font-medium truncate ${isDark ? "text-slate-400" : "text-slate-600"}`}>
+          {sublabel}
         </span>
-      )}
+        {trend && (
+          <span className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold ${isDark ? "bg-slate-800/80 text-slate-300" : "bg-white/80 text-slate-700 border border-slate-200/70"}`}>
+            {trend}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -1757,7 +1759,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
               onClick={() => setViewMode("snapshot")}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold transition text-xs cursor-pointer ${
                 showMobileSnapshot
-                  ? "bg-cyan-500 text-slate-950 shadow-sm"
+                  ? "bg-indigo-600 text-white shadow-sm"
                   : "text-slate-400 hover:text-white"
               }`}
               title="Owner Evening Mobile Snapshot"
@@ -1770,7 +1772,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
               onClick={() => setViewMode("desktop")}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold transition text-xs cursor-pointer ${
                 !showMobileSnapshot
-                  ? "bg-cyan-500 text-slate-950 shadow-sm"
+                  ? "bg-indigo-600 text-white shadow-sm"
                   : "text-slate-400 hover:text-white"
               }`}
               title="Full Detailed Desktop Ledger & Tables"
@@ -1787,7 +1789,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
           <button
             type="button"
             onClick={() => openInvoiceModal()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:brightness-110 transition shadow-md shadow-cyan-500/20"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-2 text-xs font-bold text-white hover:brightness-110 transition shadow-md shadow-emerald-600/20"
             title="Create and record an invoice for citizen service, counter POS, or custom bill"
           >
             <Receipt size={14} />
@@ -1866,134 +1868,143 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
         />
       ) : (
         <>
-          {/* 2. Overview Dashboard: KPI Cards + Wallets */}
+          {/* 2. Overview Dashboard: KPI Summary Row + Wallets Strip */}
       {!hideHeaderWidgets && subTab === "daybook" && (
-        <div className="grid gap-4 lg:grid-cols-12">
-          {/* Left: Portal Advance Wallets (4 cols) */}
-          <div className="lg:col-span-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
+        <div className="space-y-4">
+          {/* Top: 4 Compact Financial KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <KpiCard
+              label="Cash In Drawer"
+              value={summary.cashInHand.toFixed(0)}
+              icon={<IndianRupee size={15} />}
+              color="emerald"
+              sublabel="Physical drawer"
+              trend={summary.cashInHand > 0 ? "+ today" : "No cash yet"}
+              isDark={isDark}
+            />
+            <KpiCard
+              label="UPI / Bank In"
+              value={summary.upiReceived.toFixed(0)}
+              icon={<CreditCard size={15} />}
+              color="cyan"
+              sublabel="GPay / PhonePe"
+              trend={summary.upiReceived > 0 ? "+ today" : "No UPI yet"}
+              isDark={isDark}
+            />
+            <KpiCard
+              label="Shop Revenue"
+              value={summary.realShopRevenue.toFixed(0)}
+              icon={<Sparkles size={15} />}
+              color="indigo"
+              sublabel="Services + Xerox"
+              trend={summary.realShopRevenue > 0 ? "+ today" : "₹0 billed"}
+              isDark={isDark}
+            />
+            <KpiCard
+              label="Net Profit"
+              value={Math.abs(summary.netShopProfit).toFixed(0)}
+              icon={summary.netShopProfit >= 0 ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
+              color={summary.netShopProfit >= 0 ? "teal" : "red"}
+              sublabel={`After ₹${summary.totalExpense.toFixed(0)} exp`}
+              trend={summary.netShopProfit >= 0 ? "Profit" : "Loss"}
+              isDark={isDark}
+            />
+          </div>
+
+          {/* Bottom: Bank & Portal Accounts Horizontal Grid */}
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1322] p-4 shadow-sm space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-cyan-400/30 bg-cyan-400/10 text-cyan-600 dark:text-cyan-300">
-                  <Landmark size={13} />
+                  <Landmark size={14} />
                 </div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                  Bank & Portal Accounts
+                  Bank &amp; Portal Accounts
                 </h3>
+                <span className="font-mono text-xs font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-500/30 px-2.5 py-0.5 rounded-md">
+                  Total: ₹ {wallets.reduce((s, w) => s + w.balance, 0).toLocaleString("en-IN")}
+                </span>
               </div>
-              <span className="font-mono text-xs font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-500/30 px-2.5 py-0.5 rounded-md">
-                ₹ {wallets.reduce((s, w) => s + w.balance, 0).toLocaleString("en-IN")}
-              </span>
+              <button
+                type="button"
+                onClick={() => setShowWalletForm(true)}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-cyan-400/50 hover:text-cyan-600 dark:hover:text-cyan-300 transition"
+              >
+                <Plus size={12} />
+                <span>Add Account</span>
+              </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {wallets.map((wallet) => {
                 const isLow = wallet.balance <= wallet.min_alert_balance;
                 return (
                   <div
                     key={wallet.id}
-                    className="rounded-2xl border p-3 flex flex-col justify-between hover:border-slate-700/50 dark:hover:border-cyan-500/50 transition"
-                    style={{ borderColor: isLow ? (isDark ? "border-amber-500/50" : "border-amber-300/60") : undefined }}
+                    className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 transition bg-slate-50/70 dark:bg-[#0e1625] ${
+                      isLow
+                        ? "border-amber-300 dark:border-amber-500/40"
+                        : "border-slate-200 dark:border-slate-800 hover:border-cyan-400/50"
+                    }`}
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-1.5">
-                        <div className="flex h-5 w-5 items-center justify-center rounded bg-cyan-950/20 text-cyan-400 border border-cyan-900/40 text-[9px]">
-                          <Landmark size={9} />
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
+                          <Landmark size={10} />
                         </div>
-                        <p className="text-[10px] font-bold text-slate-700 dark:text-slate-300 truncate" title={wallet.name}>
+                        <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate" title={wallet.name}>
                           {wallet.name}
                         </p>
                       </div>
                       {isLow && (
-                        <span className="flex items-center gap-1 text-[9px] font-bold text-amber-400 bg-amber-900/20 border border-amber-800/40 px-2 py-0.5 rounded-md">
+                        <span className="shrink-0 flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/25 border border-amber-300 dark:border-amber-700/40 px-2 py-0.5 rounded-md">
                           <AlertTriangle size={10} /> Low
                         </span>
                       )}
                     </div>
+
                     <div className="flex items-baseline justify-between">
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">Available</span>
-                      <span className="font-mono text-lg font-black text-white">
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">Available</span>
+                      <span className="font-mono text-lg font-black text-slate-900 dark:text-white tabular-nums">
                         ₹ {wallet.balance.toLocaleString("en-IN")}
                       </span>
                     </div>
-                    <div className="mt-3 pt-2 border-t border-slate-800/40 flex items-center justify-between">
+
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800/70 flex items-center justify-between">
                       <button
                         type="button"
                         onClick={() => {
                           setTargetWallet(wallet);
                           setShowTopupModal(true);
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-[10px] font-bold text-amber-300 hover:bg-amber-500/20 transition"
+                        className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition"
                         title="Deposit / Top Up"
                       >
                         <Plus size={11} />
                         <span>Top Up</span>
                       </button>
-                      <div className="flex items-center gap-1">
-                        <span className="text-[9px] font-mono text-slate-500 dark:text-slate-400">Min: ₹{wallet.min_alert_balance}</span>
-                      </div>
+                      <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                        Min: ₹{wallet.min_alert_balance}
+                      </span>
                     </div>
                   </div>
                 );
               })}
               {wallets.length === 0 && (
-                <div className="col-span-2 rounded-xl border border-dashed border-slate-600/50 bg-slate-900/50 p-4 flex flex-col items-center justify-center text-center">
-                  <Landmark size={24} className="text-slate-600 mb-2" />
-                  <p className="text-xs text-slate-400 font-medium">No accounts yet</p>
+                <div className="col-span-full rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 p-6 flex flex-col items-center justify-center text-center">
+                  <Landmark size={24} className="text-slate-400 dark:text-slate-600 mb-2" />
+                  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">No portal or bank accounts configured yet</p>
                   <button
                     type="button"
                     onClick={() => setShowWalletForm(true)}
-                    className="mt-2 inline-flex items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-[10px] font-bold text-cyan-300 hover:bg-cyan-500/20 transition"
+                    className="mt-2.5 inline-flex items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 transition"
                   >
-                    <Plus size={11} />
+                    <Plus size={12} />
                     <span>Add Account</span>
                   </button>
                 </div>
               )}
             </div>
-          </div>
-
-          {/* Right: Financial KPI Cards (8 cols) */}
-          <div className="lg:col-span-8 grid gap-3 lg:grid-cols-4">
-            {/* Cash in Drawer */}
-            <KpiCard
-              label="Cash In Drawer"
-              value={summary.cashInHand.toFixed(0)}
-              icon={<IndianRupee size={14} />}
-              color="emerald"
-              sublabel="Physical drawer"
-              trend={summary.cashInHand > 0 ? "+ today" : "—"}
-              isDark={isDark}
-            />
-            {/* UPI / Bank In */}
-            <KpiCard
-              label="UPI / Bank In"
-              value={summary.upiReceived.toFixed(0)}
-              icon={<CreditCard size={14} />}
-              color="cyan"
-              sublabel="GPay / PhonePe"
-              trend={summary.upiReceived > 0 ? "+ today" : "—"}
-              isDark={isDark}
-            />
-            {/* Shop Revenue */}
-            <KpiCard
-              label="Shop Revenue"
-              value={summary.realShopRevenue.toFixed(0)}
-              icon={<Sparkles size={14} />}
-              color="indigo"
-              sublabel="Services + Xerox"
-              trend={summary.realShopRevenue > 0 ? "+ today" : "—"}
-              isDark={isDark}
-            />
-            {/* Net Profit */}
-            <KpiCard
-              label="Net Profit"
-              value={Math.abs(summary.netShopProfit).toFixed(0)}
-              icon={summary.netShopProfit >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
-              color={summary.netShopProfit >= 0 ? "teal" : "red"}
-              sublabel={`After ₹${summary.totalExpense.toFixed(0)} exp`}
-              trend={summary.netShopProfit >= 0 ? "Profit" : "Loss"}
-              isDark={isDark}
-            />
           </div>
         </div>
       )}
@@ -2060,7 +2071,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                     key={m}
                     type="button"
                     onClick={() => setFilterMethod(m)}
-                    className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                    className={`rounded-lg px-2.5 py-1 font-semibold capitalize transition ${
                       filterMethod === m
                         ? "bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30"
                         : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -2092,8 +2103,38 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
                   {filteredDaybookTx.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="px-4 py-12 text-center text-slate-500">
-                        No transactions recorded for {selectedDate}.
+                      <td colSpan={8} className="px-4 py-12 text-center">
+                        <div className="mx-auto flex max-w-sm flex-col items-center gap-2.5">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-400">
+                            <Receipt size={20} />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                              No transactions recorded for {selectedDate}
+                            </p>
+                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                              Create a citizen service invoice or log a shop expense to get started.
+                            </p>
+                          </div>
+                          <div className="mt-1 flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openInvoiceModal()}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-2 text-xs font-bold text-white hover:brightness-110 transition shadow-sm"
+                            >
+                              <Receipt size={13} />
+                              <span>Add Invoice</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setShowExpenseModal(true)}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-600 dark:text-red-300 hover:bg-red-500/20 transition"
+                            >
+                              <ArrowDownRight size={13} />
+                              <span>Add Expense</span>
+                            </button>
+                          </div>
+                        </div>
                       </td>
                     </tr>
                   ) : (

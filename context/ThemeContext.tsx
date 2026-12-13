@@ -12,14 +12,14 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: "dark",
-  isDark: true,
+  theme: "light",
+  isDark: false,
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("dark");
+  const [theme, setThemeState] = useState<Theme>("light");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -28,16 +28,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const saved =
         (localStorage.getItem("denbooks_theme") as Theme) ||
         (localStorage.getItem("denbooks_landing_theme") as Theme) ||
-        "dark";
+        "light";
 
       if (saved === "light" || saved === "dark") {
         setThemeState(saved);
         applyThemeToDocument(saved);
       } else {
-        applyThemeToDocument("dark");
+        applyThemeToDocument("light");
       }
     } catch {
-      applyThemeToDocument("dark");
+      applyThemeToDocument("light");
     }
 
     // Sync across tabs/windows

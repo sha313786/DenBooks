@@ -76,7 +76,7 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var saved = localStorage.getItem('denbooks_theme') || localStorage.getItem('denbooks_landing_theme') || 'dark';
+                  var saved = localStorage.getItem('denbooks_theme') || localStorage.getItem('denbooks_landing_theme') || 'light';
                   document.documentElement.classList.remove('dark', 'light');
                   document.documentElement.classList.add(saved);
                   document.documentElement.setAttribute('data-theme', saved);

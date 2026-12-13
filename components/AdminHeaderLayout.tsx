@@ -703,7 +703,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                 href={item.href}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap ${
                   isActive
-                    ? "bg-cyan-500 text-slate-950 font-bold shadow-sm"
+                    ? "bg-indigo-600 text-white font-bold shadow-sm shadow-indigo-600/20"
                     : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
                 }`}
               >
