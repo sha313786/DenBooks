@@ -343,25 +343,25 @@ export default function SubscriptionManagementModule({
         </div>
 
         {/* Validity Progress & Countdown */}
-        <div className="flex items-center gap-4 bg-[#111b30]/80 border border-slate-800 rounded-xl px-3.5 py-2 shrink-0">
+        <div className="flex items-center gap-4 bg-slate-50 dark:bg-zinc-800/80 border border-slate-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 shrink-0">
           <div className="space-y-1">
-            <div className="flex items-center justify-between text-[10px] text-slate-400 gap-3">
+            <div className="flex items-center justify-between text-[10px] text-slate-600 dark:text-zinc-400 gap-3">
               <span>Remaining Days:</span>
-              <span className="font-mono font-bold text-cyan-300">
+              <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
                 {daysLeft <= 0 ? "0d (Expired)" : `${daysLeft} Days Left`}
               </span>
             </div>
-            <div className="h-1.5 w-32 sm:w-40 overflow-hidden rounded-full bg-slate-900 border border-slate-800">
+            <div className="h-1.5 w-32 sm:w-40 overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-900 border border-slate-300 dark:border-zinc-700">
               <div
                 className={`h-full transition-all duration-500 ${
-                  isLocked ? "bg-rose-500" : isTrial ? "bg-amber-400" : "bg-emerald-400"
+                  isLocked ? "bg-rose-500" : isTrial ? "bg-amber-400" : "bg-emerald-500"
                 }`}
                 style={{
                   width: `${Math.min(100, Math.max(8, (daysLeft / (subState.plan === "yearly" || billingCycle === "annual" ? 365 : 30)) * 100))}%`,
                 }}
               />
             </div>
-            <span className="text-[9px] text-slate-500 block">
+            <span className="text-[9px] text-slate-500 dark:text-zinc-400 block">
               Expires: {new Date(subState.subscription_expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
             </span>
           </div>
@@ -373,7 +373,7 @@ export default function SubscriptionManagementModule({
               setSelectedInvoiceSubmission(null);
               setShowInvoiceModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 hover:text-white transition shadow-sm cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/50 px-3 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition shadow-2xs cursor-pointer whitespace-nowrap"
             title="View & Download official subscription tax invoice / receipt"
           >
             <FileText size={14} />
@@ -547,62 +547,6 @@ export default function SubscriptionManagementModule({
             <span className="font-mono font-bold text-emerald-400">
               Payable: ₹{payableAmount.toLocaleString()}
             </span>
-          </div>
-
-          {/* Instant Switch with Master PIN */}
-          <div className="rounded-2xl border border-slate-800 bg-[#0d1526] p-3 shadow-md space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-500/10 text-teal-400 border border-teal-500/20">
-                  <KeyRound size={14} />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-slate-200">
-                    Instant Switch with Master PIN
-                  </h4>
-                  <p className="text-[10px] text-slate-400">
-                    Emergency override for operators and direct offline activations.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
-              <div className="relative flex-1">
-                <input
-                  type="password"
-                  placeholder="Enter Master PIN (e.g. 9999)"
-                  value={instantPin}
-                  onChange={(e) => setInstantPin(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={handleInstantSwitchWithPin}
-                disabled={instantSwitching}
-                className="rounded-xl bg-gradient-to-r from-teal-400 to-cyan-400 px-4 py-1.5 text-xs font-black text-slate-950 shadow-md hover:brightness-110 active:scale-95 transition disabled:opacity-50 shrink-0 cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                {instantSwitching ? (
-                  <>
-                    <RefreshCw size={12} className="animate-spin" />
-                    <span>Activating...</span>
-                  </>
-                ) : (
-                  <>
-                    <Zap size={12} />
-                    <span>Activate {currentPlanDef.name}</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            {instantPinError && (
-              <p className="text-[11px] font-semibold text-rose-400 flex items-center gap-1">
-                <AlertCircle size={12} /> {instantPinError}
-              </p>
-            )}
           </div>
         </div>
 
