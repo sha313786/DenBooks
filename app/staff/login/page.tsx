@@ -170,7 +170,7 @@ export default function StaffLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-500 py-3 text-sm font-bold text-slate-950 hover:brightness-110 transition shadow-lg shadow-cyan-500/25 disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 py-2.5 text-sm font-semibold text-white transition shadow-xs disabled:opacity-50"
             >
               <LogIn size={16} />
               <span>{loading ? "Verifying PIN..." : "Login to Counter Desk"}</span>
@@ -180,8 +180,8 @@ export default function StaffLoginPage() {
           {/* Admin Switcher */}
           <div className="mt-5 text-center">
             <a
-              href="/admin/login"
-              className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-cyan-300 transition"
+              href="/login"
+              className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
             >
               <span>Are you the Shop Owner / Admin?</span>
               <ArrowRight size={13} />

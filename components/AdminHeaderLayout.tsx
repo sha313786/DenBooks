@@ -738,15 +738,6 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
             <span className="hidden sm:inline">Settings</span>
           </button>
 
-          {/* Super Admin Master Link */}
-          <Link
-            href="/admin/super"
-            className="p-1.5 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 hover:text-cyan-400 hover:border-cyan-500/50 transition shadow-sm"
-            title="Super Admin Master Dashboard"
-          >
-            <Shield size={14} />
-          </Link>
-
           <Link
             href="/"
             className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-200 transition ml-1 px-2 py-1 rounded-lg hover:bg-slate-800/50"
