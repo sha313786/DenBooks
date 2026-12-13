@@ -54,7 +54,7 @@ export default function LoginPage() {
         document.cookie = "dd_admin_session=1; path=/; max-age=86400; SameSite=Lax";
       }
 
-      if (pathname?.startsWith("/admin") && isAdminEmail(data.user?.email)) {
+      if (isAdminEmail(data.user?.email)) {
         router.push("/admin/super");
       } else {
         router.push("/dashboard");
