@@ -727,20 +727,10 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     setInvIsCredit(false);
     setIsSplitMode(true);
 
-    const services = getServiceChargesMaster();
-    let initialTotal = 100;
-    if (services.length > 0) {
-      setInvServiceId(services[0].id);
-      setInvServiceName(services[0].serviceName);
-      setInvServiceCategory(services[0].category);
-      setInvServiceCharge(String(services[0].defaultCharge));
-      initialTotal = services[0].defaultCharge;
-    } else {
-      setInvServiceId("custom");
-      setInvServiceName("");
-      setInvServiceCategory("Govt Portals");
-      setInvServiceCharge("100");
-    }
+    setInvServiceId("");
+    setInvServiceName("");
+    setInvServiceCategory("Govt Portals");
+    setInvServiceCharge("");
     setInvGovtFee("0");
     setInvWalletId("");
     setInvServiceNotes("");
@@ -750,8 +740,8 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     setInvCustomRate("");
     setInvCustomQty("1");
 
-    // Initialize 100% Balanced to Cash always
-    setInvCashAmount(String(initialTotal));
+    // Initialize empty until a service is chosen
+    setInvCashAmount("");
     setInvUpiAmount("0");
     setInvCreditAmount("0");
 
@@ -765,10 +755,11 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   function handleSelectServicePreset(serviceId: string) {
     setInvServiceId(serviceId);
-    if (serviceId === "custom") {
+    if (!serviceId || serviceId === "custom") {
       setInvServiceName("");
       setInvServiceCategory("Govt Portals");
       setInvServiceCharge("");
+      setInvCashAmount("");
     } else {
       const match = serviceCharges.find((s) => s.id === serviceId);
       if (match) {
@@ -2764,6 +2755,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                             onChange={(e) => handleSelectServicePreset(e.target.value)}
                             className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
                           >
+                            <option value="">Choose a service</option>
                             {serviceCharges.map((sc) => (
                               <option key={sc.id} value={sc.id}>
                                 {sc.serviceName} ({sc.category}) — Default ₹{sc.defaultCharge}

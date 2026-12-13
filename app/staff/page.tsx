@@ -697,27 +697,24 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
     setInvPaymentMethod("Cash");
     setInvIsCredit(false);
     setInvNotes("");
-    const services = getServiceChargesMaster();
     const defaultWallet = wallets.length > 0 ? wallets[0] : null;
-    const initialCharge = services.length > 0 ? services[0].defaultCharge : 100;
-    const initialService = services.length > 0 ? services[0].serviceName : "Building Tax Online Payment";
     setInvItems([
       {
         id: `it-${Date.now()}-1`,
-        service_name: initialService,
+        service_name: "",
         wallet_id: defaultWallet?.id || "",
         wallet_name: defaultWallet?.name || "",
         online_payment: 0,
-        charges: initialCharge,
-        total: initialCharge,
+        charges: 0,
+        total: 0,
       },
     ]);
-    setInvCashAmount(String(initialCharge));
+    setInvCashAmount("");
     setInvUpiAmount("");
     setInvCreditAmount("0");
-    setInvServiceId(services[0]?.id || "");
-    setInvServiceName(initialService);
-    setInvServiceCharge(String(initialCharge));
+    setInvServiceId("");
+    setInvServiceName("");
+    setInvServiceCharge("");
     setInvGovtFee("0");
     setInvWalletId(defaultWallet?.id || "");
     setInvCart([]);
@@ -3985,7 +3982,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                         }}
                         className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white outline-none focus:border-cyan-400 max-w-[220px]"
                       >
-                        <option value="">-- Choose Preset Service --</option>
+                        <option value="">Choose a service</option>
                         {serviceCharges.map((sc) => (
                           <option key={sc.id} value={sc.id}>
                             {sc.serviceName} (₹{sc.defaultCharge})
