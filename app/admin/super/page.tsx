@@ -476,7 +476,7 @@ export default function SuperAdminPage() {
               <button
                 type="submit"
                 disabled={loginLoading}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-cyan-400 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-300 disabled:opacity-60 transition shadow-md shadow-cyan-400/20"
+                className="w-full flex items-center justify-center gap-2 rounded-lg bg-indigo-600 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 transition shadow-xs"
               >
                 <ShieldCheck size={16} />
                 <span>{loginLoading ? "Signing in..." : "Sign In to Master Dashboard"}</span>
@@ -500,40 +500,40 @@ export default function SuperAdminPage() {
 
   // --- AUTHENTICATED SUPER ADMIN DASHBOARD ---
   return (
-    <div className="min-h-screen bg-[#080d17] text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#09090b] text-slate-900 dark:text-zinc-100 flex flex-col font-sans">
       {/* Top Super Header */}
-      <header className="border-b border-slate-800/80 bg-[#0c1322]/95 backdrop-blur-md px-4 md:px-6 py-3 sticky top-0 z-40 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <header className="border-b border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md px-4 md:px-6 py-3 sticky top-0 z-40 shadow-2xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-400 border border-cyan-400/20 shadow-md">
-            <ShieldCheck size={22} />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-zinc-700">
+            <ShieldCheck size={20} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base font-black tracking-tight text-white">DenBooks Super Admin</h1>
-              <span className="rounded-full bg-cyan-950 border border-cyan-800 px-2 py-0.5 text-[10px] font-bold text-cyan-300">
+              <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">DenBooks Super Admin</h1>
+              <span className="rounded-md bg-indigo-50 dark:bg-zinc-800 border border-indigo-200 dark:border-zinc-700 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
                 Master Portal
               </span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400">
               UPI Subscription Approvals &bull; Tenant Lockouts &bull; Center Lifecycles
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={loadData}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white hover:border-slate-500 transition"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-700 transition"
           >
-            <RefreshCw size={13} className={loading ? "animate-spin text-cyan-400" : ""} />
+            <RefreshCw size={13} className={loading ? "animate-spin text-indigo-600" : ""} />
             <span>Refresh</span>
           </button>
 
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-700 transition"
           >
             <ArrowLeft size={13} />
             <span>Shop Panel</span>
@@ -544,7 +544,7 @@ export default function SuperAdminPage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition"
           >
             <LogOut size={13} />
             <span>Sign Out</span>
@@ -610,21 +610,21 @@ export default function SuperAdminPage() {
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-slate-800 bg-[#0e1627] rounded-2xl p-1.5 gap-1.5 overflow-x-auto shadow-sm">
+        <div className="flex border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-xl p-1.5 gap-1.5 overflow-x-auto shadow-2xs">
           <button
             type="button"
             onClick={() => setActiveTab("pending")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition whitespace-nowrap ${
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition whitespace-nowrap ${
               activeTab === "pending"
-                ? "bg-cyan-400 text-slate-950 shadow-md shadow-cyan-400/20"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+                ? "bg-indigo-600 text-white shadow-2xs"
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800"
             }`}
           >
             <CreditCard size={14} />
             <span>Pending Approvals</span>
             {pendingSubmissions.length > 0 && (
-              <span className={`rounded-full px-2 py-0.2 text-[10px] font-black ${
-                activeTab === "pending" ? "bg-slate-950 text-cyan-300" : "bg-amber-400 text-slate-950 animate-pulse"
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                activeTab === "pending" ? "bg-white/20 text-white" : "bg-amber-400 text-slate-950"
               }`}>
                 {pendingSubmissions.length}
               </span>
@@ -634,15 +634,17 @@ export default function SuperAdminPage() {
           <button
             type="button"
             onClick={() => setActiveTab("tenants")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition whitespace-nowrap ${
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition whitespace-nowrap ${
               activeTab === "tenants"
-                ? "bg-cyan-400 text-slate-950 shadow-md shadow-cyan-400/20"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+                ? "bg-indigo-600 text-white shadow-2xs"
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800"
             }`}
           >
             <Building size={14} />
             <span>All Centers & Control</span>
-            <span className="rounded-full bg-slate-800 px-2 py-0.2 text-[10px] text-slate-300">
+            <span className={`rounded-full px-2 py-0.5 text-[10px] ${
+              activeTab === "tenants" ? "bg-white/20 text-white" : "bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300"
+            }`}>
               {tenants.length}
             </span>
           </button>
@@ -650,10 +652,10 @@ export default function SuperAdminPage() {
           <button
             type="button"
             onClick={() => setActiveTab("settings")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition whitespace-nowrap ${
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition whitespace-nowrap ${
               activeTab === "settings"
-                ? "bg-cyan-400 text-slate-950 shadow-md shadow-cyan-400/20"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+                ? "bg-indigo-600 text-white shadow-2xs"
+                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800"
             }`}
           >
             <Sliders size={14} />
@@ -1143,10 +1145,10 @@ export default function SuperAdminPage() {
                 </div>
 
                 {/* Bank / VPA Name Match Warning Notice */}
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] text-amber-200/90 flex items-start gap-2.5 shadow-sm">
-                  <AlertTriangle size={15} className="text-amber-400 shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-amber-300 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-950/30 p-3 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-2.5 shadow-2xs">
+                  <AlertTriangle size={15} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <div className="leading-relaxed">
-                    <strong className="text-amber-300 font-bold">Bank / VPA Name Match Tip:</strong> Ensure your Payee Name (e.g. <strong>{configPayee || "DenBooks"}</strong>) matches or closely aligns with the legal account name registered to <strong>{configUpiId || "your UPI ID"}</strong>. When users scan and pay with GPay or PhonePe, the bank's registered legal account name will be displayed.
+                    <strong className="text-amber-950 dark:text-amber-300 font-bold">Bank / VPA Name Match Tip:</strong> Ensure your Payee Name (e.g. <strong>{configPayee || "DenBooks"}</strong>) matches or closely aligns with the legal account name registered to <strong>{configUpiId || "your UPI ID"}</strong>. When users scan and pay with GPay or PhonePe, the bank's registered legal account name will be displayed.
                   </div>
                 </div>
 
