@@ -25,10 +25,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     setMounted(true);
     try {
-      const saved =
-        (localStorage.getItem("denbooks_theme") as Theme) ||
-        (localStorage.getItem("denbooks_landing_theme") as Theme) ||
-        "light";
+      const saved = localStorage.getItem("denbooks_theme_v2") as Theme | null;
 
       if (saved === "light" || saved === "dark") {
         setThemeState(saved);
@@ -42,8 +39,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     // Sync across tabs/windows
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === "denbooks_theme" || e.key === "denbooks_landing_theme") {
-        const next = (e.newValue as Theme) || "dark";
+      if (e.key === "denbooks_theme_v2") {
+        const next = (e.newValue as Theme) || "light";
         if (next === "light" || next === "dark") {
           setThemeState(next);
           applyThemeToDocument(next);
@@ -62,8 +59,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.classList.add(t);
     root.setAttribute("data-theme", t);
     try {
-      localStorage.setItem("denbooks_theme", t);
-      localStorage.setItem("denbooks_landing_theme", t);
+      localStorage.setItem("denbooks_theme_v2", t);
     } catch {}
   };
 
