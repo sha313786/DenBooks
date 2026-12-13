@@ -70,14 +70,20 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-[#f8fafc] dark:bg-[#0b1120] px-4 py-8 text-slate-900 dark:text-slate-100">
-      {/* Top Right Controls */}
-      <div className="absolute top-4 right-4 z-50 flex items-center gap-2">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#f8fafc] dark:bg-[#09090b] px-4 py-8 text-slate-900 dark:text-zinc-100">
+      {/* Top Bar Controls */}
+      <div className="absolute top-4 left-4 right-4 z-50 flex items-center justify-between">
+        <Link
+          href="/"
+          className="text-xs font-medium text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition"
+        >
+          &larr; Back to Home
+        </Link>
         <ThemeToggle />
       </div>
 
       <div className="relative w-full max-w-md">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm">
+        <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-8 shadow-sm">
           <div className="text-center">
             <Link
               href="/"
@@ -86,13 +92,13 @@ export default function LoginPage() {
               <img
                 src="/logo.png"
                 alt="DenBooks Logo"
-                className="h-12 w-12 rounded-xl border border-slate-200 dark:border-slate-700 object-cover mx-auto transition"
+                className="h-12 w-12 rounded-xl border border-slate-200 dark:border-zinc-700 object-cover mx-auto transition"
               />
             </Link>
             <h1 className="mt-3 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               Sign in to DenBooks
             </h1>
-            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-zinc-400">
               Enter your center owner credentials to access your accounting dashboard.
             </p>
           </div>
@@ -106,7 +112,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4 text-xs">
             <div>
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 block mb-1">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 block mb-1">
                 Email Address
               </label>
               <div className="relative">
@@ -117,7 +123,7 @@ export default function LoginPage() {
                   placeholder="owner@yourcenter.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-400 transition"
+                  className="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 outline-none focus:border-indigo-500 transition"
                 />
               </div>
             </div>
