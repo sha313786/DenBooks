@@ -70,7 +70,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
             </Link>
             <Link
               href="/signup"
-              className="hidden sm:inline-flex rounded-lg bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-zinc-200 px-3.5 py-1.5 text-xs font-semibold text-white dark:text-zinc-950 transition shadow-xs"
+              className="hidden sm:inline-flex rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3.5 py-1.5 text-xs font-semibold text-white transition shadow-xs"
             >
               Get Started
             </Link>

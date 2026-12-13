@@ -583,102 +583,24 @@ export default function SubscriptionManagementModule({
                   <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
                     Official UPI ID:
                   </span>
-                  {!isEditingUpi && (
-                    <button
-                      type="button"
-                      onClick={startEditingUpi}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-cyan-400 hover:text-cyan-300 hover:bg-slate-800/80 px-2 py-0.5 rounded-md border border-cyan-500/30 transition shadow-sm cursor-pointer"
-                      title="Edit receiving UPI ID & Payee name"
-                    >
-                      <Edit2 size={11} />
-                      <span>Edit UPI</span>
-                    </button>
-                  )}
                 </div>
 
-                {isEditingUpi ? (
-                  <form
-                    onSubmit={handleSaveUpi}
-                    className="mt-2 space-y-2 rounded-xl bg-slate-900/95 border border-cyan-500/50 p-2.5 shadow-lg"
+                <div className="flex items-center justify-between gap-1 mt-1">
+                  <code className="text-xs font-mono font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 break-all select-all">
+                    {superConfig.upi_id || "denbooks@upi"}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={copyUpiId}
+                    className="p-1.5 rounded-md text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0 cursor-pointer"
+                    title="Copy UPI ID"
                   >
-                    <div>
-                      <label className="text-[10px] font-bold text-cyan-300 block mb-1">
-                        Receiving UPI ID *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={editUpiId}
-                        onChange={(e) => {
-                          setEditUpiId(e.target.value);
-                          if (upiError) setUpiError("");
-                        }}
-                        placeholder="e.g. yourname@okaxis or merchant@upi"
-                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 font-mono focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400"
-                        autoFocus
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[10px] font-bold text-slate-300 block mb-1">
-                        Payee / Business Name
-                      </label>
-                      <input
-                        type="text"
-                        value={editPayeeName}
-                        onChange={(e) => setEditPayeeName(e.target.value)}
-                        placeholder="e.g. DenBooks"
-                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400"
-                      />
-                    </div>
-
-                    {upiError && (
-                      <p className="text-[10px] font-bold text-rose-400 flex items-center gap-1">
-                        <AlertCircle size={11} />
-                        <span>{upiError}</span>
-                      </p>
-                    )}
-
-                    <div className="flex items-center gap-2 pt-1">
-                      <button
-                        type="submit"
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 shadow-sm transition active:scale-95 cursor-pointer"
-                      >
-                        <Check size={13} />
-                        <span>Save UPI ID</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsEditingUpi(false);
-                          setUpiError("");
-                        }}
-                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-700 transition cursor-pointer"
-                      >
-                        <X size={13} />
-                        <span>Cancel</span>
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between gap-1 mt-1">
-                      <code className="text-xs font-mono font-bold text-white bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800 break-all select-all">
-                        {superConfig.upi_id || "denbooks@upi"}
-                      </code>
-                      <button
-                        type="button"
-                        onClick={copyUpiId}
-                        className="p-1.5 rounded-md text-slate-400 hover:text-cyan-300 hover:bg-slate-800 transition shrink-0 cursor-pointer"
-                        title="Copy UPI ID"
-                      >
-                        {copiedUpi ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
-                      </button>
-                    </div>
-                    <span className="text-[10px] text-slate-400 block mt-1">
-                      Payee: <strong className="text-slate-200">{superConfig.payee_name || "DenBooks"}</strong>
-                    </span>
-                  </>
-                )}
+                    {copiedUpi ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
+                  </button>
+                </div>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 block mt-1">
+                  Payee: <strong className="text-slate-700 dark:text-slate-200">{superConfig.payee_name || "DenBooks"}</strong>
+                </span>
               </div>
 
               {upiSaveFeedback && !isEditingUpi && (

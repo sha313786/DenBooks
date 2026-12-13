@@ -220,7 +220,8 @@ html.light .border-slate-700\/40, html[data-theme="light"] .border-slate-700\/40
 }
 
 /* 6. Typography & Text Contrast - Deep Readable Values */
-html.light .text-white:not(.keep-white), html[data-theme="light"] .text-white:not(.keep-white),
+html.light .text-white:not(.keep-white):not([class*="bg-indigo-"]):not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-red-"]):not([class*="bg-amber-"]):not([class*="bg-cyan-"]):not([class*="bg-teal-"]):not([class*="from-emerald-"]):not([class*="from-indigo-"]),
+html[data-theme="light"] .text-white:not(.keep-white):not([class*="bg-indigo-"]):not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-red-"]):not([class*="bg-amber-"]):not([class*="bg-cyan-"]):not([class*="bg-teal-"]):not([class*="from-emerald-"]):not([class*="from-indigo-"]),
 html.light .text-slate-100:not(.keep-white), html[data-theme="light"] .text-slate-100:not(.keep-white),
 html.light .text-slate-200:not(.keep-white), html[data-theme="light"] .text-slate-200:not(.keep-white) {
   color: #0f172a !important;
