@@ -1698,10 +1698,11 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   return (
     <div className="space-y-6">
-      {/* 1. Sleek Action & Date Control Bar (No duplicate titles!) */}
+      {/* 1. Sleek Contextual Action & Date Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-[#0c1322] p-3 shadow-lg shadow-black/20">
-        {/* Date Selector */}
-        <div className="flex items-center gap-1 rounded-xl border border-slate-700/80 bg-[#0e1625] p-1 text-xs">
+        {/* Date Selector - Daybook only */}
+        {subTab === "daybook" ? (
+          <div className="flex items-center gap-1 rounded-xl border border-slate-700/80 bg-[#0e1625] p-1 text-xs">
           <button
             type="button"
             onClick={handlePrevDay}
@@ -1742,6 +1743,11 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
             Today
           </button>
         </div>
+        ) : (
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">
+            {subTab === "counter_pos" ? "Counter POS & Service Rates" : "Customer Khata & Credit Ledger"}
+          </div>
+        )}
 
         {/* View Mode Toggle Pill (Mobile Snapshot vs Detailed Desktop Tables) - Daybook only */}
         {subTab === "daybook" && (
@@ -1777,61 +1783,58 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
         {/* Primary Actions & Utilities Cluster */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Add Invoice & Record Transaction Button */}
-          <button
-            type="button"
-            onClick={() => openInvoiceModal()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition shadow-xs"
-            title="Create and record an invoice for citizen service, counter POS, or custom bill"
-          >
-            <Receipt size={14} />
-            <span>Add Invoice</span>
-          </button>
+          {subTab === "daybook" && (
+            <>
+              <button
+                type="button"
+                onClick={() => openInvoiceModal()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition shadow-xs"
+                title="Create and record an invoice for citizen service, counter POS, or custom bill"
+              >
+                <Receipt size={14} />
+                <span>Add Invoice</span>
+              </button>
 
-          {/* Quick Add Expense Button */}
-          <button
-            type="button"
-            onClick={() => setShowExpenseModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-300 hover:bg-red-500/20 transition"
-          >
-            <ArrowDownRight size={14} />
-            <span>Add Expense</span>
-          </button>
+              <button
+                type="button"
+                onClick={() => setShowExpenseModal(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-300 hover:bg-red-500/20 transition"
+              >
+                <ArrowDownRight size={14} />
+                <span>Add Expense</span>
+              </button>
 
-          <div className="h-5 w-px bg-slate-800 mx-1 hidden sm:block" />
+              <button
+                type="button"
+                onClick={handlePrintDaybook}
+                className="rounded-xl border border-slate-700/80 bg-slate-800/80 p-2 text-slate-300 hover:bg-slate-700 hover:text-white transition"
+                title="Print Daily Daybook Slip"
+              >
+                <Printer size={15} />
+              </button>
 
-          {/* Service Charges & Rates Button */}
-          <button
-            type="button"
-            onClick={openPricingModal}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/80 px-3 py-2 text-xs font-bold text-slate-200 hover:border-cyan-400/40 hover:text-cyan-300 transition shadow-sm"
-            title="Change service charges and counter rates"
-          >
-            <Settings size={13} />
-            <span className="hidden sm:inline">Service Charges</span>
-          </button>
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="rounded-xl border border-slate-700/80 bg-slate-800/80 p-2 text-slate-300 hover:bg-slate-700 hover:text-white transition"
+                title="Export CSV"
+              >
+                <Download size={15} />
+              </button>
+            </>
+          )}
 
-          {/* Reset Balances / Daybook Button */}
-
-          {/* Print Daybook */}
-          <button
-            type="button"
-            onClick={handlePrintDaybook}
-            className="rounded-xl border border-slate-700/80 bg-slate-800/80 p-2 text-slate-300 hover:bg-slate-700 hover:text-white transition"
-            title="Print Daily Daybook Slip"
-          >
-            <Printer size={15} />
-          </button>
-
-          {/* Export CSV */}
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="rounded-xl border border-slate-700/80 bg-slate-800/80 p-2 text-slate-300 hover:bg-slate-700 hover:text-white transition"
-            title="Export CSV"
-          >
-            <Download size={15} />
-          </button>
+          {subTab === "counter_pos" && (
+            <button
+              type="button"
+              onClick={openPricingModal}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/80 px-3 py-2 text-xs font-bold text-slate-200 hover:border-cyan-400/40 hover:text-cyan-300 transition shadow-sm"
+              title="Change service charges and counter rates"
+            >
+              <Settings size={13} />
+              <span>Service Charges</span>
+            </button>
+          )}
 
           {/* Refresh from Supabase */}
           <button
@@ -2105,26 +2108,8 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                               No transactions recorded for {selectedDate}
                             </p>
                             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                              Create a citizen service invoice or log a shop expense to get started.
+                              Use Add Invoice or Add Expense above to record your first entry.
                             </p>
-                          </div>
-                          <div className="mt-1 flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => openInvoiceModal()}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition shadow-xs"
-                            >
-                              <Receipt size={13} />
-                              <span>Add Invoice</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setShowExpenseModal(true)}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-600 dark:text-red-300 hover:bg-red-500/20 transition"
-                            >
-                              <ArrowDownRight size={13} />
-                              <span>Add Expense</span>
-                            </button>
                           </div>
                         </div>
                       </td>

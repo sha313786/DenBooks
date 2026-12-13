@@ -2217,66 +2217,71 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
           </div>
 
           {/* Quick Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2">
-            {isReceptionistOrAdmin && (
-              <button
-                type="button"
-                onClick={() => {
-                  setTokCustName("");
-                  setTokCustPhone("");
-                  setTokService("Aadhaar / Citizen Services");
-                  setTokPriority("Normal");
-                  setTokCounter("Counter 1");
-                  setTokNotes("");
-                  setShowTokenModal(true);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-pink-500/30 bg-pink-500/10 px-3 py-1.5 text-xs font-bold text-pink-700 dark:text-pink-300 hover:bg-pink-500/20 transition shadow-sm"
-                title="Issue sequential queue token for arriving citizen (First-Come, First-Served)"
-              >
-                <Ticket size={13} />
-                <span>Issue Token</span>
-              </button>
-            )}
+          {activeTab !== "attendance" && (
+            <div className="flex flex-wrap items-center gap-2">
+              {isReceptionistOrAdmin && (activeTab === "tokens" || activeTab === "reception") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTokCustName("");
+                    setTokCustPhone("");
+                    setTokService("Aadhaar / Citizen Services");
+                    setTokPriority("Normal");
+                    setTokCounter("Counter 1");
+                    setTokNotes("");
+                    setShowTokenModal(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-pink-500/30 bg-pink-500/10 px-3 py-1.5 text-xs font-bold text-pink-700 dark:text-pink-300 hover:bg-pink-500/20 transition shadow-sm"
+                  title="Issue sequential queue token for arriving citizen (First-Come, First-Served)"
+                >
+                  <Ticket size={13} />
+                  <span>Issue Token</span>
+                </button>
+              )}
 
-            {isReceptionistOrAdmin && activeTab !== "requests" && (
-              <button
-                type="button"
-                onClick={() => setShowRequestModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/70 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-slate-500 hover:text-white transition shadow-sm"
-              >
-                <Plus size={13} />
-                <span>New Request</span>
-              </button>
-            )}
+              {isReceptionistOrAdmin && (activeTab === "requests" || activeTab === "reception") && (
+                <button
+                  type="button"
+                  onClick={() => setShowRequestModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/70 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-slate-500 hover:text-white transition shadow-sm"
+                >
+                  <Plus size={13} />
+                  <span>New Request</span>
+                </button>
+              )}
 
-            {(!session?.permissions || session?.permissions.canRecordExpense !== false) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setExpTitle("");
-                  setExpAmount("");
-                  setExpDesc("");
-                  setExpCategory("Paper & Stationery");
-                  setExpMethod("Cash");
-                  setShowExpenseModal(true);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-xs font-bold text-red-700 dark:text-red-300 hover:bg-red-500/20 hover:border-red-400 transition shadow-sm"
-                title="Record shop expense paid from cash drawer or staff UPI"
-              >
-                <ArrowDownRight size={13} />
-                <span>Add Expense</span>
-              </button>
-            )}
+              {(!session?.permissions || session?.permissions.canRecordExpense !== false) &&
+                (activeTab === "invoices" || activeTab === "drawer") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExpTitle("");
+                    setExpAmount("");
+                    setExpDesc("");
+                    setExpCategory("Paper & Stationery");
+                    setExpMethod("Cash");
+                    setShowExpenseModal(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-xs font-bold text-red-700 dark:text-red-300 hover:bg-red-500/20 hover:border-red-400 transition shadow-sm"
+                  title="Record shop expense paid from cash drawer or staff UPI"
+                >
+                  <ArrowDownRight size={13} />
+                  <span>Add Expense</span>
+                </button>
+              )}
 
-            <button
-              type="button"
-              onClick={openInvoiceModalDialog}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-3.5 py-1.5 text-xs font-black text-slate-950 hover:brightness-110 transition shadow-md shadow-cyan-400/20"
-            >
-              <Receipt size={14} />
-              <span>Add Invoice</span>
-            </button>
-          </div>
+              {(activeTab === "invoices" || activeTab === "khata") && (
+                <button
+                  type="button"
+                  onClick={openInvoiceModalDialog}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-3.5 py-1.5 text-xs font-black text-slate-950 hover:brightness-110 transition shadow-md shadow-cyan-400/20"
+                >
+                  <Receipt size={14} />
+                  <span>Add Invoice</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {/* 1-Screen Consolidated Command Bar: 4 Wallets (Left) + 4 Shift KPIs (Right) (Only on Invoices overview) */}
