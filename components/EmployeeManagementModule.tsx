@@ -36,6 +36,7 @@ import {
   updateEmployee,
   deleteEmployee,
   normalizeRole,
+  getRolePermissions,
 } from "@/lib/services/employee.service";
 import {
   getCurrentTenantSubscription,
@@ -113,7 +114,7 @@ export default function EmployeeManagementModule() {
     setFormName("");
     setFormPhone("");
     setFormEmail("");
-    setFormRole("Counter Staff");
+    setFormRole("Staff");
     setFormPin(Math.floor(1000 + Math.random() * 9000).toString());
     setFormIsActive(true);
     setFormNotes("");
@@ -165,6 +166,7 @@ export default function EmployeeManagementModule() {
           isActive: formIsActive,
           notes: formNotes.trim() || undefined,
           permissions: {
+            ...getRolePermissions(formRole),
             canCreateInvoice: formCanInvoice,
             canManageRequests: formCanRequests,
             canSettleCredit: formCanSettle,
@@ -193,6 +195,7 @@ export default function EmployeeManagementModule() {
           isActive: formIsActive,
           notes: formNotes.trim() || undefined,
           permissions: {
+            ...getRolePermissions(formRole),
             canCreateInvoice: formCanInvoice,
             canManageRequests: formCanRequests,
             canSettleCredit: formCanSettle,
@@ -269,7 +272,7 @@ export default function EmployeeManagementModule() {
 
   const activeCount = employees.filter((e) => e.isActive).length;
   const operatorCount = employees.filter(
-    (e) => e.role === "CSC Operator" || e.role === "Counter Staff"
+    (e) => e.role === "Staff" || e.role === "Cashier"
   ).length;
 
   return (
@@ -518,13 +521,13 @@ export default function EmployeeManagementModule() {
                       <td className="px-4 py-3.5">
                         <span
                           className={`inline-block rounded-lg px-2.5 py-1 text-[10.5px] font-bold border ${
-                            emp.role === "CSC Operator"
+                            emp.role === "Manager"
                               ? "bg-purple-500/15 text-purple-300 border-purple-400/30"
                               : emp.role === "Receptionist"
                               ? "bg-pink-500/15 text-pink-300 border-pink-400/30"
-                              : emp.role === "Counter Staff"
+                              : emp.role === "Staff" || emp.role === "Cashier"
                               ? "bg-cyan-500/15 text-cyan-300 border-cyan-400/30"
-                              : emp.role === normalizeRole("Branch Supervisor")
+                              : emp.role === "Business Owner" || emp.role === "Super Admin"
                               ? "bg-amber-500/15 text-amber-300 border-amber-400/30"
                               : "bg-slate-800 text-slate-300 border-slate-700"
                           }`}

@@ -4,12 +4,25 @@ import { EmployeePermissions, UserRole, getRolePermissions } from "@/types";
 
 export type EmployeeRole = "Super Admin" | "Business Owner" | "Manager" | "Staff" | "Receptionist" | "Cashier";
 export type { EmployeePermissions };
+export { getRolePermissions };
 
 /**
  * Normalizes a role string to the new UserRole type.
  * Maps legacy role names to the new standardized UserRole values.
  */
+const VALID_ROLES: UserRole[] = [
+  "Super Admin",
+  "Business Owner",
+  "Manager",
+  "Staff",
+  "Receptionist",
+  "Cashier",
+];
+
 export function normalizeRole(role: string): UserRole {
+  if (VALID_ROLES.includes(role as UserRole)) {
+    return role as UserRole;
+  }
   const legacyToNewRole: Record<string, UserRole> = {
     "Counter Staff": "Staff",
     "CSC Operator": "Staff",
@@ -66,16 +79,20 @@ function loadFromStorage(): Employee[] {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
         memoryEmployees = parsed.map((e: any) => {
-          const isPrivileged = e.role === "Receptionist" || e.role === "Branch Supervisor";
+          const role = normalizeRole(e.role || "Staff");
+          const defaults = getRolePermissions(role);
+          const isPrivileged = role === "Receptionist" || role === "Business Owner" || role === "Super Admin";
           return {
             ...e,
+            role,
             permissions: {
-              canCreateInvoice: e.permissions?.canCreateInvoice ?? true,
-              canManageRequests: isPrivileged ? (e.permissions?.canManageRequests ?? true) : false,
-              canSettleCredit: e.permissions?.canSettleCredit ?? true,
-              canViewDaybookSummary: e.permissions?.canViewDaybookSummary ?? true,
-              canIssueTokens: isPrivileged ? (e.permissions?.canIssueTokens ?? true) : false,
-              canRecordExpense: e.permissions?.canRecordExpense ?? true,
+              ...defaults,
+              canCreateInvoice: e.permissions?.canCreateInvoice ?? defaults.canCreateInvoice,
+              canManageRequests: isPrivileged ? (e.permissions?.canManageRequests ?? true) : (e.permissions?.canManageRequests ?? false),
+              canSettleCredit: e.permissions?.canSettleCredit ?? defaults.canSettleCredit,
+              canViewDaybookSummary: e.permissions?.canViewDaybookSummary ?? defaults.canViewDaybookSummary,
+              canIssueTokens: isPrivileged ? (e.permissions?.canIssueTokens ?? true) : (e.permissions?.canIssueTokens ?? false),
+              canRecordExpense: e.permissions?.canRecordExpense ?? defaults.canRecordExpense,
             },
           };
         });
@@ -119,24 +136,27 @@ export async function getEmployees(): Promise<Employee[]> {
 
     if (!error && Array.isArray(data) && data.length > 0) {
       const synced: Employee[] = data.map((d: any) => {
-        const isPrivileged = d.role === "Receptionist" || d.role === "Branch Supervisor";
+        const role = normalizeRole(d.role || "Staff");
+        const defaults = getRolePermissions(role);
+        const isPrivileged = role === "Receptionist" || role === "Business Owner" || role === "Super Admin";
         return {
           id: d.id,
           name: d.name,
           phone: d.phone,
           email: d.email || undefined,
-          role: d.role as EmployeeRole,
+          role,
           pin: d.pin,
           isActive: d.is_active ?? true,
           joinedDate: d.joined_date || d.created_at?.split("T")[0] || "2026-01-01",
           dailyTarget: d.daily_target,
           permissions: {
-            canCreateInvoice: d.permissions?.canCreateInvoice ?? true,
-            canManageRequests: isPrivileged ? (d.permissions?.canManageRequests ?? true) : false,
-            canSettleCredit: d.permissions?.canSettleCredit ?? true,
-            canViewDaybookSummary: d.permissions?.canViewDaybookSummary ?? true,
-            canIssueTokens: isPrivileged ? (d.permissions?.canIssueTokens ?? true) : false,
-            canRecordExpense: d.permissions?.canRecordExpense ?? true,
+            ...defaults,
+            canCreateInvoice: d.permissions?.canCreateInvoice ?? defaults.canCreateInvoice,
+            canManageRequests: isPrivileged ? (d.permissions?.canManageRequests ?? true) : (d.permissions?.canManageRequests ?? false),
+            canSettleCredit: d.permissions?.canSettleCredit ?? defaults.canSettleCredit,
+            canViewDaybookSummary: d.permissions?.canViewDaybookSummary ?? defaults.canViewDaybookSummary,
+            canIssueTokens: isPrivileged ? (d.permissions?.canIssueTokens ?? true) : (d.permissions?.canIssueTokens ?? false),
+            canRecordExpense: d.permissions?.canRecordExpense ?? defaults.canRecordExpense,
           },
           notes: d.notes,
         };

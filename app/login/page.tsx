@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import {
   Receipt,
   Mail,
@@ -14,10 +14,12 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { isAdminEmail } from "@/lib/admin-auth";
 import ThemeToggle from "@/components/ThemeToggle";
 
 export default function LoginPage() {
   const router = useRouter();
+  const pathname = usePathname();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,7 +50,11 @@ export default function LoginPage() {
         throw authError;
       }
 
-      router.push("/dashboard");
+      if (pathname?.startsWith("/admin") && isAdminEmail(data.user?.email)) {
+        router.push("/admin/super");
+      } else {
+        router.push("/dashboard");
+      }
     } catch (err: any) {
       setError(err.message || "Failed to sign in. Please verify your email and password.");
     } finally {

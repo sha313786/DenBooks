@@ -55,6 +55,7 @@ import {
   updateEmployee,
   deleteEmployee,
   normalizeRole,
+  getRolePermissions,
 } from "@/lib/services/employee.service";
 import {
   PortalWallet,
@@ -133,7 +134,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
   const [staffName, setStaffName] = useState("");
   const [staffPhone, setStaffPhone] = useState("");
   const [staffEmail, setStaffEmail] = useState("");
-  const [staffRole, setStaffRole] = useState<EmployeeRole>("Counter Staff");
+  const [staffRole, setStaffRole] = useState<EmployeeRole>("Staff");
   const [staffPin, setStaffPin] = useState("1234");
   const [staffIsActive, setStaffIsActive] = useState(true);
   const [staffPerms, setStaffPerms] = useState({
@@ -433,7 +434,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
     setStaffName("");
     setStaffPhone("");
     setStaffEmail("");
-    setStaffRole("Counter Staff");
+    setStaffRole("Staff");
     setStaffPin(Math.floor(1000 + Math.random() * 9000).toString());
     setStaffIsActive(true);
     setStaffPerms({
@@ -478,6 +479,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
           pin: staffPin.trim() || "1234",
           isActive: staffIsActive,
           permissions: {
+            ...getRolePermissions(staffRole),
             canCreateInvoice: staffPerms.canCreateInvoice,
             canManageRequests: staffPerms.canManageRequests,
             canSettleCredit: staffPerms.canSettleCredit,
@@ -496,6 +498,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
           pin: staffPin.trim() || "1234",
           isActive: staffIsActive,
           permissions: {
+            ...getRolePermissions(staffRole),
             canCreateInvoice: staffPerms.canCreateInvoice,
             canManageRequests: staffPerms.canManageRequests,
             canSettleCredit: staffPerms.canSettleCredit,

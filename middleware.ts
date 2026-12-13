@@ -6,7 +6,7 @@ export function middleware(request: NextRequest) {
 
   // Protect admin, dashboard, and staff routes (except login pages)
   const isProtectedPath =
-    pathname.startsWith('/admin') ||
+    (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')) ||
     pathname.startsWith('/dashboard') ||
     (pathname.startsWith('/staff') && !pathname.startsWith('/staff/login'));
 

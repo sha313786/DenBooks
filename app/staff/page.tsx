@@ -51,6 +51,7 @@ import {
   getEmployeeById,
   EmployeePermissions,
   normalizeRole,
+  getRolePermissions,
 } from "@/lib/services/employee.service";
 import {
   AccountTransaction,
@@ -294,13 +295,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
         role: normalizeRole("Branch Supervisor"),
         loginTime: new Date().toISOString(),
         token: `owner-${Date.now()}`,
-        permissions: {
-          canCreateInvoice: true,
-          canManageRequests: true,
-          canSettleCredit: true,
-          canViewDaybookSummary: true,
-          canIssueTokens: true,
-        },
+        permissions: getRolePermissions(normalizeRole("Branch Supervisor")),
       };
       try {
         localStorage.removeItem("dd_staff_session_v1");
@@ -2059,7 +2054,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             )}
 
             {/* Quick Admin Dashboard switch if admin/supervisor */}
-            {(normalizeRole(session?.role) === "Business Owner" || session?.employeeId === "emp-admin-owner") && (
+            {(normalizeRole(session?.role ?? "") === "Business Owner" || session?.employeeId === "emp-admin-owner") && (
               <Link
                 href="/dashboard"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition shadow-sm"

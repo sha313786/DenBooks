@@ -34,7 +34,11 @@ import {
   EyeOff,
   Copy,
   Trash2,
+  Mail,
+  LogOut,
 } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { isAdminEmail } from "@/lib/admin-auth";
 import {
   TenantSubscription,
   PaymentSubmission,
@@ -58,7 +62,11 @@ import {
 export default function SuperAdminPage() {
   // Authentication & Access State
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [pinInput, setPinInput] = useState("");
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [adminEmail, setAdminEmail] = useState("");
+  const [loginEmail, setLoginEmail] = useState("digitalden4152@gmail.com");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginLoading, setLoginLoading] = useState(false);
   const [pinError, setPinError] = useState("");
   const [showPin, setShowPin] = useState(false);
 
@@ -112,14 +120,50 @@ export default function SuperAdminPage() {
     return /^[a-zA-Z0-9.\-_]{2,64}@[a-zA-Z0-9.\-_]{2,64}$/.test(upi.trim());
   }
 
-  // Check saved session auth
+  // Check Supabase Auth session & admin allowlist
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const savedAuth = sessionStorage.getItem("denbooks_super_auth");
-      if (savedAuth === "true") {
-        setIsAuthenticated(true);
+    let mounted = true;
+
+    async function checkAuth() {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!mounted) return;
+        if (user && isAdminEmail(user.email)) {
+          setIsAuthenticated(true);
+          setAdminEmail(user.email || "");
+          setPinError("");
+        } else {
+          setIsAuthenticated(false);
+          setAdminEmail(user?.email || "");
+        }
+      } catch {
+        if (mounted) {
+          setIsAuthenticated(false);
+        }
+      } finally {
+        if (mounted) setCheckingAuth(false);
       }
     }
+
+    checkAuth();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
+      const user = session?.user;
+      if (user && isAdminEmail(user.email)) {
+        setIsAuthenticated(true);
+        setAdminEmail(user.email || "");
+        setPinError("");
+      } else {
+        setIsAuthenticated(false);
+        setAdminEmail(user?.email || "");
+      }
+    });
+
     const currentCfg = getSuperAdminConfig();
     setConfig(currentCfg);
     setConfigUpiId(currentCfg.upi_id);
@@ -140,6 +184,11 @@ export default function SuperAdminPage() {
     setConfigCompanyName(currentCfg.company_name || "SRB Studios");
     setConfigCompanyAddress(currentCfg.company_address || "SRB Studios, Kerala, India");
     setConfigSupportEmail(currentCfg.support_email || "support@denbooks.in");
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   // Fetch tenants and submissions
@@ -166,26 +215,49 @@ export default function SuperAdminPage() {
     }
   }, [isAuthenticated]);
 
-  function handleLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    const currentCfg = getSuperAdminConfig();
-    if (pinInput.trim() === currentCfg.master_pin || pinInput.trim() === "den360super") {
-      setIsAuthenticated(true);
-      setPinError("");
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("denbooks_super_auth", "true");
+    setPinError("");
+
+    const trimmedEmail = loginEmail.trim().toLowerCase();
+    if (!isAdminEmail(trimmedEmail)) {
+      setPinError("Access denied. Only the authorized admin email can sign in here.");
+      return;
+    }
+
+    setLoginLoading(true);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: trimmedEmail,
+        password: loginPassword,
+      });
+
+      if (error) {
+        throw error;
       }
-    } else {
-      setPinError("Invalid Master Passcode. Default is 9999");
+
+      if (!isAdminEmail(data.user?.email)) {
+        await supabase.auth.signOut();
+        setPinError("Access denied. This account is not an authorized Super Admin.");
+        return;
+      }
+
+      setIsAuthenticated(true);
+      setAdminEmail(data.user?.email || trimmedEmail);
+      setLoginPassword("");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to sign in with Supabase.";
+      setPinError(msg);
+    } finally {
+      setLoginLoading(false);
     }
   }
 
-  function handleLogout() {
+  async function handleLogout() {
+    await supabase.auth.signOut();
     setIsAuthenticated(false);
-    setPinInput("");
-    if (typeof window !== "undefined") {
-      sessionStorage.removeItem("denbooks_super_auth");
-    }
+    setAdminEmail("");
+    setLoginPassword("");
   }
 
   function notify(msg: string) {
@@ -317,6 +389,14 @@ export default function SuperAdminPage() {
   const lockedCount = tenants.filter((t) => t.is_locked || t.status === "expired").length;
 
   // --- LOGIN GATEWAY ---
+  if (checkingAuth) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#070b13] text-slate-300 text-xs">
+        Verifying admin session...
+      </div>
+    );
+  }
+
   if (!isAuthenticated) {
     return (
       <div className="relative flex min-h-screen items-center justify-center bg-[#070b13] px-4 py-12 text-slate-100 font-sans">
@@ -330,33 +410,58 @@ export default function SuperAdminPage() {
                 <ShieldCheck size={28} />
               </div>
               <h1 className="text-xl font-black tracking-tight text-white">Super Admin Control Hub</h1>
-              <p className="text-xs text-slate-400 mt-1">Master Subscription Approval & Tenant Lockdown</p>
+              <p className="text-xs text-slate-400 mt-1">Authorized Admin Sign In (Supabase Auth)</p>
             </div>
+
+            {adminEmail && !isAdminEmail(adminEmail) && (
+              <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300">
+                <span>Signed in as {adminEmail} (not authorized for Super Admin).</span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="shrink-0 rounded-lg border border-amber-400/30 px-2 py-1 text-[11px] font-semibold hover:bg-amber-500/20"
+                >
+                  Sign Out
+                </button>
+              </div>
+            )}
 
             {pinError && (
               <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
-                <AlertTriangle size={15} />
+                <AlertTriangle size={15} className="shrink-0" />
                 <span>{pinError}</span>
               </div>
             )}
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="text-xs font-semibold text-slate-300 flex items-center justify-between mb-1.5">
-                  <span className="flex items-center gap-1.5">
-                    <KeyRound size={14} className="text-cyan-400" />
-                    <span>Master Access PIN / Passcode</span>
-                  </span>
-                  <span className="text-[10px] text-slate-500">Default: 9999</span>
+                <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5 mb-1.5">
+                  <Mail size={14} className="text-cyan-400" />
+                  <span>Admin Email</span>
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="digitalden4152@gmail.com"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5 mb-1.5">
+                  <KeyRound size={14} className="text-cyan-400" />
+                  <span>Password</span>
                 </label>
                 <div className="relative">
                   <input
                     type={showPin ? "text" : "password"}
                     required
-                    value={pinInput}
-                    onChange={(e) => setPinInput(e.target.value)}
-                    placeholder="Enter Master PIN (e.g. 9999)"
-                    className="w-full font-mono rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none tracking-wider"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="Enter Supabase password"
+                    className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
                   />
                   <button
                     type="button"
@@ -370,10 +475,11 @@ export default function SuperAdminPage() {
 
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-cyan-400 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-300 transition shadow-md shadow-cyan-400/20"
+                disabled={loginLoading}
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-cyan-400 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-300 disabled:opacity-60 transition shadow-md shadow-cyan-400/20"
               >
                 <ShieldCheck size={16} />
-                <span>Unlock Master Dashboard</span>
+                <span>{loginLoading ? "Signing in..." : "Sign In to Master Dashboard"}</span>
               </button>
 
               <div className="pt-2 text-center">
@@ -440,8 +546,8 @@ export default function SuperAdminPage() {
             onClick={handleLogout}
             className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 transition"
           >
-            <Lock size={13} />
-            <span>Lock</span>
+            <LogOut size={13} />
+            <span>Sign Out</span>
           </button>
         </div>
       </header>
