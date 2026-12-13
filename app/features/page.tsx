@@ -4,9 +4,7 @@ import React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Banknote,
   CreditCard,
-  FileText,
   Landmark,
   Printer,
   Receipt,
@@ -58,7 +56,7 @@ export default function FeaturesPage() {
   return (
     <MarketingShell>
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 lg:py-16">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-8">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               Platform Capabilities
@@ -66,14 +64,14 @@ export default function FeaturesPage() {
             <h1 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
               Built for Citizen Service Center Workflows
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400">
+            <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-zinc-400">
               Every module in DenBooks is structured around high-volume counter billing, portal advance tracking, and daily drawer reconciliation.
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <Link
               href="/simulator"
-              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+              className="rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition"
             >
               Try Profit Simulator
             </Link>
@@ -93,21 +91,21 @@ export default function FeaturesPage() {
             return (
               <div
                 key={mod.title}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between gap-4 shadow-2xs"
+                className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 flex flex-col justify-between gap-4 shadow-2xs"
               >
                 <div>
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900">
+                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-zinc-700">
                     <Icon size={18} />
                   </div>
                   <h2 className="mt-4 text-base font-bold text-slate-900 dark:text-white">
                     {mod.title}
                   </h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-zinc-400">
                     {mod.summary}
                   </p>
                 </div>
 
-                <ul className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-4 text-xs text-slate-700 dark:text-slate-300">
+                <ul className="space-y-2 border-t border-slate-100 dark:border-zinc-800 pt-4 text-xs text-slate-700 dark:text-zinc-300">
                   {mod.points.map((pt) => (
                     <li key={pt} className="flex items-start gap-2">
                       <span className="mt-1 h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
@@ -118,29 +116,6 @@ export default function FeaturesPage() {
               </div>
             );
           })}
-        </div>
-
-        <div className="mt-12 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-              <Banknote size={18} />
-            </div>
-            <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">
-                Want to test the full dashboard without creating an account?
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Launch our interactive sandbox with sample wallets and thermal receipts.
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/demo"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-semibold text-white transition shrink-0"
-          >
-            <FileText size={14} />
-            <span>Open Live Sandbox</span>
-          </Link>
         </div>
       </section>
     </MarketingShell>

@@ -64,16 +64,16 @@ export default function SimulatorPage() {
           <h1 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
             Fee Isolation &amp; Thermal Receipt Simulator
           </h1>
-          <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">
+          <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-zinc-400">
             Select a citizen service below to see how DenBooks splits portal deductions from your shop profit and formats the customer slip.
           </p>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left Controls & Breakdown */}
-          <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xs space-y-6">
+          <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-2xs space-y-6">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2.5">
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block mb-2.5">
                 1. Choose Service Type
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -85,7 +85,7 @@ export default function SimulatorPage() {
                     className={`rounded-lg px-3.5 py-2.5 text-left text-xs font-semibold transition cursor-pointer ${
                       selectedService === key
                         ? "bg-indigo-600 text-white"
-                        : "border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                        : "border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-700"
                     }`}
                   >
                     {SERVICE_PRESETS[key].label}
@@ -96,7 +96,7 @@ export default function SimulatorPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block mb-1.5">
                   Customer Paid (₹)
                 </label>
                 <input
@@ -104,11 +104,11 @@ export default function SimulatorPage() {
                   min={0}
                   value={customTotal}
                   onChange={(e) => setCustomTotal(Number(e.target.value) || 0)}
-                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                  className="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 font-mono text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                 />
               </div>
               <div>
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block mb-1.5">
                   Govt / Portal Fee (₹)
                 </label>
                 <input
@@ -116,25 +116,25 @@ export default function SimulatorPage() {
                   min={0}
                   value={customGovt}
                   onChange={(e) => setCustomGovt(Number(e.target.value) || 0)}
-                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 font-mono text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                  className="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 font-mono text-sm font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
                 />
               </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Customer Paid</p>
+              <div className="rounded-lg border border-slate-200 dark:border-zinc-800 p-4">
+                <p className="text-xs text-slate-500 dark:text-zinc-400">Customer Paid</p>
                 <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
                   ₹ {customerPaid.toLocaleString("en-IN")}
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Portal Deducted</p>
+              <div className="rounded-lg border border-slate-200 dark:border-zinc-800 p-4">
+                <p className="text-xs text-slate-500 dark:text-zinc-400">Portal Deducted</p>
                 <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
                   ₹ {govtFee.toLocaleString("en-IN")}
                 </p>
               </div>
-              <div className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 p-4">
+              <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/70 dark:bg-emerald-950/25 p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
                     Real Shop Profit
@@ -149,9 +149,9 @@ export default function SimulatorPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800 pt-4">
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                Wallet affected: <strong className="text-slate-800 dark:text-slate-200">{sim.portal}</strong>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-zinc-800 pt-4">
+              <span className="text-xs text-slate-500 dark:text-zinc-400">
+                Wallet affected: <strong className="text-slate-800 dark:text-zinc-200">{sim.portal}</strong>
               </span>
               <Link
                 href="/signup"
@@ -164,14 +164,14 @@ export default function SimulatorPage() {
           </div>
 
           {/* Right Thermal Slip Preview */}
-          <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xs flex flex-col justify-between">
+          <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-2xs flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-zinc-200">
                   <Printer size={15} className="text-indigo-600 dark:text-indigo-400" />
                   <span>Thermal Receipt Preview</span>
                 </div>
-                <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 text-[11px]">
+                <div className="inline-flex rounded-lg border border-slate-200 dark:border-zinc-700 p-0.5 text-[11px]">
                   {(["58mm", "80mm"] as const).map((sz) => (
                     <button
                       key={sz}
@@ -180,7 +180,7 @@ export default function SimulatorPage() {
                       className={`rounded-md px-2.5 py-1 font-semibold cursor-pointer ${
                         paperSize === sz
                           ? "bg-indigo-600 text-white"
-                          : "text-slate-500 dark:text-slate-400"
+                          : "text-slate-500 dark:text-zinc-400"
                       }`}
                     >
                       {sz}
@@ -190,11 +190,11 @@ export default function SimulatorPage() {
               </div>
 
               <div
-                className={`mx-auto rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4 font-mono text-xs text-slate-800 dark:text-slate-200 ${
+                className={`mx-auto rounded-lg border border-dashed border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 p-4 font-mono text-xs text-slate-800 dark:text-zinc-200 ${
                   paperSize === "58mm" ? "max-w-[240px]" : "max-w-[320px]"
                 }`}
               >
-                <div className="text-center border-b border-dashed border-slate-300 dark:border-slate-700 pb-2 mb-2">
+                <div className="text-center border-b border-dashed border-slate-300 dark:border-zinc-700 pb-2 mb-2">
                   <p className="font-bold text-sm">AKSHAYA E-CENTRE</p>
                   <p className="text-[10px] text-slate-500">Citizen Service Receipt · {paperSize}</p>
                 </div>
@@ -211,7 +211,7 @@ export default function SimulatorPage() {
                     <span>Service Charge:</span>
                     <span>₹{shopProfit.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between border-t border-dashed border-slate-300 dark:border-slate-700 pt-1.5 font-bold text-xs">
+                  <div className="flex justify-between border-t border-dashed border-slate-300 dark:border-zinc-700 pt-1.5 font-bold text-xs">
                     <span>TOTAL PAID:</span>
                     <span>₹{customerPaid.toFixed(2)}</span>
                   </div>
@@ -222,7 +222,7 @@ export default function SimulatorPage() {
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="mt-5 flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-zinc-400">
               <Receipt size={13} />
               <span>Works with standard browser print on any ESC/POS printer</span>
             </div>

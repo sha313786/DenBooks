@@ -8,7 +8,6 @@ import {
   CreditCard,
   HelpCircle,
   Landmark,
-  Play,
   Printer,
   Receipt,
   Sliders,
@@ -67,7 +66,7 @@ export default function LandingPage() {
         {/* Top Hero + Interactive App Window */}
         <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 shadow-2xs">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-zinc-300 shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Built for CSC, Akshaya &amp; Cyber Cafés</span>
             </div>
@@ -78,7 +77,7 @@ export default function LandingPage() {
               on every bill.
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed">
               Generic billing apps mix government portal fees with your income. DenBooks isolates pass-through fees, tracks advance wallets, and reconciles shift drawers in real time.
             </p>
 
@@ -90,16 +89,9 @@ export default function LandingPage() {
                 <span>Start 14-Day Free Trial</span>
                 <ArrowRight size={15} />
               </Link>
-              <Link
-                href="/demo"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition shadow-2xs"
-              >
-                <Play size={14} className="text-indigo-600 dark:text-indigo-400" />
-                <span>Live Sandbox</span>
-              </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-medium text-slate-500 dark:text-zinc-400">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-emerald-600 dark:text-emerald-400" />
                 No card required
@@ -117,20 +109,20 @@ export default function LandingPage() {
 
           {/* Interactive Workspace Frame */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg shadow-slate-200/50 dark:shadow-black/30 overflow-hidden">
+            <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-lg shadow-slate-200/50 dark:shadow-black/50 overflow-hidden">
               {/* Window Top Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 px-4 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-950 px-4 py-2.5">
                 <div className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700" />
                   <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700" />
                   <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700" />
-                  <span className="ml-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  <span className="ml-2 text-[11px] font-mono text-slate-500 dark:text-zinc-400">
                     denbooks.in/dashboard
                   </span>
                 </div>
 
                 {/* Live Interactive Module Switcher */}
-                <div className="flex items-center gap-1 rounded-lg bg-slate-200/60 dark:bg-slate-800 p-0.5 text-[11px] font-semibold">
+                <div className="flex items-center gap-1 rounded-lg bg-slate-200/60 dark:bg-zinc-800 p-0.5 text-[11px] font-semibold">
                   {(
                     [
                       { id: "daybook", label: "Daybook", icon: Receipt },
@@ -148,8 +140,8 @@ export default function LandingPage() {
                         onClick={() => setActiveTab(t.id)}
                         className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 transition cursor-pointer ${
                           active
-                            ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                            ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs"
+                            : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
                         }`}
                       >
                         <Icon size={12} />
@@ -165,7 +157,7 @@ export default function LandingPage() {
                 {activeTab === "daybook" && (
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
                         Click a service to inspect live fee split:
                       </span>
                       <div className="flex flex-wrap gap-1.5">
@@ -177,7 +169,7 @@ export default function LandingPage() {
                             className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
                               selectedIdx === i
                                 ? "bg-indigo-600 text-white"
-                                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                                : "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700"
                             }`}
                           >
                             {s.name}
@@ -187,19 +179,19 @@ export default function LandingPage() {
                     </div>
 
                     <div className="grid grid-cols-3 gap-3">
-                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 p-3.5">
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">Collected</p>
+                      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/70 p-3.5">
+                        <p className="text-[11px] text-slate-500 dark:text-zinc-400">Collected</p>
                         <p className="mt-1 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white">
                           ₹{current.total.toLocaleString("en-IN")}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 p-3.5">
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">Govt Fee</p>
+                      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/70 p-3.5">
+                        <p className="text-[11px] text-slate-500 dark:text-zinc-400">Govt Fee</p>
                         <p className="mt-1 font-mono text-xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
                           −₹{current.govt.toLocaleString("en-IN")}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/80 dark:bg-emerald-950/30 p-3.5">
+                      <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/50/50 bg-emerald-50/80 dark:bg-emerald-950/25 p-3.5">
                         <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
                           Shop Profit
                         </p>
@@ -209,7 +201,7 @@ export default function LandingPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between rounded-lg bg-slate-50 dark:bg-slate-800/50 px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300">
+                    <div className="flex items-center justify-between rounded-lg bg-slate-50 dark:bg-zinc-800/60 px-3.5 py-2 text-xs text-slate-600 dark:text-zinc-300">
                       <span>Auto-deducted from <strong>{current.wallet}</strong></span>
                       <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                         {Math.round((current.profit / current.total) * 100)}% margin
@@ -230,12 +222,12 @@ export default function LandingPage() {
                         key={w.name}
                         className={`rounded-xl border p-3.5 ${
                           w.low
-                            ? "border-amber-300 dark:border-amber-700/60 bg-amber-50/50 dark:bg-amber-950/20"
-                            : "border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40"
+                            ? "border-amber-300 dark:border-amber-700/60 bg-amber-50/50 dark:bg-zinc-800/80"
+                            : "border-slate-200 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/70"
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                          <span className="text-xs font-semibold text-slate-800 dark:text-zinc-200">
                             {w.name}
                           </span>
                           {w.low && (
@@ -254,8 +246,8 @@ export default function LandingPage() {
                 )}
 
                 {activeTab === "pos" && (
-                  <div className="mx-auto max-w-xs rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4 font-mono text-xs space-y-2">
-                    <div className="text-center border-b border-dashed border-slate-300 dark:border-slate-700 pb-2">
+                  <div className="mx-auto max-w-xs rounded-xl border border-dashed border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 p-4 font-mono text-xs space-y-2">
+                    <div className="text-center border-b border-dashed border-slate-300 dark:border-zinc-700 pb-2">
                       <p className="font-bold">DIGITAL DEN AKSHAYA</p>
                       <p className="text-[10px] text-slate-500">80mm Thermal Slip · #INV-1042</p>
                     </div>
@@ -267,7 +259,7 @@ export default function LandingPage() {
                       <span>Govt Fee ({current.wallet})</span>
                       <span>₹{current.govt}</span>
                     </div>
-                    <div className="flex justify-between border-t border-dashed border-slate-300 dark:border-slate-700 pt-1.5 font-bold">
+                    <div className="flex justify-between border-t border-dashed border-slate-300 dark:border-zinc-700 pt-1.5 font-bold">
                       <span>PAID (UPI)</span>
                       <span>₹{current.total}.00</span>
                     </div>
@@ -277,24 +269,24 @@ export default function LandingPage() {
                 {activeTab === "drawer" && (
                   <div className="space-y-3">
                     <div className="grid grid-cols-3 gap-3 text-xs">
-                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
+                      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 p-3">
                         <span className="text-slate-500">Opening Cash</span>
                         <p className="mt-1 font-mono text-base font-bold">₹ 2,000</p>
                       </div>
-                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
+                      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 p-3">
                         <span className="text-slate-500">Cash Sales</span>
                         <p className="mt-1 font-mono text-base font-bold text-emerald-600 dark:text-emerald-400">
                           +₹ 4,950
                         </p>
                       </div>
-                      <div className="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/30 p-3">
+                      <div className="rounded-xl border border-indigo-200 dark:border-zinc-700 bg-indigo-50/50 dark:bg-zinc-800/80 p-3">
                         <span className="text-indigo-700 dark:text-indigo-300">Expected Drawer</span>
                         <p className="mt-1 font-mono text-base font-bold text-indigo-700 dark:text-indigo-300">
                           ₹ 6,950
                         </p>
                       </div>
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-slate-500 dark:text-zinc-400">
                       Operators close their shift with physical note counts at <code className="font-mono">/staff/drawer</code> without seeing owner profit margins.
                     </p>
                   </div>
@@ -305,28 +297,28 @@ export default function LandingPage() {
         </div>
 
         {/* Bento Directory Cards to Dedicated Pages */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 border-t border-slate-200/80 dark:border-slate-800/80 pt-8">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 border-t border-slate-200/80 dark:border-zinc-800 pt-8">
           {DIRECTORY.map((card) => {
             const Icon = card.icon;
             return (
               <Link
                 key={card.href}
                 href={card.href}
-                className="group rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 hover:border-indigo-400 dark:hover:border-indigo-500 hover:shadow-md transition-all flex flex-col justify-between gap-4"
+                className="group rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 hover:border-indigo-400 dark:hover:border-indigo-500 hover:shadow-md transition-all flex flex-col justify-between gap-4"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900">
+                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-zinc-700">
                       <Icon size={16} />
                     </div>
-                    <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                    <span className="rounded-md bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-zinc-300">
                       {card.tag}
                     </span>
                   </div>
                   <h2 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
                     {card.title}
                   </h2>
-                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-zinc-400">
                     {card.desc}
                   </p>
                 </div>

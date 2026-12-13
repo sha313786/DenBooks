@@ -41,12 +41,12 @@ export default function FaqPage() {
           <h1 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
             Frequently Asked Questions
           </h1>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-2 text-sm text-slate-600 dark:text-zinc-400">
             Common questions from CSC, Akshaya, and cyber café owners.
           </p>
         </div>
 
-        <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
+        <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
           {FAQS.map((item, idx) => {
             const isOpen = openIdx === idx;
             return (
@@ -65,7 +65,7 @@ export default function FaqPage() {
                   />
                 </button>
                 {isOpen && (
-                  <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
                     {item.a}
                   </p>
                 )}
@@ -74,12 +74,12 @@ export default function FaqPage() {
           })}
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
           <div>
             <p className="text-sm font-semibold text-slate-900 dark:text-white">
               Ready to try it for your center?
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
               Start a 14-day free trial or explore the live sandbox.
             </p>
           </div>
