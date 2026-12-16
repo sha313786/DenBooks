@@ -254,7 +254,16 @@ BEGIN
 END;
 $$;
 
--- 11. Row Level Security (RLS) Policies for Authenticated Users
+-- 11. Ensure columns & Row Level Security (RLS) Policies for Authenticated Users
+ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS plan TEXT DEFAULT 'trial';
+ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'trial';
+ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS last_payment_utr TEXT;
+
+ALTER TABLE public.queue_tokens ADD COLUMN IF NOT EXISTS date DATE NOT NULL DEFAULT CURRENT_DATE;
+ALTER TABLE public.queue_tokens ADD COLUMN IF NOT EXISTS token_sequence INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE public.queue_tokens ADD COLUMN IF NOT EXISTS service_requested TEXT;
+ALTER TABLE public.queue_tokens ADD COLUMN IF NOT EXISTS priority TEXT NOT NULL DEFAULT 'Normal';
+
 ALTER TABLE public.tenants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tenant_users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.employees ENABLE ROW LEVEL SECURITY;
@@ -267,6 +276,10 @@ ALTER TABLE public.queue_tokens ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow authenticated full access to tenants" ON public.tenants;
 CREATE POLICY "Allow authenticated full access to tenants"
 ON public.tenants FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow anon insert to tenants for signup" ON public.tenants;
+CREATE POLICY "Allow anon insert to tenants for signup"
+ON public.tenants FOR INSERT TO anon WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Allow authenticated full access to tenant_users" ON public.tenant_users;
 CREATE POLICY "Allow authenticated full access to tenant_users"
