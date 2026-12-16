@@ -416,7 +416,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
     triggerGlobalLoader("Signing out...");
     staffLogout();
     try {
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: "local" });
     } catch {}
     if (typeof window !== "undefined") {
       window.location.href = "/staff/login";

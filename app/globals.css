@@ -517,3 +517,47 @@ html.light .grid-bg, html[data-theme="light"] .grid-bg {
     linear-gradient(rgba(14, 165, 233, 0.06) 1px, transparent 1px),
     linear-gradient(90deg, rgba(14, 165, 233, 0.06) 1px, transparent 1px);
 }
+
+/* ==========================================================================
+   CLEAN SAAS DARK MODE PALETTE (Removes legacy AI navy/cyan-glow feel)
+   ========================================================================== */
+html.dark,
+html[data-theme="dark"] {
+  --background: #09090b;
+  --surface: #111113;
+  --surface-raised: #18181b;
+  --foreground: #fafafa;
+  --muted: #a1a1aa;
+}
+
+html.dark .bg-\[\#050811\], html[data-theme="dark"] .bg-\[\#050811\],
+html.dark .bg-\[\#080e1b\], html[data-theme="dark"] .bg-\[\#080e1b\],
+html.dark .bg-\[\#090d16\], html[data-theme="dark"] .bg-\[\#090d16\],
+html.dark .bg-\[\#090f1a\], html[data-theme="dark"] .bg-\[\#090f1a\] {
+  background-color: #09090b !important;
+}
+
+html.dark .bg-\[\#0c1322\], html[data-theme="dark"] .bg-\[\#0c1322\],
+html.dark .bg-\[\#0c1424\], html[data-theme="dark"] .bg-\[\#0c1424\],
+html.dark .bg-\[\#0e1526\], html[data-theme="dark"] .bg-\[\#0e1526\],
+html.dark .dark\:bg-\[\#0c1424\], html[data-theme="dark"] .dark\:bg-\[\#0c1424\],
+html.dark .dark\:bg-\[\#0e1526\], html[data-theme="dark"] .dark\:bg-\[\#0e1526\],
+html.dark .dark\:bg-\[\#0a0f1c\], html[data-theme="dark"] .dark\:bg-\[\#0a0f1c\] {
+  background-color: #111113 !important;
+}
+
+html.dark .bg-\[\#10182b\], html[data-theme="dark"] .bg-\[\#10182b\],
+html.dark .bg-\[\#10192a\], html[data-theme="dark"] .bg-\[\#10192a\],
+html.dark .bg-\[\#141f33\], html[data-theme="dark"] .bg-\[\#141f33\],
+html.dark .dark\:bg-\[\#10192a\], html[data-theme="dark"] .dark\:bg-\[\#10192a\],
+html.dark .dark\:bg-\[\#141f33\], html[data-theme="dark"] .dark\:bg-\[\#141f33\] {
+  background-color: #18181b !important;
+}
+
+html.dark .grid-bg, html[data-theme="dark"] .grid-bg {
+  background-image: none !important;
+}
+
+html.dark [class*="shadow-cyan"], html[data-theme="dark"] [class*="shadow-cyan"] {
+  --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.35) !important;
+}

@@ -388,23 +388,31 @@ export function saveTenantSubscription(sub: TenantSubscription): void {
     } catch {}
 
     // Try background sync with Supabase tenants table if exists
+    const baseTenantPayload = {
+      id: sub.id,
+      shop_name: sub.shop_name,
+      owner_name: sub.owner_name,
+      owner_phone: sub.owner_phone,
+      owner_email: sub.owner_email,
+      status: sub.status,
+      trial_ends_at: sub.trial_ends_at,
+      subscription_expires_at: sub.subscription_expires_at,
+      is_locked: sub.is_locked,
+      lock_reason: sub.lock_reason,
+      last_payment_utr: sub.last_payment_utr,
+      updated_at: new Date().toISOString(),
+    };
+    const fullTenantPayload =
+      sub.plan && sub.plan !== "trial" ? { ...baseTenantPayload, plan: sub.plan } : baseTenantPayload;
+
     Promise.resolve(
       supabase
         .from("tenants")
-        .upsert({
-          id: sub.id,
-          shop_name: sub.shop_name,
-          owner_name: sub.owner_name,
-          owner_phone: sub.owner_phone,
-          owner_email: sub.owner_email,
-          plan: sub.plan,
-          status: sub.status,
-          trial_ends_at: sub.trial_ends_at,
-          subscription_expires_at: sub.subscription_expires_at,
-          is_locked: sub.is_locked,
-          lock_reason: sub.lock_reason,
-          last_payment_utr: sub.last_payment_utr,
-          updated_at: new Date().toISOString(),
+        .upsert(fullTenantPayload)
+        .then(async ({ error }) => {
+          if (error && fullTenantPayload !== baseTenantPayload) {
+            await supabase.from("tenants").upsert(baseTenantPayload);
+          }
         })
     ).catch(() => {});
   } catch {}

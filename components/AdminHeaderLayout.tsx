@@ -630,7 +630,6 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
   const navLinks = [
     { label: "Overview", href: "/dashboard", icon: LayoutDashboard },
     { label: "Daybook", href: "/dashboard/daybook", icon: FileText },
-    { label: "Counter POS", href: "/dashboard/pos", icon: ShoppingBag },
     { label: "Customer Khata", href: "/dashboard/khata", icon: Clock3 },
     { label: "Manage Staff", href: "/dashboard/staff", icon: Users },
     { label: "Subscription", href: "/dashboard/subscription", icon: CreditCard },
@@ -761,7 +760,9 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
             type="button"
             onClick={async () => {
               triggerGlobalLoader("Signing out...");
-              await supabase.auth.signOut();
+              try {
+                await supabase.auth.signOut({ scope: "local" });
+              } catch {}
               if (typeof document !== "undefined") {
                 document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
                 document.cookie = "dd_staff_session=; path=/; max-age=0; SameSite=Lax";
