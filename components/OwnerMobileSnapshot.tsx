@@ -355,7 +355,7 @@ export default function OwnerMobileSnapshot({
             </div>
           </div>
           <Link
-            href="/dashboard/employees"
+            href="/dashboard/staff"
             className="text-[11px] font-semibold dark:text-cyan-400 text-cyan-600 hover:underline"
           >
             Staff Suite &rarr;

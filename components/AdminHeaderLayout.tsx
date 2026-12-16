@@ -791,7 +791,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
       {/* COMPREHENSIVE SETTINGS MODAL */}
       {showSettings && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 md:p-6 backdrop-blur-sm">
-          <div className="relative w-full max-w-3xl rounded-3xl border border-slate-800 bg-[#0c1322] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+          <div className="relative w-full max-w-4xl rounded-3xl border border-slate-800 bg-[#0c1322] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-800 bg-[#10182b] px-6 py-4 shrink-0">
               <div className="flex items-center gap-3">
@@ -800,6 +800,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                   {settingsTab === "staff" && <Users size={18} />}
                   {settingsTab === "attendance" && <Clock3 size={18} />}
                   {settingsTab === "wallets" && <Landmark size={18} />}
+                  {settingsTab === "plugins" && <Zap size={18} />}
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-white flex items-center gap-2">
@@ -807,12 +808,14 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                     {settingsTab === "staff" && "Staff & Operator Management"}
                     {settingsTab === "attendance" && "Staff Daily Attendance Register"}
                     {settingsTab === "wallets" && "Bank & Portal Accounts"}
+                    {settingsTab === "plugins" && "Front Desk Plugins"}
                   </h2>
                   <p className="text-xs text-slate-400">
                     {settingsTab === "profile" && "Configure shop details printed on thermal receipts and invoices."}
                     {settingsTab === "staff" && "Manage front desk staff logins, PIN codes, and desk permissions."}
                     {settingsTab === "attendance" && "View operator punch-in/out timestamps, shift hours, and daily attendance."}
                     {settingsTab === "wallets" && "Monitor and configure digital portal balances and bank accounts."}
+                    {settingsTab === "plugins" && "Enable or disable modular Front Desk & Staff Portal features."}
                   </p>
                 </div>
               </div>

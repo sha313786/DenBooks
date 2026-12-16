@@ -2160,15 +2160,21 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                           </span>
                         </td>
                         <td className="px-4 py-3.5 whitespace-nowrap">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                              tx.payment_method === "Cash"
-                                ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
-                                : "bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/50"
-                            }`}
-                          >
-                            {tx.payment_method === "Cash" ? "💵 Cash" : "📱 UPI"}
-                          </span>
+                          {!tx.is_settled && (!tx.payment_split || (tx.payment_split.cash === 0 && tx.payment_split.upi === 0)) ? (
+                            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
+                              📒 Khata
+                            </span>
+                          ) : (
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                                tx.payment_method === "Cash"
+                                  ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+                                  : "bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/50"
+                              }`}
+                            >
+                              {tx.payment_method === "Cash" ? "💵 Cash" : "📱 UPI"}
+                            </span>
+                          )}
                           {!tx.is_settled && (
                             <span className="ml-1.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2 py-0.5 text-xs font-bold border border-amber-300 dark:border-amber-500/30">
                               DUE
