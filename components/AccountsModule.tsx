@@ -2676,42 +2676,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
               </button>
             </div>
 
-            {/* Mode Switcher Tabs */}
-            <div className="flex items-center gap-2 border-b border-slate-800 bg-[#090f1a] px-5 sm:px-6 py-2.5 overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => setInvMode("citizen")}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
-                  invMode === "citizen"
-                    ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm"
-                    : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-                }`}
-              >
-                <span>🏛️ Citizen / Portal Service</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setInvMode("counter")}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
-                  invMode === "counter"
-                    ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm"
-                    : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-                }`}
-              >
-                <span>🖨️ Counter POS & Xerox</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setInvMode("custom")}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap ${
-                  invMode === "custom"
-                    ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm"
-                    : "text-slate-400 hover:text-white hover:bg-slate-800/50"
-                }`}
-              >
-                <span>✍️ Custom Service Bill</span>
-              </button>
-            </div>
+              {/* Single Unified Service & Charge Entry */}
 
             {/* Form wrapping 2-column layout */}
             <form
@@ -2728,311 +2693,119 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                   {/* LEFT COLUMN: Service & Customer Particulars (7 Cols) */}
                   <div className="lg:col-span-7 space-y-4">
                     
-                    {/* TAB 1: CITIZEN PORTAL SERVICE */}
-                    {invMode === "citizen" && (
-                      <div className="rounded-xl border border-slate-800 bg-[#10192a] p-4 space-y-3.5 shadow-sm">
-                        <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                          <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-                            Citizen Service Details
-                          </span>
-                          <span className="text-[11px] text-slate-400">
-                            Auto-loads official standard rates
-                          </span>
-                        </div>
-
-                        <div>
-                          <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                            Choose Service or Custom *
-                          </label>
-                          <select
-                            value={invServiceId}
-                            onChange={(e) => handleSelectServicePreset(e.target.value)}
-                            className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                          >
-                            <option value="">Choose a service</option>
-                            {serviceCharges.map((sc) => (
-                              <option key={sc.id} value={sc.id}>
-                                {sc.serviceName} ({sc.category}) — Default ₹{sc.defaultCharge}
-                              </option>
-                            ))}
-                            <option value="custom">+ Other / Custom Citizen Service</option>
-                          </select>
-                        </div>
-
-                        {invServiceId === "custom" && (
-                          <div className="grid gap-2.5 sm:grid-cols-2">
-                            <div>
-                              <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                                Custom Service Name *
-                              </label>
-                              <input
-                                type="text"
-                                required
-                                placeholder="e.g. Land Revenue Mutation"
-                                value={invServiceName}
-                                onChange={(e) => setInvServiceName(e.target.value)}
-                                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                              />
-                            </div>
-                            <div>
-                              <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                                Category
-                              </label>
-                              <select
-                                value={invServiceCategory}
-                                onChange={(e) => setInvServiceCategory(e.target.value)}
-                                className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                              >
-                                <option value="Govt Portals">Govt Portals</option>
-                                <option value="e-District">e-District</option>
-                                <option value="Utility Bills">Utility Bills</option>
-                                <option value="Transport RTO">Transport RTO</option>
-                                <option value="Election Commission">Election Commission</option>
-                                <option value="Exam Portals">Exam Portals</option>
-                                <option value="Banking / Other">Banking / Other</option>
-                              </select>
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="grid gap-3 sm:grid-cols-3">
-                          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-2.5">
-                            <label className="text-[10px] font-semibold uppercase text-slate-400 block mb-1">
-                              Official / Wallet Fee (₹)
-                            </label>
-                            <input
-                              type="number"
-                              min="0"
-                              step="any"
-                              placeholder="0"
-                              value={invGovtFee}
-                              onChange={(e) => setInvGovtFee(e.target.value)}
-                              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-mono font-bold text-slate-200 outline-none focus:border-cyan-400"
-                            />
-                            <span className="text-[10px] text-slate-500 mt-1 block">Govt portal fee</span>
-                          </div>
-
-                          <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/15 p-2.5">
-                            <label className="text-[10px] font-semibold uppercase text-cyan-300 block mb-1">
-                              Shop Charge (₹) *
-                            </label>
-                            <input
-                              type="number"
-                              min="0"
-                              step="any"
-                              required
-                              placeholder="100"
-                              value={invServiceCharge}
-                              onChange={(e) => setInvServiceCharge(e.target.value)}
-                              className="w-full rounded-lg border border-cyan-500/40 bg-slate-950 px-2.5 py-1.5 text-xs font-mono font-bold text-cyan-300 outline-none focus:border-cyan-400"
-                            />
-                            <span className="text-[10px] text-cyan-400/70 mt-1 block">Center processing fee</span>
-                          </div>
-
-                          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-2.5">
-                            <label className="text-[10px] font-semibold uppercase text-slate-400 block mb-1">
-                              Deduct Bank / Portal
-                            </label>
-                            <select
-                              value={invWalletId}
-                              onChange={(e) => setInvWalletId(e.target.value)}
-                              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
-                            >
-                              <option value="">None / External Cash</option>
-                              {wallets.map((w) => (
-                                <option key={w.id} value={w.id}>
-                                  {w.name} (₹{w.balance})
-                                </option>
-                              ))}
-                            </select>
-                            <span className="text-[10px] text-slate-500 mt-1 block">Portal fee source</span>
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                            Notes / Application Remarks (optional)
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="e.g. Application No. 8923048, Tatkal, or remarks"
-                            value={invServiceNotes}
-                            onChange={(e) => setInvServiceNotes(e.target.value)}
-                            className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                          />
-                        </div>
+                    {/* SINGLE UNIFIED SERVICE & CHARGE FORM */}
+                    <div className="rounded-xl border border-slate-800 bg-[#10192a] p-4 space-y-3.5 shadow-sm">
+                      <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                          Service & Charge Details
+                        </span>
+                        <span className="text-[11px] text-slate-400">
+                          Type service name & apply charge
+                        </span>
                       </div>
-                    )}
 
-                    {/* TAB 2: COUNTER POS & XEROX BILL */}
-                    {invMode === "counter" && (
-                      <div className="rounded-xl border border-slate-800 bg-[#10192a] p-4 space-y-3.5 shadow-sm">
-                        <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                          <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-                            Quick Counter Items & Services
-                          </span>
-                          <span className="text-[11px] text-slate-400">Click to add items</span>
-                        </div>
-
-                        {/* Clickable Chips */}
-                        <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
-                          {products.map((prod) => (
-                            <button
-                              key={prod.id}
-                              type="button"
-                              onClick={() => addInvProduct(prod)}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-200 hover:border-cyan-400/50 hover:bg-slate-800 transition"
-                            >
-                              <span className="font-medium">{prod.name}</span>
-                              <span className="font-mono font-bold text-emerald-400">₹{prod.rate}</span>
-                              <span className="rounded bg-cyan-500/20 px-1 text-[10px] font-bold text-cyan-300">+</span>
-                            </button>
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                          Service Name *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          list="denbooks-service-suggestions"
+                          placeholder="Type service name (e.g. PAN Card, Photocopy, Income Certificate)"
+                          value={invServiceName}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setInvServiceName(val);
+                            const matched = serviceCharges.find(
+                              (sc) => sc.serviceName.toLowerCase() === val.trim().toLowerCase()
+                            );
+                            if (matched) {
+                              setInvServiceId(matched.id);
+                              setInvServiceCategory(matched.category || "Govt Portals");
+                              setInvServiceCharge(String(matched.defaultCharge));
+                            } else {
+                              setInvServiceId("custom");
+                            }
+                          }}
+                          className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                        />
+                        <datalist id="denbooks-service-suggestions">
+                          {serviceCharges.map((sc) => (
+                            <option key={sc.id} value={sc.serviceName}>
+                              {sc.category} — ₹{sc.defaultCharge}
+                            </option>
                           ))}
-                        </div>
+                        </datalist>
+                      </div>
 
-                        {/* Selected Cart Items */}
-                        {invCart.length > 0 && (
-                          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-2.5 space-y-1.5">
-                            <div className="text-[11px] font-semibold text-slate-400 uppercase">Selected Bill Items</div>
-                            {invCart.map((item) => (
-                              <div
-                                key={item.product.id}
-                                className="flex items-center justify-between rounded-lg bg-slate-900 px-3 py-1.5 text-xs text-white"
-                              >
-                                <div className="flex-1">
-                                  <span className="font-bold">{item.product.name}</span>
-                                  <span className="text-slate-400 ml-2">₹{item.product.rate} / {item.product.unit}</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <div className="flex items-center gap-1 bg-slate-800 rounded px-1.5 py-0.5">
-                                    <button
-                                      type="button"
-                                      onClick={() => updateInvQty(item.product.id, -1)}
-                                      className="font-bold text-slate-400 hover:text-white px-1"
-                                    >
-                                      -
-                                    </button>
-                                    <span className="font-bold font-mono px-1">{item.qty}</span>
-                                    <button
-                                      type="button"
-                                      onClick={() => updateInvQty(item.product.id, 1)}
-                                      className="font-bold text-slate-400 hover:text-white px-1"
-                                    >
-                                      +
-                                    </button>
-                                  </div>
-                                  <span className="font-mono font-bold text-emerald-400 w-16 text-right">
-                                    ₹{(item.product.rate * item.qty).toFixed(0)}
-                                  </span>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Custom item row */}
-                        <div className="grid gap-2 sm:grid-cols-3 pt-1">
-                          <input
-                            type="text"
-                            placeholder="Custom Item (e.g. Spiral Binding)"
-                            value={invCustomItem}
-                            onChange={(e) => setInvCustomItem(e.target.value)}
-                            className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
-                          />
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-2.5">
+                          <label className="text-[10px] font-semibold uppercase text-slate-400 block mb-1">
+                            Official / Wallet Fee (₹)
+                          </label>
                           <input
                             type="number"
                             min="0"
                             step="any"
-                            placeholder="Rate ₹"
-                            value={invCustomRate}
-                            onChange={(e) => setInvCustomRate(e.target.value)}
-                            className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
+                            placeholder="0"
+                            value={invGovtFee}
+                            onChange={(e) => setInvGovtFee(e.target.value)}
+                            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-mono font-bold text-slate-200 outline-none focus:border-cyan-400"
                           />
+                          <span className="text-[10px] text-slate-500 mt-1 block">Optional portal fee</span>
+                        </div>
+
+                        <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/15 p-2.5">
+                          <label className="text-[10px] font-semibold uppercase text-cyan-300 block mb-1">
+                            Service Charge (₹) *
+                          </label>
                           <input
                             type="number"
-                            min="1"
-                            placeholder="Qty"
-                            value={invCustomQty}
-                            onChange={(e) => setInvCustomQty(e.target.value)}
-                            className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
+                            min="0"
+                            step="any"
+                            required
+                            placeholder="100"
+                            value={invServiceCharge}
+                            onChange={(e) => setInvServiceCharge(e.target.value)}
+                            className="w-full rounded-lg border border-cyan-500/40 bg-slate-950 px-2.5 py-1.5 text-xs font-mono font-bold text-cyan-300 outline-none focus:border-cyan-400"
                           />
+                          <span className="text-[10px] text-cyan-400/70 mt-1 block">Applied shop charge</span>
+                        </div>
+
+                        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-2.5">
+                          <label className="text-[10px] font-semibold uppercase text-slate-400 block mb-1">
+                            Deduct Bank / Portal
+                          </label>
+                          <select
+                            value={invWalletId}
+                            onChange={(e) => setInvWalletId(e.target.value)}
+                            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
+                          >
+                            <option value="">None / External Cash</option>
+                            {wallets.map((w) => (
+                              <option key={w.id} value={w.id}>
+                                {w.name} (₹{w.balance})
+                              </option>
+                            ))}
+                          </select>
+                          <span className="text-[10px] text-slate-500 mt-1 block">Portal fee source</span>
                         </div>
                       </div>
-                    )}
 
-                    {/* TAB 3: CUSTOM INVOICE BILL */}
-                    {invMode === "custom" && (
-                      <div className="rounded-xl border border-slate-800 bg-[#10192a] p-4 space-y-3.5 shadow-sm">
-                        <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                          <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-                            Direct Custom Bill
-                          </span>
-                          <span className="text-[11px] text-slate-400">Any specialized work or service</span>
-                        </div>
-
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          <div>
-                            <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                              Invoice Particular / Title *
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              placeholder="e.g. Malayalam DTP & Legal Agreement"
-                              value={invCustomTitle}
-                              onChange={(e) => setInvCustomTitle(e.target.value)}
-                              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                              Bill Amount (₹) *
-                            </label>
-                            <input
-                              type="number"
-                              min="1"
-                              step="any"
-                              required
-                              placeholder="e.g. 350"
-                              value={invCustomAmount}
-                              onChange={(e) => setInvCustomAmount(e.target.value)}
-                              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-mono font-bold text-emerald-400 outline-none focus:border-cyan-400"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          <div>
-                            <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                              Category
-                            </label>
-                            <select
-                              value={invCustomCategory}
-                              onChange={(e) => setInvCustomCategory(e.target.value as AccountCategory)}
-                              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                            >
-                              <option value="Service Request">Service Request</option>
-                              <option value="Counter Sale">Counter Sale</option>
-                              <option value="Other Income">Other Income</option>
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                              Additional Description
-                            </label>
-                            <input
-                              type="text"
-                              placeholder="e.g. Stamp paper 5 pages printout included"
-                              value={invCustomNotes}
-                              onChange={(e) => setInvCustomNotes(e.target.value)}
-                              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                            />
-                          </div>
-                        </div>
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                          Notes / Remarks (optional)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Application No., copies, or remarks"
+                          value={invServiceNotes}
+                          onChange={(e) => setInvServiceNotes(e.target.value)}
+                          className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                        />
                       </div>
-                    )}
+                    </div>
 
                     {/* CUSTOMER INFORMATION CARD */}
                     <div className="rounded-xl border border-slate-800 bg-[#10192a] p-4 space-y-3 shadow-sm">
