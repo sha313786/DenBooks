@@ -253,3 +253,45 @@ BEGIN
     RETURN QUERY SELECT v_request_id, v_customer_id, 'Pending'::TEXT;
 END;
 $$;
+
+-- 11. Row Level Security (RLS) Policies for Authenticated Users
+ALTER TABLE public.tenants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tenant_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.employees ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.portal_wallets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.account_transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.customers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.service_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.queue_tokens ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow authenticated full access to tenants" ON public.tenants;
+CREATE POLICY "Allow authenticated full access to tenants"
+ON public.tenants FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow authenticated full access to tenant_users" ON public.tenant_users;
+CREATE POLICY "Allow authenticated full access to tenant_users"
+ON public.tenant_users FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow authenticated full access to employees" ON public.employees;
+CREATE POLICY "Allow authenticated full access to employees"
+ON public.employees FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow authenticated full access to portal_wallets" ON public.portal_wallets;
+CREATE POLICY "Allow authenticated full access to portal_wallets"
+ON public.portal_wallets FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow authenticated full access to account_transactions" ON public.account_transactions;
+CREATE POLICY "Allow authenticated full access to account_transactions"
+ON public.account_transactions FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow authenticated full access to customers" ON public.customers;
+CREATE POLICY "Allow authenticated full access to customers"
+ON public.customers FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow authenticated full access to service_requests" ON public.service_requests;
+CREATE POLICY "Allow authenticated full access to service_requests"
+ON public.service_requests FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow authenticated full access to queue_tokens" ON public.queue_tokens;
+CREATE POLICY "Allow authenticated full access to queue_tokens"
+ON public.queue_tokens FOR ALL TO authenticated USING (true) WITH CHECK (true);

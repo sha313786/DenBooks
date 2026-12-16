@@ -6,6 +6,7 @@ import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import { supabase } from "@/lib/supabase";
 import { triggerGlobalLoader } from "@/components/GlobalTransitionLoader";
+import { FrontDeskPlugins, getFrontDeskPlugins } from "@/lib/plugins";
 import {
   Users,
   LogOut,
@@ -128,6 +129,24 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
   // Active sub-tab in Staff Desk
   const [activeTab, setActiveTab] = useState<StaffTab>(initialTab);
+  const [plugins, setPlugins] = useState<FrontDeskPlugins>(() => getFrontDeskPlugins());
+
+  useEffect(() => {
+    setPlugins(getFrontDeskPlugins());
+    const onPluginsChanged = () => setPlugins(getFrontDeskPlugins());
+    window.addEventListener("denbooks:plugins-changed", onPluginsChanged);
+    return () => window.removeEventListener("denbooks:plugins-changed", onPluginsChanged);
+  }, []);
+
+  useEffect(() => {
+    if (
+      (activeTab === "tokens" && !plugins.queueTokens) ||
+      (activeTab === "reception" && !plugins.receptionIntake) ||
+      (activeTab === "requests" && !plugins.citizenRequests)
+    ) {
+      setActiveTab("invoices");
+    }
+  }, [activeTab, plugins]);
 
   // Data states
   const [transactions, setTransactions] = useState<AccountTransaction[]>([]);
@@ -2110,34 +2129,38 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
         <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#0e1526] p-2.5 shadow-md">
           {/* Module Tabs */}
           <div className="flex flex-wrap items-center gap-1 p-0.5 rounded-xl bg-slate-100 dark:bg-[#090d16]/70 border border-slate-200 dark:border-slate-800/60">
-            <Link
-              href="/staff/tokens"
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
-                activeTab === "tokens"
-                  ? "bg-pink-100 text-pink-700 border border-pink-300 dark:bg-pink-500/20 dark:text-pink-300 dark:border-pink-500/40 font-bold shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/40"
-              }`}
-            >
-              <Ticket size={13} className={activeTab === "tokens" ? "text-pink-600 dark:text-pink-400" : "text-slate-500"} />
-              <span>Queue Tokens</span>
-              {queueStats.waitingCount > 0 && (
-                <span className="rounded-full bg-pink-500 text-slate-950 font-black px-1.5 py-0.2 text-[10px]">
-                  {queueStats.waitingCount}
-                </span>
-              )}
-            </Link>
+            {plugins.queueTokens && (
+              <Link
+                href="/staff/tokens"
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
+                  activeTab === "tokens"
+                    ? "bg-pink-100 text-pink-700 border border-pink-300 dark:bg-pink-500/20 dark:text-pink-300 dark:border-pink-500/40 font-bold shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/40"
+                }`}
+              >
+                <Ticket size={13} className={activeTab === "tokens" ? "text-pink-600 dark:text-pink-400" : "text-slate-500"} />
+                <span>Queue Tokens</span>
+                {queueStats.waitingCount > 0 && (
+                  <span className="rounded-full bg-pink-500 text-slate-950 font-black px-1.5 py-0.2 text-[10px]">
+                    {queueStats.waitingCount}
+                  </span>
+                )}
+              </Link>
+            )}
 
-            <Link
-              href="/staff/reception"
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
-                activeTab === "reception"
-                  ? "bg-violet-100 text-violet-700 border border-violet-300 dark:bg-violet-500/20 dark:text-violet-300 dark:border-violet-500/40 font-bold shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/40"
-              }`}
-            >
-              <Sparkles size={13} className={activeTab === "reception" ? "text-violet-600 dark:text-violet-400" : "text-slate-500"} />
-              <span>Reception Intake</span>
-            </Link>
+            {plugins.receptionIntake && (
+              <Link
+                href="/staff/reception"
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
+                  activeTab === "reception"
+                    ? "bg-violet-100 text-violet-700 border border-violet-300 dark:bg-violet-500/20 dark:text-violet-300 dark:border-violet-500/40 font-bold shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/40"
+                }`}
+              >
+                <Sparkles size={13} className={activeTab === "reception" ? "text-violet-600 dark:text-violet-400" : "text-slate-500"} />
+                <span>Reception Intake</span>
+              </Link>
+            )}
 
             <Link
               href="/staff/invoices"
@@ -2154,20 +2177,22 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
               </span>
             </Link>
 
-            <Link
-              href="/staff/requests"
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
-                activeTab === "requests"
-                  ? "bg-cyan-500 text-slate-950 font-bold shadow-sm"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/40"
-              }`}
-            >
-              <FileText size={13} className={activeTab === "requests" ? "text-slate-950" : "text-slate-500"} />
-              <span>Citizen Requests</span>
-              <span className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${activeTab === "requests" ? "bg-slate-950 text-cyan-300" : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-400"}`}>
-                {requests.length}
-              </span>
-            </Link>
+            {plugins.citizenRequests && (
+              <Link
+                href="/staff/requests"
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
+                  activeTab === "requests"
+                    ? "bg-cyan-500 text-slate-950 font-bold shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/40"
+                }`}
+              >
+                <FileText size={13} className={activeTab === "requests" ? "text-slate-950" : "text-slate-500"} />
+                <span>Citizen Requests</span>
+                <span className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${activeTab === "requests" ? "bg-slate-950 text-cyan-300" : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-400"}`}>
+                  {requests.length}
+                </span>
+              </Link>
+            )}
 
             <Link
               href="/staff/khata"
@@ -2219,7 +2244,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
           {/* Quick Action Buttons */}
           {activeTab !== "attendance" && (
             <div className="flex flex-wrap items-center gap-2">
-              {isReceptionistOrAdmin && (activeTab === "tokens" || activeTab === "reception") && (
+              {plugins.queueTokens && isReceptionistOrAdmin && (activeTab === "tokens" || activeTab === "reception") && (
                 <button
                   type="button"
                   onClick={() => {
@@ -2239,7 +2264,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                 </button>
               )}
 
-              {isReceptionistOrAdmin && (activeTab === "requests" || activeTab === "reception") && (
+              {plugins.citizenRequests && isReceptionistOrAdmin && (activeTab === "requests" || activeTab === "reception") && (
                 <button
                   type="button"
                   onClick={() => setShowRequestModal(true)}

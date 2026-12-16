@@ -7,6 +7,11 @@ import { supabase } from "@/lib/supabase";
 import { triggerGlobalLoader } from "@/components/GlobalTransitionLoader";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
+  FrontDeskPlugins,
+  getFrontDeskPlugins,
+  saveFrontDeskPlugins,
+} from "@/lib/plugins";
+import {
   Receipt,
   LogOut,
   Sparkles,
@@ -104,8 +109,17 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
 
   // Settings Modal State
   const [showSettings, setShowSettings] = useState(false);
-  const [settingsTab, setSettingsTab] = useState<"profile" | "staff" | "attendance" | "wallets">("profile");
+  const [settingsTab, setSettingsTab] = useState<"profile" | "staff" | "attendance" | "wallets" | "plugins">("profile");
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [plugins, setPlugins] = useState<FrontDeskPlugins>({
+    queueTokens: true,
+    receptionIntake: true,
+    citizenRequests: true,
+  });
+
+  useEffect(() => {
+    setPlugins(getFrontDeskPlugins());
+  }, []);
   const [centerCode, setCenterCode] = useState("");
 
   // --- Attendance State ---
@@ -874,6 +888,18 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                 <span className="rounded-full bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-[10px] text-slate-300 font-mono">
                   {walletList.length}
                 </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSettingsTab("plugins")}
+                className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition whitespace-nowrap ${
+                  settingsTab === "plugins"
+                    ? "border-cyan-400 text-cyan-400 bg-cyan-950/20"
+                    : "border-transparent text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <Zap size={14} />
+                <span>Front Desk Plugins</span>
               </button>
             </div>
 
@@ -1693,6 +1719,82 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                       })}
                     </div>
                   )}
+                </div>
+              )}
+
+              {/* TAB 5: FRONT DESK PLUGINS */}
+              {settingsTab === "plugins" && (
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-slate-800 bg-[#080e1b] p-4">
+                    <h4 className="text-sm font-bold text-white">Front Desk & Staff Portal Modules</h4>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Enable or disable individual Front Desk modules as plugins. Disabled modules are hidden from the Staff Portal navigation and quick actions.
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    {[
+                      {
+                        key: "queueTokens" as const,
+                        title: "Queue Tokens",
+                        description: "Sequential walk-in token issuance, priority queue, and counter calling on Front Desk.",
+                      },
+                      {
+                        key: "receptionIntake" as const,
+                        title: "Reception Intake",
+                        description: "Front-desk citizen walk-in intake workspace and rapid registration flow.",
+                      },
+                      {
+                        key: "citizenRequests" as const,
+                        title: "Citizen Requests",
+                        description: "Service request tracking, status workflow, and citizen lookup.",
+                      },
+                    ].map((item) => {
+                      const enabled = plugins[item.key];
+                      return (
+                        <div
+                          key={item.key}
+                          className="flex items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-[#080e1b] p-4"
+                        >
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-bold text-white">{item.title}</span>
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+                                  enabled
+                                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                                    : "border-slate-700 bg-slate-800 text-slate-400"
+                                }`}
+                              >
+                                {enabled ? "Enabled" : "Disabled"}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-400">{item.description}</p>
+                          </div>
+
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={enabled}
+                            onClick={() => {
+                              const updated = { ...plugins, [item.key]: !enabled };
+                              setPlugins(updated);
+                              saveFrontDeskPlugins(updated);
+                            }}
+                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
+                              enabled ? "bg-cyan-400" : "bg-slate-700"
+                            }`}
+                          >
+                            <span
+                              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-slate-950 shadow ring-0 transition duration-200 ease-in-out ${
+                                enabled ? "translate-x-5" : "translate-x-0"
+                              }`}
+                            />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 

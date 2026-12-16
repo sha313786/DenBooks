@@ -523,7 +523,7 @@ export async function getAccountTransactions(filters?: TransactionFilters): Prom
       throw error;
     }
 
-    if (data) {
+    if (data && data.length > 0) {
       // Deduplicate by ID — prevents double-entry from localStorage + Supabase having same record
       const seen = new Set<string>();
       const deduped = (data as AccountTransaction[]).filter((tx) => {
@@ -615,7 +615,25 @@ export async function createAccountTransaction(
   let finalTx = newTx;
 
   try {
-    const { data, error } = await supabase.from("account_transactions").insert(newTx).select().maybeSingle();
+    let tenantId: string | undefined;
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (user?.id) {
+        const { data: member } = await supabase
+          .from("tenant_users")
+          .select("tenant_id")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (member?.tenant_id) {
+          tenantId = member.tenant_id;
+        }
+      }
+    } catch {}
+
+    const insertPayload = tenantId ? { ...newTx, tenant_id: tenantId } : newTx;
+    const { data, error } = await supabase.from("account_transactions").insert(insertPayload).select().maybeSingle();
     if (!error && data) {
       // Use the DB record as the source of truth
       finalTx = data as AccountTransaction;

@@ -792,6 +792,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   // Submit and Record Invoice Transaction
   async function handleSaveInvoice(printSlip: boolean = false) {
+    if (savingInvoice) return;
     if (invTotalAmount <= 0) {
       alert("Please enter a valid invoice amount greater than ₹0.");
       return;
@@ -958,7 +959,9 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
         }
       }
 
-      setTransactions((prev) => [newTx, ...prev]);
+      setTransactions((prev) =>
+        prev.some((t) => t.id === newTx.id) ? prev : [newTx, ...prev]
+      );
       setShowInvoiceModal(false);
 
       if (printSlip) {
