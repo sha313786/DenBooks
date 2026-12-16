@@ -100,7 +100,10 @@ export default function SignupPage() {
 
     setLoading(true);
     try {
-      let authUserId = "tenant_" + Date.now().toString(36);
+      let authUserId =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `00000000-0000-4000-8000-${Date.now().toString(16).padStart(12, "0")}`;
 
       // 1. Sign up user in Supabase Auth (if connected)
       try {
@@ -118,7 +121,11 @@ export default function SignupPage() {
           },
         });
 
-        if (!authError && authData?.user?.id) {
+        if (authError) {
+          setError(authError.message || "Registration failed. Please try again.");
+          return;
+        }
+        if (authData?.user?.id) {
           authUserId = authData.user.id;
         }
       } catch (authErr) {
