@@ -2694,18 +2694,18 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                   <div className="lg:col-span-7 space-y-4">
                     
                     {/* SINGLE UNIFIED SERVICE & CHARGE FORM */}
-                    <div className="rounded-xl border border-slate-800 bg-[#10192a] p-4 space-y-3.5 shadow-sm">
-                      <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#10192a] p-4 space-y-3.5 shadow-sm">
+                      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80 pb-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
                           Service & Charge Details
                         </span>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
                           Type service name & apply charge
                         </span>
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                        <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                           Service Name *
                         </label>
                         <input
@@ -2728,7 +2728,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                               setInvServiceId("custom");
                             }
                           }}
-                          className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
                         />
                         <datalist id="denbooks-service-suggestions">
                           {serviceCharges.map((sc) => (
@@ -2740,8 +2740,8 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                       </div>
 
                       <div className="grid gap-3 sm:grid-cols-3">
-                        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-2.5">
-                          <label className="text-[10px] font-semibold uppercase text-slate-400 block mb-1">
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-2.5">
+                          <label className="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 block mb-1">
                             Official / Wallet Fee (₹)
                           </label>
                           <input
@@ -2751,13 +2751,13 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                             placeholder="0"
                             value={invGovtFee}
                             onChange={(e) => setInvGovtFee(e.target.value)}
-                            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-mono font-bold text-slate-200 outline-none focus:border-cyan-400"
+                            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 text-xs font-mono font-bold text-slate-900 dark:text-slate-200 outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
                           />
                           <span className="text-[10px] text-slate-500 mt-1 block">Optional portal fee</span>
                         </div>
 
-                        <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/15 p-2.5">
-                          <label className="text-[10px] font-semibold uppercase text-cyan-300 block mb-1">
+                        <div className="rounded-xl border border-indigo-200 dark:border-cyan-500/30 bg-indigo-50/70 dark:bg-cyan-950/15 p-2.5">
+                          <label className="text-[10px] font-semibold uppercase text-indigo-700 dark:text-cyan-300 block mb-1">
                             Service Charge (₹) *
                           </label>
                           <input
@@ -2768,19 +2768,19 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                             placeholder="100"
                             value={invServiceCharge}
                             onChange={(e) => setInvServiceCharge(e.target.value)}
-                            className="w-full rounded-lg border border-cyan-500/40 bg-slate-950 px-2.5 py-1.5 text-xs font-mono font-bold text-cyan-300 outline-none focus:border-cyan-400"
+                            className="w-full rounded-lg border border-indigo-300 dark:border-cyan-500/40 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs font-mono font-bold text-indigo-700 dark:text-cyan-300 outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
                           />
-                          <span className="text-[10px] text-cyan-400/70 mt-1 block">Applied shop charge</span>
+                          <span className="text-[10px] text-indigo-600/80 dark:text-cyan-400/70 mt-1 block">Applied shop charge</span>
                         </div>
 
-                        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-2.5">
-                          <label className="text-[10px] font-semibold uppercase text-slate-400 block mb-1">
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-2.5">
+                          <label className="text-[10px] font-semibold uppercase text-slate-500 dark:text-slate-400 block mb-1">
                             Deduct Bank / Portal
                           </label>
                           <select
                             value={invWalletId}
                             onChange={(e) => setInvWalletId(e.target.value)}
-                            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-white outline-none focus:border-cyan-400"
+                            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1.5 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
                           >
                             <option value="">None / External Cash</option>
                             {wallets.map((w) => (
@@ -2794,7 +2794,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                        <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                           Notes / Remarks (optional)
                         </label>
                         <input
@@ -2802,22 +2802,22 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                           placeholder="e.g. Application No., copies, or remarks"
                           value={invServiceNotes}
                           onChange={(e) => setInvServiceNotes(e.target.value)}
-                          className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
                         />
                       </div>
                     </div>
 
                     {/* CUSTOMER INFORMATION CARD */}
-                    <div className="rounded-xl border border-slate-800 bg-[#10192a] p-4 space-y-3 shadow-sm">
-                      <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#10192a] p-4 space-y-3 shadow-sm">
+                      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80 pb-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                           Customer Information
                         </span>
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => setInvCustomerName("Walk-in Customer")}
-                            className="text-[10px] text-cyan-400 hover:underline"
+                            className="text-[10px] font-semibold text-indigo-600 dark:text-cyan-400 hover:underline"
                           >
                             Set Walk-in
                           </button>
@@ -2826,10 +2826,10 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
                       <div className="grid gap-3 sm:grid-cols-3">
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                          <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                             Customer Name{" "}
                             {isCreditActive ? (
-                              <span className="text-amber-400 font-bold">*</span>
+                              <span className="text-amber-600 dark:text-amber-400 font-bold">*</span>
                             ) : (
                               <span className="text-slate-500">(Optional)</span>
                             )}
@@ -2839,19 +2839,19 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                             placeholder={isCreditActive ? "Full Name *" : "Walk-in Customer"}
                             value={invCustomerName}
                             onChange={(e) => setInvCustomerName(e.target.value)}
-                            className={`w-full rounded-xl border bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400 ${
+                            className={`w-full rounded-xl border bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500 dark:focus:border-cyan-400 ${
                               isCreditActive && (!invCustomerName.trim() || invCustomerName.trim().toLowerCase() === "walk-in customer")
                                 ? "border-amber-500/70"
-                                : "border-slate-700"
+                                : "border-slate-300 dark:border-slate-700"
                             }`}
                           />
                         </div>
 
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                          <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                             Mobile Number{" "}
                             {isCreditActive ? (
-                              <span className="text-amber-400 font-bold">*</span>
+                              <span className="text-amber-600 dark:text-amber-400 font-bold">*</span>
                             ) : (
                               <span className="text-slate-500">(Optional)</span>
                             )}
@@ -2861,30 +2861,30 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                             placeholder={isCreditActive ? "10-digit mobile *" : "10-digit mobile"}
                             value={invCustomerPhone}
                             onChange={(e) => setInvCustomerPhone(e.target.value)}
-                            className={`w-full rounded-xl border bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400 ${
+                            className={`w-full rounded-xl border bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500 dark:focus:border-cyan-400 ${
                               isCreditActive && (!invCustomerPhone.trim() || invCustomerPhone.trim().replace(/\D/g, "").length < 10)
                                 ? "border-amber-500/70"
-                                : "border-slate-700"
+                                : "border-slate-300 dark:border-slate-700"
                             }`}
                           />
                         </div>
 
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                          <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
                             Invoice # / Ref ID
                           </label>
                           <input
                             type="text"
                             value={invRefId}
                             onChange={(e) => setInvRefId(e.target.value)}
-                            className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-mono text-cyan-300 outline-none focus:border-cyan-400"
+                            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono text-indigo-700 dark:text-cyan-300 outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
                           />
                         </div>
                       </div>
 
                       {isCreditActive && (
-                        <div className="flex items-center gap-2 rounded-lg bg-amber-500/10 border border-amber-500/30 p-2 text-xs text-amber-300">
-                          <MessageCircle size={14} className="shrink-0 text-emerald-400" />
+                        <div className="flex items-center gap-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 p-2 text-xs text-amber-800 dark:text-amber-300">
+                          <MessageCircle size={14} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
                           <span>Name & 10-digit mobile required for Khata credit ledger & WhatsApp reminders.</span>
                         </div>
                       )}
@@ -2895,35 +2895,29 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                   <div className="lg:col-span-5 space-y-4">
                     
                     {/* Big Total Payable Banner */}
-                    <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/40 via-slate-900 to-teal-950/40 p-4 shadow-lg">
+                    <div className="rounded-2xl border border-indigo-200 dark:border-cyan-500/30 bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-cyan-950/40 dark:via-slate-900 dark:to-teal-950/40 p-4 shadow-sm dark:shadow-lg">
                       <div className="flex items-center justify-between pb-1">
-                        <span className="text-xs uppercase font-bold text-cyan-300 tracking-wider">
+                        <span className="text-xs uppercase font-bold text-indigo-700 dark:text-cyan-300 tracking-wider">
                           Total Payable
                         </span>
-                        <span className="font-mono text-2xl font-black text-emerald-300">
+                        <span className="font-mono text-2xl font-black text-emerald-700 dark:text-emerald-300">
                           ₹ {invTotalAmount.toFixed(2)}
                         </span>
                       </div>
-                      <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-                        {invMode === "citizen" ? (
-                          <>
-                            <span>Govt Fee: <strong className="text-slate-300">₹{parseFloat(invGovtFee) || 0}</strong></span>
-                            <span>Shop Fee: <strong className="text-cyan-300">₹{parseFloat(invServiceCharge) || 0}</strong></span>
-                          </>
-                        ) : (
-                          <span>Mode: <strong className="text-cyan-300 uppercase">{invMode} Bill</strong></span>
-                        )}
+                      <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
+                        <span>Govt Fee: <strong className="text-slate-800 dark:text-slate-300">₹{parseFloat(invGovtFee) || 0}</strong></span>
+                        <span>Shop Fee: <strong className="text-indigo-700 dark:text-cyan-300">₹{parseFloat(invServiceCharge) || 0}</strong></span>
                       </div>
                     </div>
 
                     {/* 1-Click Quick Settle Payment Selector */}
-                    <div className="rounded-2xl border border-slate-800 bg-[#10192a] p-4 space-y-3.5 shadow-sm">
-                      <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                          <Zap size={14} className="text-cyan-400 fill-cyan-400" />
+                    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#10192a] p-4 space-y-3.5 shadow-sm">
+                      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                          <Zap size={14} className="text-indigo-600 dark:text-cyan-400 fill-indigo-600 dark:fill-cyan-400" />
                           <span>1-Click Payment Settle</span>
                         </span>
-                        <span className="text-[10px] font-mono text-slate-400">Quick mode</span>
+                        <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">Quick mode</span>
                       </div>
 
                       {/* 3 Main 1-Click Cards */}
@@ -2933,13 +2927,13 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                           onClick={handleSetAllCash}
                           className={`rounded-xl p-2.5 text-center border transition flex flex-col items-center justify-center gap-1 ${
                             allocatedCash === invTotalAmount && allocatedUpi === 0 && allocatedCredit === 0 && invTotalAmount > 0
-                              ? "border-emerald-400 bg-emerald-500/20 text-emerald-300 shadow-md ring-1 ring-emerald-400"
-                              : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600 hover:bg-slate-800"
+                              ? "border-emerald-500 dark:border-emerald-400 bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 shadow-md ring-1 ring-emerald-500 dark:ring-emerald-400"
+                              : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800"
                           }`}
                         >
                           <span className="text-base">💵</span>
                           <span className="text-xs font-bold">Cash</span>
-                          <span className="text-[9px] text-slate-400">Cash Drawer</span>
+                          <span className="text-[9px] text-slate-500 dark:text-slate-400">Cash Drawer</span>
                         </button>
 
                         <button
@@ -2947,13 +2941,13 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                           onClick={handleSetAllUpi}
                           className={`rounded-xl p-2.5 text-center border transition flex flex-col items-center justify-center gap-1 ${
                             allocatedUpi === invTotalAmount && allocatedCash === 0 && allocatedCredit === 0 && invTotalAmount > 0
-                              ? "border-cyan-400 bg-cyan-500/20 text-cyan-300 shadow-md ring-1 ring-cyan-400"
-                              : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600 hover:bg-slate-800"
+                              ? "border-cyan-500 dark:border-cyan-400 bg-cyan-50 dark:bg-cyan-500/20 text-cyan-800 dark:text-cyan-300 shadow-md ring-1 ring-cyan-500 dark:ring-cyan-400"
+                              : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800"
                           }`}
                         >
                           <span className="text-base">📱</span>
                           <span className="text-xs font-bold">UPI / QR</span>
-                          <span className="text-[9px] text-slate-400">Online Bank</span>
+                          <span className="text-[9px] text-slate-500 dark:text-slate-400">Online Bank</span>
                         </button>
 
                         <button
@@ -2961,26 +2955,26 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                           onClick={handleSetAllCredit}
                           className={`rounded-xl p-2.5 text-center border transition flex flex-col items-center justify-center gap-1 ${
                             allocatedCredit === invTotalAmount && allocatedCash === 0 && allocatedUpi === 0 && invTotalAmount > 0
-                              ? "border-amber-400 bg-amber-500/20 text-amber-300 shadow-md ring-1 ring-amber-400"
-                              : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600 hover:bg-slate-800"
+                              ? "border-amber-500 dark:border-amber-400 bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 shadow-md ring-1 ring-amber-500 dark:ring-amber-400"
+                              : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800"
                           }`}
                         >
                           <span className="text-base">⏳</span>
                           <span className="text-xs font-bold">Khata</span>
-                          <span className="text-[9px] text-slate-400">Due Credit</span>
+                          <span className="text-[9px] text-slate-500 dark:text-slate-400">Due Credit</span>
                         </button>
                       </div>
 
                       {/* Multi-Pay / Split Allocation Inputs */}
-                      <div className="pt-2 border-t border-slate-800 space-y-2">
+                      <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-semibold text-slate-300">Custom Split Allocation:</span>
+                          <span className="font-semibold text-slate-700 dark:text-slate-300">Custom Split Allocation:</span>
                           <span className="text-slate-500 text-[10px]">Type to split across modes</span>
                         </div>
 
                         <div className="grid grid-cols-3 gap-2">
                           <div>
-                            <span className="text-[10px] text-slate-400 block mb-0.5">Cash (₹)</span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 block mb-0.5">Cash (₹)</span>
                             <input
                               type="number"
                               min="0"
@@ -2988,12 +2982,12 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                               placeholder="0"
                               value={invCashAmount}
                               onChange={(e) => setInvCashAmount(e.target.value)}
-                              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-mono font-bold text-white outline-none focus:border-cyan-400"
+                              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
                             />
                           </div>
 
                           <div>
-                            <span className="text-[10px] text-cyan-400/80 block mb-0.5">UPI / QR (₹)</span>
+                            <span className="text-[10px] text-indigo-600 dark:text-cyan-400/80 block mb-0.5">UPI / QR (₹)</span>
                             <input
                               type="number"
                               min="0"
@@ -3001,12 +2995,12 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                               placeholder="0"
                               value={invUpiAmount}
                               onChange={(e) => setInvUpiAmount(e.target.value)}
-                              className="w-full rounded-lg border border-cyan-500/40 bg-slate-950 px-2 py-1 text-xs font-mono font-bold text-cyan-300 outline-none focus:border-cyan-400"
+                              className="w-full rounded-lg border border-indigo-300 dark:border-cyan-500/40 bg-white dark:bg-slate-950 px-2 py-1 text-xs font-mono font-bold text-indigo-700 dark:text-cyan-300 outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
                             />
                           </div>
 
                           <div>
-                            <span className="text-[10px] text-amber-400/80 block mb-0.5">Khata (₹)</span>
+                            <span className="text-[10px] text-amber-700 dark:text-amber-400/80 block mb-0.5">Khata (₹)</span>
                             <input
                               type="number"
                               min="0"
@@ -3014,22 +3008,22 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                               placeholder="0"
                               value={invCreditAmount}
                               onChange={(e) => setInvCreditAmount(e.target.value)}
-                              className="w-full rounded-lg border border-amber-500/40 bg-slate-950 px-2 py-1 text-xs font-mono font-bold text-amber-300 outline-none focus:border-amber-400"
+                              className="w-full rounded-lg border border-amber-300 dark:border-amber-500/40 bg-white dark:bg-slate-950 px-2 py-1 text-xs font-mono font-bold text-amber-800 dark:text-amber-300 outline-none focus:border-amber-500 dark:focus:border-amber-400"
                             />
                           </div>
                         </div>
 
                         {/* Balance Check Indicator */}
                         {Math.abs(allocationRemaining) < 0.01 ? (
-                          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-300 flex items-center justify-between">
+                          <div className="rounded-xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
                             <div className="flex items-center gap-1.5">
-                              <CheckCircle2 size={13} className="text-emerald-400" />
+                              <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400" />
                               <span>Paid: <strong>₹{totalAllocated.toFixed(2)}</strong></span>
                             </div>
-                            <span className="font-mono text-[11px] font-bold text-emerald-400">100% Balanced</span>
+                            <span className="font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-400">100% Balanced</span>
                           </div>
                         ) : allocationRemaining > 0.01 ? (
-                          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-300 flex items-center justify-between">
+                          <div className="rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-3 py-1.5 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between">
                             <span>⚠️ <strong>₹{allocationRemaining.toFixed(2)}</strong> remaining</span>
                             <button
                               type="button"
@@ -3037,13 +3031,13 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                                 const rem = Math.max(0, allocationRemaining);
                                 setInvCashAmount(String(allocatedCash + rem));
                               }}
-                              className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold hover:bg-amber-500/30 transition text-amber-200"
+                              className="rounded bg-amber-200 dark:bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold hover:bg-amber-300 dark:hover:bg-amber-500/30 transition text-amber-900 dark:text-amber-200"
                             >
                               + Add to Cash
                             </button>
                           </div>
                         ) : (
-                          <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-xs text-red-300 flex items-center justify-between">
+                          <div className="rounded-xl border border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-500/10 px-3 py-1.5 text-xs text-red-800 dark:text-red-300 flex items-center justify-between">
                             <span>⚠️ Over-allocated by <strong>₹{(-allocationRemaining).toFixed(2)}</strong></span>
                             <span className="font-mono text-[10px] font-bold">Exceeds Total</span>
                           </div>
@@ -3052,15 +3046,15 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                     </div>
 
                     {/* Auto-print & Primary Action inside Checkout column */}
-                    <div className="rounded-2xl border border-slate-800 bg-[#10192a] p-4 space-y-3">
-                      <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-300 font-medium select-none">
+                    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#10192a] p-4 space-y-3">
+                      <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 dark:text-slate-300 font-medium select-none">
                         <input
                           type="checkbox"
                           checked={adminInvAutoPrint}
                           onChange={(e) => setAdminInvAutoPrint(e.target.checked)}
-                          className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-cyan-400 focus:ring-cyan-400 cursor-pointer"
+                          className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-indigo-600 dark:text-cyan-400 focus:ring-indigo-500 dark:focus:ring-cyan-400 cursor-pointer"
                         />
-                        <Printer size={15} className="text-cyan-400" />
+                        <Printer size={15} className="text-indigo-600 dark:text-cyan-400" />
                         <span>Auto-print thermal receipt slip (58mm/80mm)</span>
                       </label>
 
@@ -3068,7 +3062,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                         <button
                           type="button"
                           onClick={() => setShowInvoiceModal(false)}
-                          className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                          className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-transparent px-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                         >
                           Cancel
                         </button>
