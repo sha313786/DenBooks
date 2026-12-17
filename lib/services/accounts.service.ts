@@ -524,29 +524,30 @@ export async function getAccountTransactions(filters?: TransactionFilters): Prom
   loadFromStorage(tenantId);
 
   try {
-    if (typeof window !== "undefined" && document.cookie.includes("dd_staff_session=")) {
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData?.user) {
-        const params = new URLSearchParams();
-        if (tenantId) params.set("tenantId", tenantId);
-        if (filters?.date) params.set("date", filters.date);
-        if (filters?.employeeId && filters.employeeId !== "all") params.set("employeeId", filters.employeeId);
-        const res = await fetch(`/api/staff/transactions?${params.toString()}`);
-        if (res.ok) {
-          const json = await res.json();
-          if (Array.isArray(json?.transactions)) {
-            let staffResults = json.transactions as AccountTransaction[];
-            if (filters?.type && filters.type !== "all") {
-              staffResults = staffResults.filter((tx) => tx.type === filters.type);
-            }
-            if (filters?.paymentMethod && filters.paymentMethod !== "all") {
-              staffResults = staffResults.filter((tx) => tx.payment_method === filters.paymentMethod);
-            }
-            if (filters?.isSettled !== undefined) {
-              staffResults = staffResults.filter((tx) => tx.is_settled === filters.isSettled);
-            }
-            return staffResults;
+    if (
+      typeof window !== "undefined" &&
+      document.cookie.includes("dd_staff_session=") &&
+      window.location.pathname.startsWith("/staff")
+    ) {
+      const params = new URLSearchParams();
+      if (tenantId) params.set("tenantId", tenantId);
+      if (filters?.date) params.set("date", filters.date);
+      if (filters?.employeeId && filters.employeeId !== "all") params.set("employeeId", filters.employeeId);
+      const res = await fetch(`/api/staff/transactions?${params.toString()}`);
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json?.transactions)) {
+          let staffResults = json.transactions as AccountTransaction[];
+          if (filters?.type && filters.type !== "all") {
+            staffResults = staffResults.filter((tx) => tx.type === filters.type);
           }
+          if (filters?.paymentMethod && filters.paymentMethod !== "all") {
+            staffResults = staffResults.filter((tx) => tx.payment_method === filters.paymentMethod);
+          }
+          if (filters?.isSettled !== undefined) {
+            staffResults = staffResults.filter((tx) => tx.is_settled === filters.isSettled);
+          }
+          return staffResults;
         }
       }
     }
@@ -671,25 +672,20 @@ export async function createAccountTransaction(
   let tenantId: string | null = await resolveCurrentTenantId();
 
   try {
-    if (typeof window !== "undefined" && document.cookie.includes("dd_staff_session=")) {
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData?.user) {
-        const res = await fetch("/api/staff/transactions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "insert", payload: newTx }),
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.transaction) {
-            finalTx = json.transaction as AccountTransaction;
-          }
-        }
-      } else {
-        const insertPayload = tenantId ? { ...newTx, tenant_id: tenantId } : newTx;
-        const { data, error } = await supabase.from("account_transactions").insert(insertPayload).select().maybeSingle();
-        if (!error && data) {
-          finalTx = data as AccountTransaction;
+    if (
+      typeof window !== "undefined" &&
+      document.cookie.includes("dd_staff_session=") &&
+      window.location.pathname.startsWith("/staff")
+    ) {
+      const res = await fetch("/api/staff/transactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "insert", payload: newTx }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.transaction) {
+          finalTx = json.transaction as AccountTransaction;
         }
       }
     } else {
@@ -766,16 +762,17 @@ export async function updateAccountTransaction(
   };
 
   try {
-    if (typeof window !== "undefined" && document.cookie.includes("dd_staff_session=")) {
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData?.user) {
-        await fetch("/api/staff/transactions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "update", id, payload: dbUpdates }),
-        });
-        return updated;
-      }
+    if (
+      typeof window !== "undefined" &&
+      document.cookie.includes("dd_staff_session=") &&
+      window.location.pathname.startsWith("/staff")
+    ) {
+      await fetch("/api/staff/transactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "update", id, payload: dbUpdates }),
+      });
+      return updated;
     }
     await supabase.from("account_transactions").update(dbUpdates).eq("id", id);
   } catch {}
@@ -798,19 +795,20 @@ export async function getPortalWallets(): Promise<PortalWallet[]> {
   const tenantId = await resolveCurrentTenantId();
   loadFromStorage(tenantId);
   try {
-    if (typeof window !== "undefined" && document.cookie.includes("dd_staff_session=")) {
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData?.user) {
-        const res = await fetch(
-          `/api/staff/wallets${tenantId ? `?tenantId=${encodeURIComponent(tenantId)}` : ""}`
-        );
-        if (res.ok) {
-          const json = await res.json();
-          if (Array.isArray(json?.wallets) && json.wallets.length > 0) {
-            memoryWallets = json.wallets as PortalWallet[];
-            saveToStorage(tenantId);
-            return memoryWallets;
-          }
+    if (
+      typeof window !== "undefined" &&
+      document.cookie.includes("dd_staff_session=") &&
+      window.location.pathname.startsWith("/staff")
+    ) {
+      const res = await fetch(
+        `/api/staff/wallets${tenantId ? `?tenantId=${encodeURIComponent(tenantId)}` : ""}`
+      );
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json?.wallets) && json.wallets.length > 0) {
+          memoryWallets = json.wallets as PortalWallet[];
+          saveToStorage(tenantId);
+          return memoryWallets;
         }
       }
     }
@@ -935,22 +933,23 @@ export async function topupPortalWallet(
   saveToStorage(tenantId);
 
   try {
-    if (typeof window !== "undefined" && document.cookie.includes("dd_staff_session=")) {
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData?.user) {
-        await fetch("/api/staff/wallets", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            walletId,
-            balance: wallet.balance,
-            last_topup_date: wallet.last_topup_date,
-            last_topup_amount: wallet.last_topup_amount,
-          }),
-        });
-        notifyWalletsChanged();
-        return wallet;
-      }
+    if (
+      typeof window !== "undefined" &&
+      document.cookie.includes("dd_staff_session=") &&
+      window.location.pathname.startsWith("/staff")
+    ) {
+      await fetch("/api/staff/wallets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          walletId,
+          balance: wallet.balance,
+          last_topup_date: wallet.last_topup_date,
+          last_topup_amount: wallet.last_topup_amount,
+        }),
+      });
+      notifyWalletsChanged();
+      return wallet;
     }
     await supabase.from("portal_wallets").update({
       balance: wallet.balance,
@@ -975,17 +974,18 @@ export async function deductPortalWallet(
     wallet.balance = Math.max(0, wallet.balance - amount);
     saveToStorage(tenantId);
     try {
-      if (typeof window !== "undefined" && document.cookie.includes("dd_staff_session=")) {
-        const { data: userData } = await supabase.auth.getUser();
-        if (!userData?.user) {
-          await fetch("/api/staff/wallets", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ walletId: wallet.id, balance: wallet.balance }),
-          });
-          notifyWalletsChanged();
-          return;
-        }
+      if (
+        typeof window !== "undefined" &&
+        document.cookie.includes("dd_staff_session=") &&
+        window.location.pathname.startsWith("/staff")
+      ) {
+        await fetch("/api/staff/wallets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ walletId: wallet.id, balance: wallet.balance }),
+        });
+        notifyWalletsChanged();
+        return;
       }
       await supabase.from("portal_wallets").update({ balance: wallet.balance }).eq("id", wallet.id);
     } catch {}
