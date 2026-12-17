@@ -3155,8 +3155,18 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                         </span>
                       </div>
                       <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
-                        <span>Govt Fee: <strong className="text-slate-800 dark:text-slate-300">₹{parseFloat(invGovtFee) || 0}</strong></span>
-                        <span>Shop Fee: <strong className="text-indigo-700 dark:text-cyan-300">₹{parseFloat(invServiceCharge) || 0}</strong></span>
+                        <span>
+                          Govt Fee:{" "}
+                          <strong className="text-slate-800 dark:text-slate-300">
+                            ₹{(parseFloat(invGovtFee) || 0) + invExtraItems.reduce((s, it) => s + (parseFloat(it.govtFee) || 0), 0)}
+                          </strong>
+                        </span>
+                        <span>
+                          Shop Fee:{" "}
+                          <strong className="text-indigo-700 dark:text-cyan-300">
+                            ₹{(parseFloat(invServiceCharge) || 0) + invExtraItems.reduce((s, it) => s + (parseFloat(it.serviceCharge) || 0), 0)}
+                          </strong>
+                        </span>
                       </div>
                     </div>
 

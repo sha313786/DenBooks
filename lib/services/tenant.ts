@@ -75,7 +75,21 @@ export async function resolveCurrentTenantId(): Promise<string | null> {
       }
     }
 
-    // 3. Fallback to user.id as tenant scope
+    // 3. Fallback to user.id as tenant scope & ensure tenants row exists so FK constraints succeed
+    try {
+      await supabase.from("tenants").upsert(
+        {
+          id: user.id,
+          name: user.user_metadata?.shop_name || "DenBooks Center",
+          shop_name: user.user_metadata?.shop_name || "DenBooks Center",
+          owner_name: user.user_metadata?.full_name || "Center Owner",
+          owner_email: user.email || "",
+          owner_phone: user.user_metadata?.phone || "",
+        },
+        { onConflict: "id" }
+      );
+    } catch {}
+
     cachedUserId = user.id;
     cachedTenantId = user.id;
     return cachedTenantId;
