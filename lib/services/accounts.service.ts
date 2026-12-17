@@ -344,6 +344,14 @@ let memoryWallets: PortalWallet[] = INITIAL_PORTAL_WALLETS.map((w) => ({ ...w, b
 const STORAGE_KEY_TX = "dd_accounts_transactions_v2";
 const STORAGE_KEY_WALLETS = "dd_accounts_wallets_v2";
 
+function notifyWalletsChanged() {
+  if (typeof window !== "undefined") {
+    try {
+      window.dispatchEvent(new Event("denbooks:wallets-changed"));
+    } catch {}
+  }
+}
+
 // 1. Reset ONLY Portal & Bank Wallets to ₹0 for the current tenant (preserves daybook services & invoices!)
 export async function resetPortalWalletsToZero(): Promise<PortalWallet[]> {
   const tenantId = await resolveCurrentTenantId();
@@ -663,11 +671,33 @@ export async function createAccountTransaction(
   let tenantId: string | null = await resolveCurrentTenantId();
 
   try {
-    const insertPayload = tenantId ? { ...newTx, tenant_id: tenantId } : newTx;
-    const { data, error } = await supabase.from("account_transactions").insert(insertPayload).select().maybeSingle();
-    if (!error && data) {
-      // Use the DB record as the source of truth
-      finalTx = data as AccountTransaction;
+    if (typeof window !== "undefined" && document.cookie.includes("dd_staff_session=")) {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData?.user) {
+        const res = await fetch("/api/staff/transactions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "insert", payload: newTx }),
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.transaction) {
+            finalTx = json.transaction as AccountTransaction;
+          }
+        }
+      } else {
+        const insertPayload = tenantId ? { ...newTx, tenant_id: tenantId } : newTx;
+        const { data, error } = await supabase.from("account_transactions").insert(insertPayload).select().maybeSingle();
+        if (!error && data) {
+          finalTx = data as AccountTransaction;
+        }
+      }
+    } else {
+      const insertPayload = tenantId ? { ...newTx, tenant_id: tenantId } : newTx;
+      const { data, error } = await supabase.from("account_transactions").insert(insertPayload).select().maybeSingle();
+      if (!error && data) {
+        finalTx = data as AccountTransaction;
+      }
     }
   } catch (err) {
     // Memory fallback
@@ -736,6 +766,17 @@ export async function updateAccountTransaction(
   };
 
   try {
+    if (typeof window !== "undefined" && document.cookie.includes("dd_staff_session=")) {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData?.user) {
+        await fetch("/api/staff/transactions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "update", id, payload: dbUpdates }),
+        });
+        return updated;
+      }
+    }
     await supabase.from("account_transactions").update(dbUpdates).eq("id", id);
   } catch {}
 
@@ -867,6 +908,8 @@ export async function topupPortalWallet(
   amount: number,
   paymentMethod: PaymentMethod = "UPI"
 ): Promise<PortalWallet> {
+  const tenantId = await resolveCurrentTenantId();
+  loadFromStorage(tenantId);
   const wallet = memoryWallets.find((w) => w.id === walletId);
   if (!wallet) throw new Error("Wallet not found");
 
@@ -889,9 +932,26 @@ export async function topupPortalWallet(
     is_settled: true,
   });
 
-  saveToStorage();
+  saveToStorage(tenantId);
 
   try {
+    if (typeof window !== "undefined" && document.cookie.includes("dd_staff_session=")) {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData?.user) {
+        await fetch("/api/staff/wallets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            walletId,
+            balance: wallet.balance,
+            last_topup_date: wallet.last_topup_date,
+            last_topup_amount: wallet.last_topup_amount,
+          }),
+        });
+        notifyWalletsChanged();
+        return wallet;
+      }
+    }
     await supabase.from("portal_wallets").update({
       balance: wallet.balance,
       last_topup_date: wallet.last_topup_date,
@@ -899,6 +959,7 @@ export async function topupPortalWallet(
     }).eq("id", walletId);
   } catch {}
 
+  notifyWalletsChanged();
   return wallet;
 }
 
@@ -907,13 +968,28 @@ export async function deductPortalWallet(
   walletNameOrId: string,
   amount: number
 ): Promise<void> {
+  const tenantId = await resolveCurrentTenantId();
+  loadFromStorage(tenantId);
   const wallet = memoryWallets.find((w) => w.id === walletNameOrId || w.name === walletNameOrId);
   if (wallet) {
     wallet.balance = Math.max(0, wallet.balance - amount);
-    saveToStorage();
+    saveToStorage(tenantId);
     try {
+      if (typeof window !== "undefined" && document.cookie.includes("dd_staff_session=")) {
+        const { data: userData } = await supabase.auth.getUser();
+        if (!userData?.user) {
+          await fetch("/api/staff/wallets", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ walletId: wallet.id, balance: wallet.balance }),
+          });
+          notifyWalletsChanged();
+          return;
+        }
+      }
       await supabase.from("portal_wallets").update({ balance: wallet.balance }).eq("id", wallet.id);
     } catch {}
+    notifyWalletsChanged();
   }
 }
 

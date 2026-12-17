@@ -368,6 +368,15 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   useEffect(() => {
     loadData();
+    const refreshWallets = () => {
+      getPortalWallets().then(setWallets).catch(() => {});
+    };
+    window.addEventListener("denbooks:wallets-changed", refreshWallets);
+    window.addEventListener("focus", refreshWallets);
+    return () => {
+      window.removeEventListener("denbooks:wallets-changed", refreshWallets);
+      window.removeEventListener("focus", refreshWallets);
+    };
   }, [loadData]);
 
   function openPricingModal() {
