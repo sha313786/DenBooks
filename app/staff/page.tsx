@@ -46,6 +46,7 @@ import {
   UserCheck,
   Volume2,
   Trash2,
+  Pencil,
 } from "lucide-react";
 import {
   StaffSession,
@@ -62,6 +63,7 @@ import {
   ServiceChargeItem,
   getAccountTransactions,
   createAccountTransaction,
+  updateAccountTransaction,
   getCounterProducts,
   getServiceChargesMaster,
   getTodayDateString,
@@ -215,6 +217,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
   // Add Invoice Modal state
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
+  const [editingTxId, setEditingTxId] = useState<string | null>(null);
   const [invMode, setInvMode] = useState<"citizen" | "counter" | "custom">("citizen");
   const [invCustomerName, setInvCustomerName] = useState("");
   const [invCustomerPhone, setInvCustomerPhone] = useState("");
@@ -712,6 +715,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
   }
 
   function openInvoiceModalDialog() {
+    setEditingTxId(null);
     setInvMode("citizen");
     setInvLinkedRequestId(null);
     setInvCustomerName("");
@@ -747,6 +751,72 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
     setInvCustomQty("1");
     setInvCustomTitle("");
     setInvCustomAmount("");
+    setShowInvoiceModal(true);
+  }
+
+  function openEditInvoiceModal(tx: AccountTransaction) {
+    setEditingTxId(tx.id);
+    setInvMode("citizen");
+    setInvCustomerName(tx.customer_name || "");
+    setInvCustomerPhone(tx.customer_phone || "");
+    setInvRefId(tx.reference_id || tx.invoice_number || "");
+    setInvNotes(tx.description || "");
+
+    const defaultWallet = wallets.length > 0 ? wallets[0] : null;
+    if (Array.isArray(tx.items) && tx.items.length > 0) {
+      setInvItems(
+        tx.items.map((it, idx) => ({
+          id: it.id || `it-edit-${idx}`,
+          service_name: it.service_name || "",
+          wallet_id: it.wallet_id || defaultWallet?.id || "",
+          wallet_name: it.wallet_name || defaultWallet?.name || "",
+          online_payment: Number(it.online_payment) || 0,
+          charges: Number(it.charges) || 0,
+          total: Number(it.total) || (Number(it.online_payment) || 0) + (Number(it.charges) || 0),
+        }))
+      );
+    } else {
+      const g = Number(tx.govt_fee) || 0;
+      const c = Number(tx.service_charge) || Math.max(0, (Number(tx.amount) || 0) - g);
+      setInvItems([
+        {
+          id: `it-edit-0`,
+          service_name: tx.title || "",
+          wallet_id: defaultWallet?.id || "",
+          wallet_name: defaultWallet?.name || "",
+          online_payment: g,
+          charges: c,
+          total: g + c,
+        },
+      ]);
+    }
+
+    if (tx.payment_split) {
+      setInvCashAmount(String(tx.payment_split.cash || 0));
+      setInvUpiAmount(String(tx.payment_split.upi || 0));
+      setInvCreditAmount(String(tx.payment_split.credit || 0));
+      setInvIsCredit((tx.payment_split.credit || 0) > 0);
+      setInvPaymentMethod(tx.payment_method || "Cash");
+    } else if (!tx.is_settled) {
+      setInvIsCredit(true);
+      setInvPaymentMethod("Cash");
+      setInvCashAmount("0");
+      setInvUpiAmount("0");
+      setInvCreditAmount(String(tx.amount || 0));
+    } else if (tx.payment_method === "UPI" || tx.payment_method === "Bank Transfer") {
+      setInvIsCredit(false);
+      setInvPaymentMethod(tx.payment_method);
+      setInvCashAmount("0");
+      setInvUpiAmount(String(tx.amount || 0));
+      setInvCreditAmount("0");
+    } else {
+      setInvIsCredit(false);
+      setInvPaymentMethod("Cash");
+      setInvCashAmount(String(tx.amount || 0));
+      setInvUpiAmount("0");
+      setInvCreditAmount("0");
+    }
+
     setShowInvoiceModal(true);
   }
 
@@ -983,15 +1053,42 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
     setSavingInvoice(true);
     try {
-      const centerCode = centerProfile.centerCode || "";
-      const actualInvNumber = getNextInvoiceNumber(centerCode);
-
       const paymentMethod: PaymentMethod =
         creditVal > 0 && cashVal === 0 && upiVal === 0
           ? "Cash"
           : upiVal > 0 && cashVal === 0 && creditVal === 0
           ? "UPI"
           : "Cash";
+
+      if (editingTxId) {
+        const updatedTx = await updateAccountTransaction(editingTxId, {
+          category,
+          title,
+          description,
+          amount: invTotalAmount,
+          govt_fee: govtFee,
+          service_charge: serviceCharge,
+          payment_method: paymentMethod,
+          reference_id: invRefId.trim() || undefined,
+          customer_name: invCustomerName.trim() || "Walk-in Customer",
+          customer_phone: invCustomerPhone.trim() || undefined,
+          is_settled: creditVal <= 0,
+          items: savedItems,
+          payment_split: { cash: cashVal, upi: upiVal, credit: creditVal },
+        });
+        setTransactions((prev) =>
+          prev.map((t) => (t.id === editingTxId ? updatedTx : t))
+        );
+        setEditingTxId(null);
+        setShowInvoiceModal(false);
+        if (printSlip) {
+          handlePrintReceipt(updatedTx);
+        }
+        return;
+      }
+
+      const centerCode = centerProfile.centerCode || "";
+      const actualInvNumber = getNextInvoiceNumber(centerCode);
 
       const newTx = await createAccountTransaction({
         transaction_date: getTodayDateString(),
@@ -3075,14 +3172,24 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
                             <td className="px-4 py-3.5 text-right">
                               {!isExpense && (
-                                <button
-                                  type="button"
-                                  onClick={() => handlePrintReceipt(tx)}
-                                  className="rounded-lg border border-slate-700 bg-slate-800/80 p-1.5 text-slate-300 hover:border-cyan-400/40 hover:text-cyan-300 transition"
-                                  title="Print Thermal / A4 Receipt Slip"
-                                >
-                                  <Printer size={14} />
-                                </button>
+                                <div className="inline-flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditInvoiceModal(tx)}
+                                    className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 p-1.5 text-slate-600 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-500 transition"
+                                    title="Edit Saved Invoice"
+                                  >
+                                    <Pencil size={14} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handlePrintReceipt(tx)}
+                                    className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 p-1.5 text-slate-600 dark:text-slate-300 hover:border-cyan-400/40 hover:text-cyan-400 transition"
+                                    title="Print Thermal / A4 Receipt Slip"
+                                  >
+                                    <Printer size={14} />
+                                  </button>
+                                </div>
                               )}
                             </td>
                           </tr>
@@ -3917,12 +4024,18 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-bold text-white">New Counter Invoice</h3>
-                    <span className="font-mono text-[11px] text-cyan-400 font-bold bg-cyan-950/60 border border-cyan-800/60 px-2 py-0.5 rounded-full">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      {editingTxId ? "Edit Saved Invoice" : "New Counter Invoice"}
+                    </h3>
+                    <span className="font-mono text-[11px] text-indigo-700 dark:text-cyan-400 font-bold bg-indigo-50 dark:bg-cyan-950/60 border border-indigo-200 dark:border-cyan-800/60 px-2 py-0.5 rounded-full">
                       {invRefId}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400">Multi-service billing, automated wallet deductions & split payments</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {editingTxId
+                      ? "Update items, charges, customer details, or payment split"
+                      : "Type service names, add multiple items with + & collect payment"}
+                  </p>
                 </div>
               </div>
               <button
@@ -3934,42 +4047,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
               </button>
             </div>
 
-            {/* Mode Selector Tabs */}
-            <div className="flex border-b border-slate-800 bg-[#090d16]/60 p-1.5 gap-1.5">
-              <button
-                type="button"
-                onClick={() => setInvMode("citizen")}
-                className={`flex-1 rounded-lg py-1.5 text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                  invMode === "citizen"
-                    ? "bg-cyan-500 text-slate-950 shadow-sm"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
-                }`}
-              >
-                <span>🏛️ Citizen Invoicing (Multi-Item)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setInvMode("counter")}
-                className={`flex-1 rounded-lg py-1.5 text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                  invMode === "counter"
-                    ? "bg-cyan-500 text-slate-950 shadow-sm"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
-                }`}
-              >
-                <span>🖨️ Counter Xerox POS</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setInvMode("custom")}
-                className={`flex-1 rounded-lg py-1.5 text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                  invMode === "custom"
-                    ? "bg-cyan-500 text-slate-950 shadow-sm"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40"
-                }`}
-              >
-                <span>✍️ Custom Bill</span>
-              </button>
-            </div>
+              {/* Single Unified Multi-Item Service Form */}
 
             {/* Form wrapping scrollable body and permanent sticky footer */}
             <form
@@ -3995,43 +4073,34 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                     </div>
                   )}
 
-                  {/* Quick Preset Selector & Add Row */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/70 pb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-bold text-slate-200">Quick Add Service Preset:</span>
-                      <select
-                        value={invQuickAddServiceId}
-                        onChange={(e) => {
-                          const sid = e.target.value;
-                          setInvQuickAddServiceId(sid);
-                          if (sid) {
-                            const match = serviceCharges.find((sc) => sc.id === sid);
-                            if (match) {
-                              handleAddInvoiceItem(match.serviceName, match.defaultCharge, 0);
-                            }
-                            setInvQuickAddServiceId("");
-                          }
-                        }}
-                        className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white outline-none focus:border-cyan-400 max-w-[220px]"
-                      >
-                        <option value="">Choose a service</option>
-                        {serviceCharges.map((sc) => (
-                          <option key={sc.id} value={sc.id}>
-                            {sc.serviceName} (₹{sc.defaultCharge})
-                          </option>
-                        ))}
-                      </select>
+                  {/* Service & Charge Header + Add Item Button */}
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-800/70 pb-3">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+                        Service & Charge Items
+                      </span>
+                      <p className="text-[10px] text-slate-400">
+                        Type any service name & apply charge; click + Add Item for multiple items
+                      </p>
                     </div>
 
                     <button
                       type="button"
-                      onClick={() => handleAddInvoiceItem("General Citizen Service", 50, 0)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition shrink-0"
+                      onClick={() => handleAddInvoiceItem("", 0, 0)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition shrink-0"
                     >
                       <Plus size={13} />
-                      <span>Add Row</span>
+                      <span>Add Item</span>
                     </button>
                   </div>
+
+                  <datalist id="staff-service-suggestions">
+                    {serviceCharges.map((sc) => (
+                      <option key={sc.id} value={sc.serviceName}>
+                        {sc.category} — ₹{sc.defaultCharge}
+                      </option>
+                    ))}
+                  </datalist>
 
                   {/* Multi-Item Table (AceApp standard) */}
                   <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">
@@ -4057,11 +4126,21 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                               <input
                                 type="text"
                                 required
-                                placeholder="Service description..."
+                                list="staff-service-suggestions"
+                                placeholder="Type service name..."
                                 value={item.service_name}
-                                onChange={(e) =>
-                                  handleUpdateInvoiceItem(item.id, { service_name: e.target.value })
-                                }
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  const match = serviceCharges.find(
+                                    (sc) => sc.serviceName.toLowerCase() === val.trim().toLowerCase()
+                                  );
+                                  handleUpdateInvoiceItem(
+                                    item.id,
+                                    match
+                                      ? { service_name: val, charges: match.defaultCharge }
+                                      : { service_name: val }
+                                  );
+                                }}
                                 className="w-full rounded-lg border border-slate-750 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-100 outline-none focus:border-cyan-400"
                               />
                             </td>
@@ -4159,87 +4238,6 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                       value={invNotes}
                       onChange={(e) => setInvNotes(e.target.value)}
                       className="w-full rounded-xl border border-slate-750 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Tab 2: Counter POS */}
-              {invMode === "counter" && (
-                <div className="space-y-3 rounded-xl border border-slate-800 bg-[#0e1625] p-3.5">
-                  <div className="text-[11px] font-bold text-slate-300">Click to add Xerox / Print items:</div>
-                  <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-1">
-                    {products.map((prod) => (
-                      <button
-                        key={prod.id}
-                        type="button"
-                        onClick={() => addInvProduct(prod)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-200 hover:border-cyan-400/50"
-                      >
-                        <span>{prod.name}</span>
-                        <span className="font-mono font-bold text-emerald-400">₹{prod.rate}</span>
-                        <span className="rounded bg-cyan-500/20 px-1 text-[10px] font-bold text-cyan-300">+</span>
-                      </button>
-                    ))}
-                  </div>
-
-                  {invCart.length > 0 && (
-                    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-2.5 space-y-1.5">
-                      {invCart.map((item) => (
-                        <div
-                          key={item.product.id}
-                          className="flex items-center justify-between rounded-lg bg-slate-900 px-3 py-1 text-xs text-white"
-                        >
-                          <div>
-                            <span className="font-bold">{item.product.name}</span>
-                            <span className="text-slate-400 ml-2">₹{item.product.rate} each</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="flex items-center gap-1 bg-slate-800 rounded px-1.5 py-0.5">
-                              <button type="button" onClick={() => updateInvQty(item.product.id, -1)} className="px-1 font-bold text-slate-400">
-                                -
-                              </button>
-                              <span className="font-bold font-mono px-1">{item.qty}</span>
-                              <button type="button" onClick={() => updateInvQty(item.product.id, 1)} className="px-1 font-bold text-slate-400">
-                                +
-                              </button>
-                            </div>
-                            <span className="font-mono font-bold text-emerald-400 w-14 text-right">
-                              ₹{(item.product.rate * item.qty).toFixed(0)}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Tab 3: Custom Bill */}
-              {invMode === "custom" && (
-                <div className="space-y-3 rounded-xl border border-slate-800 bg-[#0e1625] p-3.5">
-                  <div>
-                    <label className="text-[11px] font-semibold text-slate-300 block mb-1">Particulars / Title *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Legal Agreement & Malayalam Typing"
-                      value={invCustomTitle}
-                      onChange={(e) => setInvCustomTitle(e.target.value)}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-semibold text-slate-300 block mb-1">Bill Amount (₹) *</label>
-                    <input
-                      type="number"
-                      min="1"
-                      step="any"
-                      required
-                      placeholder="e.g. 250"
-                      value={invCustomAmount}
-                      onChange={(e) => setInvCustomAmount(e.target.value)}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-mono font-bold text-emerald-400 outline-none focus:border-cyan-400"
                     />
                   </div>
                 </div>
@@ -4453,7 +4451,13 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                 className="w-full sm:w-auto sm:min-w-[220px] rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 hover:brightness-110 active:scale-95 py-2.5 px-6 text-xs font-black text-slate-950 transition shadow-md shadow-cyan-400/20 disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 <Receipt size={14} />
-                <span>{savingInvoice ? "Recording..." : `Save Invoice (₹${invTotalAmount.toFixed(0)})`}</span>
+                <span>
+                  {savingInvoice
+                    ? "Recording..."
+                    : editingTxId
+                    ? `Update Invoice (₹${invTotalAmount.toFixed(0)})`
+                    : `Save Invoice (₹${invTotalAmount.toFixed(0)})`}
+                </span>
               </button>
             </div>
           </form>

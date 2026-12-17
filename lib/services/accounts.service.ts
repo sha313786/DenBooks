@@ -670,6 +670,46 @@ export async function settleTransaction(
   return memoryTransactions[index];
 }
 
+// Update an existing saved invoice / transaction
+export async function updateAccountTransaction(
+  id: string,
+  updates: Partial<AccountTransaction>
+): Promise<AccountTransaction> {
+  loadFromStorage();
+  const index = memoryTransactions.findIndex((t) => t.id === id);
+  const existing = index >= 0 ? memoryTransactions[index] : ({ id } as AccountTransaction);
+  const updated: AccountTransaction = { ...existing, ...updates, id };
+
+  if (index >= 0) {
+    memoryTransactions[index] = updated;
+  } else {
+    memoryTransactions = [updated, ...memoryTransactions];
+  }
+  saveToStorage();
+
+  const dbUpdates: Record<string, any> = {
+    transaction_date: updated.transaction_date,
+    category: updated.category,
+    title: updated.title,
+    description: updated.description || null,
+    amount: updated.amount,
+    govt_fee: updated.govt_fee || 0,
+    service_charge: updated.service_charge || 0,
+    payment_method: updated.payment_method,
+    reference_id: updated.reference_id || null,
+    customer_name: updated.customer_name || null,
+    customer_phone: updated.customer_phone || null,
+    is_settled: updated.is_settled,
+    payment_split: updated.payment_split || null,
+  };
+
+  try {
+    await supabase.from("account_transactions").update(dbUpdates).eq("id", id);
+  } catch {}
+
+  return updated;
+}
+
 // Delete a transaction
 export async function deleteAccountTransaction(id: string): Promise<void> {
   memoryTransactions = memoryTransactions.filter((t) => t.id !== id);

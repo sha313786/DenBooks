@@ -17,6 +17,7 @@ import {
   Search,
   Filter,
   Trash2,
+  Pencil,
   RefreshCw,
   MessageCircle,
   FileText,
@@ -55,6 +56,7 @@ import {
   getTodayDateString,
   getAccountTransactions,
   createAccountTransaction,
+  updateAccountTransaction,
   deleteAccountTransaction,
   settleTransaction,
   getPortalWallets,
@@ -258,6 +260,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [invUpiAmount, setInvUpiAmount] = useState<string>("");
   const [invCreditAmount, setInvCreditAmount] = useState<string>("0");
   const [savingInvoice, setSavingInvoice] = useState(false);
+  const [editingTxId, setEditingTxId] = useState<string | null>(null);
   const [adminInvAutoPrint, setAdminInvAutoPrint] = useState(false);
 
   // Citizen Service Invoice inputs
@@ -268,6 +271,9 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [invServiceCharge, setInvServiceCharge] = useState("");
   const [invWalletId, setInvWalletId] = useState("");
   const [invServiceNotes, setInvServiceNotes] = useState("");
+  const [invExtraItems, setInvExtraItems] = useState<
+    Array<{ id: string; name: string; govtFee: string; serviceCharge: string }>
+  >([]);
 
   // Counter POS Invoice inputs
   const [invCart, setInvCart] = useState<Array<{ product: CounterProduct; qty: number }>>([]);
@@ -630,25 +636,14 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   // Invoice Total Amount calculation
   const invTotalAmount = useMemo(() => {
-    if (invMode === "citizen") {
-      const g = parseFloat(invGovtFee) || 0;
-      const s = parseFloat(invServiceCharge) || 0;
-      return g + s;
-    }
-    if (invMode === "counter") {
-      let total = invCart.reduce((sum, item) => sum + item.product.rate * item.qty, 0);
-      const cr = parseFloat(invCustomRate) || 0;
-      const cq = parseInt(invCustomQty, 10) || 0;
-      if (invCustomItem.trim() && cr > 0 && cq > 0) {
-        total += cr * cq;
-      }
-      return total;
-    }
-    if (invMode === "custom") {
-      return parseFloat(invCustomAmount) || 0;
-    }
-    return 0;
-  }, [invMode, invGovtFee, invServiceCharge, invCart, invCustomItem, invCustomRate, invCustomQty, invCustomAmount]);
+    const g = parseFloat(invGovtFee) || 0;
+    const s = parseFloat(invServiceCharge) || 0;
+    const extra = invExtraItems.reduce(
+      (sum, it) => sum + (parseFloat(it.govtFee) || 0) + (parseFloat(it.serviceCharge) || 0),
+      0
+    );
+    return g + s + extra;
+  }, [invGovtFee, invServiceCharge, invExtraItems]);
 
   // Split payment allocated values & helpers
   const allocatedCash = parseFloat(invCashAmount) || 0;
@@ -718,6 +713,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   }
 
   function openInvoiceModal(mode: "citizen" | "counter" | "custom" = "citizen") {
+    setEditingTxId(null);
     setInvMode(mode);
     setInvDate(selectedDate || getTodayDateString());
     setInvCustomerName("");
@@ -734,6 +730,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     setInvGovtFee("0");
     setInvWalletId("");
     setInvServiceNotes("");
+    setInvExtraItems([]);
 
     setInvCart([]);
     setInvCustomItem("");
@@ -750,6 +747,68 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     setInvCustomCategory("Service Request");
     setInvCustomNotes("");
 
+    setShowInvoiceModal(true);
+  }
+
+  function openEditInvoiceModal(tx: AccountTransaction) {
+    setEditingTxId(tx.id);
+    setInvMode("citizen");
+    setInvDate(tx.transaction_date || selectedDate || getTodayDateString());
+    setInvCustomerName(tx.customer_name || "");
+    setInvCustomerPhone(tx.customer_phone || "");
+    setInvRefId(tx.reference_id || "");
+    setInvServiceId("custom");
+    setInvServiceName(tx.title || "");
+    setInvServiceCategory("Govt Portals");
+    if (Array.isArray(tx.items) && tx.items.length > 0) {
+      const first = tx.items[0];
+      setInvServiceName(first.service_name || tx.title || "");
+      setInvGovtFee(String(first.online_payment ?? 0));
+      setInvServiceCharge(String(first.charges ?? 0));
+      setInvExtraItems(
+        tx.items.slice(1).map((it, idx) => ({
+          id: it.id || `extra-${Date.now()}-${idx}`,
+          name: it.service_name || "",
+          govtFee: String(it.online_payment ?? 0),
+          serviceCharge: String(it.charges ?? 0),
+        }))
+      );
+    } else {
+      const govt = tx.govt_fee ?? 0;
+      const svc = tx.service_charge ?? Math.max(0, (tx.amount || 0) - govt);
+      setInvGovtFee(String(govt));
+      setInvServiceCharge(String(svc));
+      setInvExtraItems([]);
+    }
+    setInvWalletId("");
+    setInvServiceNotes(tx.description || "");
+    setIsSplitMode(true);
+
+    if (tx.payment_split) {
+      setInvCashAmount(String(tx.payment_split.cash || 0));
+      setInvUpiAmount(String(tx.payment_split.upi || 0));
+      setInvCreditAmount(String(tx.payment_split.credit || 0));
+      setInvIsCredit((tx.payment_split.credit || 0) > 0);
+      setInvPaymentMethod(tx.payment_method || "Cash");
+    } else if (!tx.is_settled) {
+      setInvIsCredit(true);
+      setInvPaymentMethod("Cash");
+      setInvCashAmount("0");
+      setInvUpiAmount("0");
+      setInvCreditAmount(String(tx.amount || 0));
+    } else if (tx.payment_method === "UPI" || tx.payment_method === "Bank Transfer") {
+      setInvIsCredit(false);
+      setInvPaymentMethod(tx.payment_method);
+      setInvCashAmount("0");
+      setInvUpiAmount(String(tx.amount || 0));
+      setInvCreditAmount("0");
+    } else {
+      setInvIsCredit(false);
+      setInvPaymentMethod("Cash");
+      setInvCashAmount(String(tx.amount || 0));
+      setInvUpiAmount("0");
+      setInvCreditAmount("0");
+    }
     setShowInvoiceModal(true);
   }
 
@@ -823,11 +882,23 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
         alert("Please enter or select a service name.");
         return;
       }
-      title = invServiceName.trim();
-      govtFee = parseFloat(invGovtFee) || 0;
-      serviceCharge = parseFloat(invServiceCharge) || 0;
+      const validExtras = invExtraItems.filter((it) => it.name.trim());
+      if (invExtraItems.some((it) => !it.name.trim() && ((parseFloat(it.govtFee) || 0) > 0 || (parseFloat(it.serviceCharge) || 0) > 0))) {
+        alert("Please enter a Service Name for every added item.");
+        return;
+      }
+      const primaryGovt = parseFloat(invGovtFee) || 0;
+      const primarySvc = parseFloat(invServiceCharge) || 0;
+      govtFee = primaryGovt + validExtras.reduce((sum, it) => sum + (parseFloat(it.govtFee) || 0), 0);
+      serviceCharge = primarySvc + validExtras.reduce((sum, it) => sum + (parseFloat(it.serviceCharge) || 0), 0);
+      title = validExtras.length > 0
+        ? `${invServiceName.trim()} + ${validExtras.length} more`
+        : invServiceName.trim();
       category = "Service Request";
-      description = invServiceNotes.trim();
+      description = validExtras.length > 0
+        ? [invServiceName.trim(), ...validExtras.map((it) => it.name.trim())].join(", ") +
+          (invServiceNotes.trim() ? ` — ${invServiceNotes.trim()}` : "")
+        : invServiceNotes.trim();
     } else if (invMode === "counter") {
       if (invCart.length === 0 && (!invCustomItem.trim() || !invCustomRate)) {
         alert("Please select at least one item from the catalog or add a custom item.");
@@ -921,8 +992,63 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
       isSettledToSave = !invIsCredit;
     }
 
+    const builtItems = [
+      {
+        id: "it-1",
+        service_name: invServiceName.trim(),
+        wallet_id: invWalletId || "",
+        wallet_name: walletName || "",
+        online_payment: parseFloat(invGovtFee) || 0,
+        charges: parseFloat(invServiceCharge) || 0,
+        total: (parseFloat(invGovtFee) || 0) + (parseFloat(invServiceCharge) || 0),
+      },
+      ...invExtraItems
+        .filter((it) => it.name.trim())
+        .map((it, idx) => {
+          const g = parseFloat(it.govtFee) || 0;
+          const s = parseFloat(it.serviceCharge) || 0;
+          return {
+            id: it.id || `it-${idx + 2}`,
+            service_name: it.name.trim(),
+            wallet_id: "",
+            wallet_name: "",
+            online_payment: g,
+            charges: s,
+            total: g + s,
+          };
+        }),
+    ];
+
     setSavingInvoice(true);
     try {
+      if (editingTxId) {
+        const updatedTx = await updateAccountTransaction(editingTxId, {
+          transaction_date: invDate || selectedDate,
+          category,
+          title,
+          description,
+          amount: invTotalAmount,
+          govt_fee: govtFee,
+          service_charge: serviceCharge,
+          payment_method: paymentMethodToSave,
+          reference_id: invRefId.trim() || `INV-${Date.now().toString().slice(-6)}`,
+          customer_name: invCustomerName.trim() || "Walk-in Customer",
+          customer_phone: invCustomerPhone.trim() || undefined,
+          is_settled: isSettledToSave,
+          payment_split: paymentSplitToSave,
+          items: builtItems,
+        });
+        setTransactions((prev) =>
+          prev.map((t) => (t.id === editingTxId ? updatedTx : t))
+        );
+        setEditingTxId(null);
+        setShowInvoiceModal(false);
+        if (printSlip) {
+          handlePrintTxInvoice(updatedTx);
+        }
+        return;
+      }
+
       const newTx = await createAccountTransaction({
         transaction_date: invDate || selectedDate,
         type: "income",
@@ -938,6 +1064,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
         customer_phone: invCustomerPhone.trim() || undefined,
         is_settled: isSettledToSave,
         payment_split: paymentSplitToSave,
+        items: builtItems,
         wallet_name: walletName,
         employee_id: "emp-owner",
         employee_name: "Admin (Owner)",
@@ -2208,6 +2335,16 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                             >
                               <Printer size={15} />
                             </button>
+                            {tx.type === "income" && (
+                              <button
+                                type="button"
+                                onClick={() => openEditInvoiceModal(tx)}
+                                className="rounded p-1.5 text-slate-400 hover:text-indigo-400 hover:bg-indigo-500/10 transition"
+                                title="Edit Invoice"
+                              >
+                                <Pencil size={15} />
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => handleDeleteTx(tx.id)}
@@ -2661,9 +2798,13 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                   <Receipt size={18} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 dark:text-white text-base">Add Invoice & Record Transaction</h3>
+                  <h3 className="font-bold text-slate-900 dark:text-white text-base">
+                    {editingTxId ? "Edit Saved Invoice" : "Add Invoice & Record Transaction"}
+                  </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Create invoice, collect payment & record income to Daybook
+                    {editingTxId
+                      ? "Update service details, amount, customer info, or payment mode"
+                      : "Create invoice, collect payment & record income to Daybook"}
                   </p>
                 </div>
               </div>
@@ -2699,9 +2840,24 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                         <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
                           Service & Charge Details
                         </span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Type service name & apply charge
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setInvExtraItems((prev) => [
+                              ...prev,
+                              {
+                                id: `extra-${Date.now()}-${prev.length}`,
+                                name: "",
+                                govtFee: "0",
+                                serviceCharge: "",
+                              },
+                            ])
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-300 dark:border-cyan-500/40 bg-indigo-50 dark:bg-cyan-500/10 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:text-cyan-300 hover:bg-indigo-100 dark:hover:bg-cyan-500/20 transition"
+                        >
+                          <Plus size={12} />
+                          <span>Add Item</span>
+                        </button>
                       </div>
 
                       <div>
@@ -2792,6 +2948,100 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                           <span className="text-[10px] text-slate-500 mt-1 block">Portal fee source</span>
                         </div>
                       </div>
+
+                      {/* Additional Line Items (+ Add Item) */}
+                      {invExtraItems.length > 0 && (
+                        <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800/80">
+                          <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                            Additional Items ({invExtraItems.length})
+                          </div>
+                          {invExtraItems.map((item, idx) => (
+                            <div
+                              key={item.id}
+                              className="grid gap-2 sm:grid-cols-12 items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-2"
+                            >
+                              <div className="sm:col-span-6">
+                                <input
+                                  type="text"
+                                  required
+                                  list="denbooks-service-suggestions"
+                                  placeholder={`Item #${idx + 2} service name`}
+                                  value={item.name}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    const matched = serviceCharges.find(
+                                      (sc) => sc.serviceName.toLowerCase() === val.trim().toLowerCase()
+                                    );
+                                    setInvExtraItems((prev) =>
+                                      prev.map((row) =>
+                                        row.id === item.id
+                                          ? {
+                                              ...row,
+                                              name: val,
+                                              serviceCharge: matched
+                                                ? String(matched.defaultCharge)
+                                                : row.serviceCharge,
+                                            }
+                                          : row
+                                      )
+                                    );
+                                  }}
+                                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
+                                />
+                              </div>
+                              <div className="sm:col-span-2">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="any"
+                                  placeholder="Govt ₹"
+                                  value={item.govtFee}
+                                  onChange={(e) =>
+                                    setInvExtraItems((prev) =>
+                                      prev.map((row) =>
+                                        row.id === item.id ? { ...row, govtFee: e.target.value } : row
+                                      )
+                                    )
+                                  }
+                                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1.5 text-xs font-mono text-slate-900 dark:text-slate-200 outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
+                                />
+                              </div>
+                              <div className="sm:col-span-3">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="any"
+                                  required
+                                  placeholder="Charge ₹ *"
+                                  value={item.serviceCharge}
+                                  onChange={(e) =>
+                                    setInvExtraItems((prev) =>
+                                      prev.map((row) =>
+                                        row.id === item.id
+                                          ? { ...row, serviceCharge: e.target.value }
+                                          : row
+                                      )
+                                    )
+                                  }
+                                  className="w-full rounded-lg border border-indigo-300 dark:border-cyan-500/40 bg-slate-50 dark:bg-slate-950 px-2 py-1.5 text-xs font-mono font-bold text-indigo-700 dark:text-cyan-300 outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
+                                />
+                              </div>
+                              <div className="sm:col-span-1 flex justify-end">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setInvExtraItems((prev) => prev.filter((row) => row.id !== item.id))
+                                  }
+                                  className="rounded-lg p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition"
+                                  title="Remove item"
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
 
                       <div>
                         <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block mb-1">
@@ -3072,7 +3322,11 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                           className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 py-3 px-4 text-xs font-black text-slate-950 hover:brightness-110 active:scale-95 transition shadow-lg shadow-cyan-400/25"
                         >
                           {savingInvoice ? <RefreshCw size={14} className="animate-spin" /> : <CheckCircle2 size={15} />}
-                          <span>Save & Record Invoice (₹{invTotalAmount.toFixed(0)})</span>
+                          <span>
+                            {editingTxId
+                              ? `Update Invoice (₹${invTotalAmount.toFixed(0)})`
+                              : `Save & Record Invoice (₹${invTotalAmount.toFixed(0)})`}
+                          </span>
                         </button>
                       </div>
                     </div>
