@@ -10,6 +10,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import {
   FrontDeskPlugins,
   getFrontDeskPlugins,
+  fetchFrontDeskPlugins,
   saveFrontDeskPlugins,
 } from "@/lib/plugins";
 import {
@@ -120,6 +121,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
 
   useEffect(() => {
     setPlugins(getFrontDeskPlugins());
+    fetchFrontDeskPlugins().then(setPlugins).catch(() => {});
   }, []);
   const [centerCode, setCenterCode] = useState("");
 

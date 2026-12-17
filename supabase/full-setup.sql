@@ -258,6 +258,7 @@ $$;
 ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS plan TEXT DEFAULT 'trial';
 ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'trial';
 ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS last_payment_utr TEXT;
+ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS frontdesk_plugins JSONB DEFAULT '{"queueTokens": true, "receptionIntake": true, "citizenRequests": true}'::jsonb;
 
 ALTER TABLE public.queue_tokens ADD COLUMN IF NOT EXISTS date DATE NOT NULL DEFAULT CURRENT_DATE;
 ALTER TABLE public.queue_tokens ADD COLUMN IF NOT EXISTS token_sequence INTEGER NOT NULL DEFAULT 1;

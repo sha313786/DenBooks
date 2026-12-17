@@ -6,7 +6,7 @@ import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import { supabase } from "@/lib/supabase";
 import { triggerGlobalLoader } from "@/components/GlobalTransitionLoader";
-import { FrontDeskPlugins, getFrontDeskPlugins } from "@/lib/plugins";
+import { FrontDeskPlugins, getFrontDeskPlugins, fetchFrontDeskPlugins } from "@/lib/plugins";
 import {
   Users,
   LogOut,
@@ -135,9 +135,17 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
   useEffect(() => {
     setPlugins(getFrontDeskPlugins());
+    fetchFrontDeskPlugins().then(setPlugins).catch(() => {});
     const onPluginsChanged = () => setPlugins(getFrontDeskPlugins());
+    const onFocus = () => {
+      fetchFrontDeskPlugins().then(setPlugins).catch(() => {});
+    };
     window.addEventListener("denbooks:plugins-changed", onPluginsChanged);
-    return () => window.removeEventListener("denbooks:plugins-changed", onPluginsChanged);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      window.removeEventListener("denbooks:plugins-changed", onPluginsChanged);
+      window.removeEventListener("focus", onFocus);
+    };
   }, []);
 
   useEffect(() => {
