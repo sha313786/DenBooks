@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
     const { data: employees, error } = await adminClient
       .from("employees")
-      .select("id, name, phone, email, role, pin, is_active, permissions")
+      .select("id, tenant_id, name, phone, email, role, pin, is_active, permissions")
       .eq("is_active", true);
 
     if (error) {
@@ -84,6 +84,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       employee: {
         id: verified.id,
+        tenant_id: verified.tenant_id || undefined,
         name: verified.name,
         phone: verified.phone || "",
         role: verified.role || "Staff",

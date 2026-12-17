@@ -296,6 +296,16 @@ export async function staffLogin(
       const json = await res.json().catch(() => ({}));
       if (res.ok && json?.employee) {
         const emp = json.employee;
+        if (emp.tenant_id && typeof window !== "undefined") {
+          try {
+            const existingRaw = localStorage.getItem("denbooks_current_tenant");
+            const existing = existingRaw ? JSON.parse(existingRaw) : {};
+            localStorage.setItem(
+              "denbooks_current_tenant",
+              JSON.stringify({ ...existing, id: emp.tenant_id })
+            );
+          } catch {}
+        }
         const role = normalizeRole(emp.role || "Staff");
         found = {
           id: emp.id,

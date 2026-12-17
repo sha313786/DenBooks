@@ -624,25 +624,9 @@ export async function createAccountTransaction(
   };
 
   let finalTx = newTx;
+  let tenantId: string | null = await resolveCurrentTenantId();
 
   try {
-    let tenantId: string | undefined;
-    try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (user?.id) {
-        const { data: member } = await supabase
-          .from("tenant_users")
-          .select("tenant_id")
-          .eq("user_id", user.id)
-          .maybeSingle();
-        if (member?.tenant_id) {
-          tenantId = member.tenant_id;
-        }
-      }
-    } catch {}
-
     const insertPayload = tenantId ? { ...newTx, tenant_id: tenantId } : newTx;
     const { data, error } = await supabase.from("account_transactions").insert(insertPayload).select().maybeSingle();
     if (!error && data) {
@@ -658,7 +642,7 @@ export async function createAccountTransaction(
   if (!alreadyExists) {
     memoryTransactions.unshift(finalTx);
   }
-  saveToStorage();
+  saveToStorage(tenantId);
   return finalTx;
 }
 
@@ -686,7 +670,8 @@ export async function updateAccountTransaction(
   id: string,
   updates: Partial<AccountTransaction>
 ): Promise<AccountTransaction> {
-  loadFromStorage();
+  const tenantId = await resolveCurrentTenantId();
+  loadFromStorage(tenantId);
   const index = memoryTransactions.findIndex((t) => t.id === id);
   const existing = index >= 0 ? memoryTransactions[index] : ({ id } as AccountTransaction);
   const updated: AccountTransaction = { ...existing, ...updates, id };
@@ -777,16 +762,25 @@ export async function getPortalWallets(): Promise<PortalWallet[]> {
         }
 
         memoryWallets = mapped as PortalWallet[];
-        saveToStorage();
+        saveToStorage(tenantId);
         return memoryWallets;
       } else {
-        // Table exists in Supabase but has 0 rows - auto-seed so user can see & edit rows in Supabase Table Editor
+        // Table exists in Supabase but has 0 rows for this tenant - seed tenant-scoped default wallets
         try {
-          await supabase.from("portal_wallets").insert(INITIAL_PORTAL_WALLETS);
-          const { data: seeded } = await supabase.from("portal_wallets").select("*").order("name", { ascending: true });
+          const seededRows = INITIAL_PORTAL_WALLETS.map((w) => ({
+            ...w,
+            id: tenantId ? `${w.id}-${tenantId.slice(0, 8)}` : w.id,
+            ...(tenantId ? { tenant_id: tenantId } : {}),
+          }));
+          await supabase.from("portal_wallets").insert(seededRows);
+          let seededQuery = supabase.from("portal_wallets").select("*").order("name", { ascending: true });
+          if (tenantId) {
+            seededQuery = seededQuery.eq("tenant_id", tenantId);
+          }
+          const { data: seeded } = await seededQuery;
           if (seeded && seeded.length > 0) {
             memoryWallets = seeded as PortalWallet[];
-            saveToStorage();
+            saveToStorage(tenantId);
             return memoryWallets;
           }
         } catch {}
@@ -859,16 +853,22 @@ export async function deductPortalWallet(
 export async function createPortalWallet(
   wallet: Omit<PortalWallet, "id">
 ): Promise<PortalWallet> {
-  loadFromStorage();
+  const tenantId = await resolveCurrentTenantId();
+  loadFromStorage(tenantId);
   const newWallet: PortalWallet = {
     ...wallet,
     id: `w-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
   };
   memoryWallets.push(newWallet);
-  saveToStorage();
+  saveToStorage(tenantId);
 
   try {
-    await supabase.from("portal_wallets").insert([newWallet]);
+    await supabase.from("portal_wallets").insert([
+      {
+        ...newWallet,
+        ...(tenantId ? { tenant_id: tenantId } : {}),
+      },
+    ]);
   } catch (err) {
     console.warn("Supabase insert portal_wallets warning:", err);
   }
@@ -881,7 +881,8 @@ export async function updatePortalWallet(
   id: string,
   updates: Partial<Omit<PortalWallet, "id">>
 ): Promise<PortalWallet> {
-  loadFromStorage();
+  const tenantId = await resolveCurrentTenantId();
+  loadFromStorage(tenantId);
   const index = memoryWallets.findIndex((w) => w.id === id);
   if (index === -1) throw new Error("Wallet not found");
 
@@ -889,7 +890,7 @@ export async function updatePortalWallet(
     ...memoryWallets[index],
     ...updates,
   };
-  saveToStorage();
+  saveToStorage(tenantId);
 
   try {
     await supabase.from("portal_wallets").update(updates).eq("id", id);
