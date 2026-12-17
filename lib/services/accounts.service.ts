@@ -421,9 +421,18 @@ export async function resetAllBalancesToZero(): Promise<{
 function loadFromStorage(tenantId?: string | null) {
   if (typeof window === "undefined") return;
   try {
-    // Purge old v1 test seed data
+    // Purge old v1 & unscoped v2 keys so accounts never leak via shared localStorage
     localStorage.removeItem("dd_accounts_transactions_v1");
     localStorage.removeItem("dd_accounts_wallets_v1");
+    localStorage.removeItem(STORAGE_KEY_TX);
+    localStorage.removeItem(STORAGE_KEY_WALLETS);
+
+    const tid = tenantId ?? getScopedStorageKey("", tenantId).replace(/^_/, "");
+    if (!tenantId && !localStorage.getItem("denbooks_current_tenant")) {
+      memoryTransactions = [];
+      memoryWallets = INITIAL_PORTAL_WALLETS.map((w) => ({ ...w, balance: 0 }));
+      return;
+    }
 
     const txKey = getScopedStorageKey(STORAGE_KEY_TX, tenantId);
     const walletKey = getScopedStorageKey(STORAGE_KEY_WALLETS, tenantId);
@@ -485,6 +494,7 @@ function saveToStorage(tenantId?: string | null) {
   try {
     const txKey = getScopedStorageKey(STORAGE_KEY_TX, tenantId);
     const walletKey = getScopedStorageKey(STORAGE_KEY_WALLETS, tenantId);
+    if (txKey === STORAGE_KEY_TX || walletKey === STORAGE_KEY_WALLETS) return;
     localStorage.setItem(txKey, JSON.stringify(memoryTransactions));
     localStorage.setItem(walletKey, JSON.stringify(memoryWallets));
   } catch (e) {
@@ -506,6 +516,33 @@ export async function getAccountTransactions(filters?: TransactionFilters): Prom
   loadFromStorage(tenantId);
 
   try {
+    if (typeof window !== "undefined" && document.cookie.includes("dd_staff_session=")) {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData?.user) {
+        const params = new URLSearchParams();
+        if (tenantId) params.set("tenantId", tenantId);
+        if (filters?.date) params.set("date", filters.date);
+        if (filters?.employeeId && filters.employeeId !== "all") params.set("employeeId", filters.employeeId);
+        const res = await fetch(`/api/staff/transactions?${params.toString()}`);
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json?.transactions)) {
+            let staffResults = json.transactions as AccountTransaction[];
+            if (filters?.type && filters.type !== "all") {
+              staffResults = staffResults.filter((tx) => tx.type === filters.type);
+            }
+            if (filters?.paymentMethod && filters.paymentMethod !== "all") {
+              staffResults = staffResults.filter((tx) => tx.payment_method === filters.paymentMethod);
+            }
+            if (filters?.isSettled !== undefined) {
+              staffResults = staffResults.filter((tx) => tx.is_settled === filters.isSettled);
+            }
+            return staffResults;
+          }
+        }
+      }
+    }
+
     let query = supabase.from("account_transactions").select("*").order("created_at", { ascending: false });
 
     if (tenantId) {
