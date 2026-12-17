@@ -105,6 +105,8 @@ export default function SignupPage() {
           ? crypto.randomUUID()
           : `00000000-0000-4000-8000-${Date.now().toString(16).padStart(12, "0")}`;
 
+      let hasActiveSession = false;
+
       // 1. Sign up user in Supabase Auth (if connected)
       try {
         const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -127,6 +129,9 @@ export default function SignupPage() {
         }
         if (authData?.user?.id) {
           authUserId = authData.user.id;
+        }
+        if (authData?.session) {
+          hasActiveSession = true;
         }
       } catch (authErr) {
         console.warn("Supabase auth offline fallback:", authErr);
@@ -153,8 +158,8 @@ export default function SignupPage() {
 
       saveTenantSubscription(newSub);
 
-      // 3. Store tenant profile for immediate offline-capable access
-      if (typeof window !== "undefined") {
+      // 3. Store tenant profile only if an active session exists (avoids leaking unconfirmed signup profile into other accounts)
+      if (typeof window !== "undefined" && hasActiveSession) {
         const tenantProfile = {
           id: authUserId,
           name: normalizedShopName,
@@ -168,9 +173,10 @@ export default function SignupPage() {
         };
         localStorage.setItem("denbooks_current_tenant", JSON.stringify(tenantProfile));
         document.cookie = "dd_admin_session=1; path=/; max-age=86400; SameSite=Lax";
+        router.push("/dashboard");
+      } else {
+        router.push("/login");
       }
-
-      router.push("/dashboard");
     } catch (err: any) {
       console.error(err);
       setError(err.message || "Failed to create center account. Please try again.");

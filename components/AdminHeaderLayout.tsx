@@ -185,8 +185,52 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
   const [savingTopup, setSavingTopup] = useState(false);
 
   // Load Tenant Profile
-  function loadTenantData() {
+  async function loadTenantData() {
     if (typeof window !== "undefined") {
+      try {
+        const { data: userData } = await supabase.auth.getUser();
+        const user = userData?.user;
+        if (user) {
+          const { data: dbTenant } = await supabase
+            .from("tenants")
+            .select("id, shop_name, name, owner_name, owner_phone, state, logo_url")
+            .eq("id", user.id)
+            .maybeSingle();
+
+          const resolvedName =
+            dbTenant?.shop_name ||
+            dbTenant?.name ||
+            user.user_metadata?.shop_name ||
+            "DenBooks Center";
+          const resolvedOwner =
+            dbTenant?.owner_name || user.user_metadata?.full_name || "Owner";
+          const resolvedPhone =
+            dbTenant?.owner_phone || user.user_metadata?.phone || "";
+          const resolvedState =
+            dbTenant?.state || user.user_metadata?.state || "Kerala";
+
+          setShopName(resolvedName);
+          setOwnerName(resolvedOwner);
+          setPhone(resolvedPhone);
+          setStateName(resolvedState);
+          if (dbTenant?.logo_url) setLogoUrl(dbTenant.logo_url);
+
+          localStorage.setItem(
+            "denbooks_current_tenant",
+            JSON.stringify({
+              id: dbTenant?.id || user.id,
+              name: resolvedName,
+              owner: resolvedOwner,
+              phone: resolvedPhone,
+              email: user.email || "",
+              state: resolvedState,
+              logoUrl: dbTenant?.logo_url || "",
+            })
+          );
+          return;
+        }
+      } catch {}
+
       const stored = localStorage.getItem("denbooks_current_tenant");
       if (stored) {
         try {
