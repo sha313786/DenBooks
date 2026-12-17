@@ -646,11 +646,11 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
   const allocationRemaining = invTotalAmount - totalAllocated;
   const isCreditActive = allocatedCredit > 0;
 
-  function handleAddInvoiceItem(serviceName = "", defaultCharge = 50, onlinePayment = 0) {
+  function handleAddInvoiceItem(serviceName = "", defaultCharge = 0, onlinePayment = 0) {
     const defaultWallet = wallets.length > 0 ? wallets[0] : null;
     const newItem: CitizenInvoiceItem = {
       id: `it-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      service_name: serviceName || "General Citizen Service",
+      service_name: serviceName,
       wallet_id: defaultWallet?.id || "",
       wallet_name: defaultWallet?.name || "",
       online_payment: onlinePayment,
@@ -658,6 +658,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       total: onlinePayment + defaultCharge,
     };
     const isSingleEmptyRow =
+      Boolean(serviceName.trim()) &&
       invItems.length === 1 &&
       !invItems[0].service_name.trim() &&
       Number(invItems[0].charges || 0) === 0 &&
