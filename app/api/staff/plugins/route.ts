@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: Request) {
   try {
     const cookieStore = await cookies();
@@ -51,7 +53,10 @@ export async function GET(req: Request) {
       .eq("id", tenantId)
       .maybeSingle();
 
-    return NextResponse.json({ plugins: tenant?.frontdesk_plugins || null });
+    return NextResponse.json(
+      { plugins: tenant?.frontdesk_plugins || null },
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
   } catch {
     return NextResponse.json({ plugins: null });
   }

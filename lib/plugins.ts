@@ -27,9 +27,9 @@ export function getFrontDeskPlugins(): FrontDeskPlugins {
   if (typeof window === "undefined") return DEFAULT_FRONT_DESK_PLUGINS;
   try {
     const scopedKey = getScopedStorageKey(STORAGE_KEY_PLUGINS);
-    const raw = localStorage.getItem(scopedKey) || localStorage.getItem(STORAGE_KEY_PLUGINS);
-    if (raw) {
-      return normalizePlugins(JSON.parse(raw));
+    if (scopedKey !== STORAGE_KEY_PLUGINS) {
+      const raw = localStorage.getItem(scopedKey);
+      if (raw) return normalizePlugins(JSON.parse(raw));
     }
   } catch {}
   return DEFAULT_FRONT_DESK_PLUGINS;
