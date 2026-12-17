@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { getScopedStorageKey, resolveCurrentTenantId } from "@/lib/services/tenant";
 import { getCurrentTenantSubscription, getPlanLimits } from "@/lib/services/subscription.service";
 import { EmployeePermissions, UserRole, getRolePermissions } from "@/types";
 
@@ -67,14 +68,15 @@ const STORAGE_KEY_STAFF_SESSION_LEGACY = "dd_staff_session_v1";
 
 let memoryEmployees: Employee[] = [...DEFAULT_EMPLOYEES];
 
-function loadFromStorage(): Employee[] {
+function loadFromStorage(tenantId?: string | null): Employee[] {
   if (typeof window === "undefined") return memoryEmployees;
   try {
     // Purge old v1 keys that had hardcoded sample employees and mock sessions
     localStorage.removeItem(STORAGE_KEY_EMPLOYEES_LEGACY);
     localStorage.removeItem(STORAGE_KEY_STAFF_SESSION_LEGACY);
 
-    const raw = localStorage.getItem(STORAGE_KEY_EMPLOYEES);
+    const empKey = getScopedStorageKey(STORAGE_KEY_EMPLOYEES, tenantId);
+    const raw = localStorage.getItem(empKey);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
@@ -96,24 +98,25 @@ function loadFromStorage(): Employee[] {
             },
           };
         });
-        saveToStorage(memoryEmployees);
+        saveToStorage(memoryEmployees, tenantId);
         return memoryEmployees;
       }
     }
     // Fresh start — no sample employees
     memoryEmployees = [];
-    localStorage.setItem(STORAGE_KEY_EMPLOYEES, JSON.stringify([]));
+    localStorage.setItem(empKey, JSON.stringify([]));
   } catch (e) {
     console.warn("Error loading employees from localStorage:", e);
   }
   return memoryEmployees;
 }
 
-function saveToStorage(employees: Employee[]): void {
+function saveToStorage(employees: Employee[], tenantId?: string | null): void {
   memoryEmployees = employees;
   if (typeof window !== "undefined") {
     try {
-      localStorage.setItem(STORAGE_KEY_EMPLOYEES, JSON.stringify(employees));
+      const empKey = getScopedStorageKey(STORAGE_KEY_EMPLOYEES, tenantId);
+      localStorage.setItem(empKey, JSON.stringify(employees));
     } catch (e) {
       console.warn("Error saving employees to localStorage:", e);
     }
@@ -125,14 +128,21 @@ function saveToStorage(employees: Employee[]): void {
 // -------------------------------------------------------------
 
 export async function getEmployees(): Promise<Employee[]> {
-  const localList = loadFromStorage();
+  const tenantId = await resolveCurrentTenantId();
+  const localList = loadFromStorage(tenantId);
 
   // Attempt to sync with Supabase if table exists
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from("employees")
       .select("*")
       .order("created_at", { ascending: false });
+
+    if (tenantId) {
+      query = query.eq("tenant_id", tenantId);
+    }
+
+    const { data, error } = await query;
 
     if (!error && Array.isArray(data) && data.length > 0) {
       const synced: Employee[] = data.map((d: any) => {
@@ -174,7 +184,8 @@ export async function getEmployees(): Promise<Employee[]> {
 export async function createEmployee(
   data: Omit<Employee, "id" | "joinedDate">
 ): Promise<Employee> {
-  const currentList = loadFromStorage();
+  const tenantId = await resolveCurrentTenantId();
+  const currentList = loadFromStorage(tenantId);
   const sub = getCurrentTenantSubscription();
   const limits = getPlanLimits(sub.plan);
 
@@ -191,12 +202,13 @@ export async function createEmployee(
   };
 
   const list = [newEmp, ...currentList];
-  saveToStorage(list);
+  saveToStorage(list, tenantId);
 
   // Sync to Supabase in background
   try {
     await supabase.from("employees").insert({
       id: newEmp.id,
+      ...(tenantId ? { tenant_id: tenantId } : {}),
       name: newEmp.name,
       phone: newEmp.phone,
       email: newEmp.email,

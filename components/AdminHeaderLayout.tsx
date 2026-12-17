@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { triggerGlobalLoader } from "@/components/GlobalTransitionLoader";
+import { clearTenantCache } from "@/lib/services/tenant";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
   FrontDeskPlugins,
@@ -764,6 +765,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                 await supabase.auth.signOut({ scope: "local" });
               } catch {}
               if (typeof document !== "undefined") {
+                clearTenantCache();
                 document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
                 document.cookie = "dd_staff_session=; path=/; max-age=0; SameSite=Lax";
                 try {

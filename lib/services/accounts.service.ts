@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { getScopedStorageKey, resolveCurrentTenantId } from "@/lib/services/tenant";
 
 export type TransactionType = "income" | "expense" | "portal_topup";
 export type PaymentMethod = "Cash" | "UPI" | "Bank Transfer";
@@ -418,14 +419,17 @@ export async function resetAllBalancesToZero(): Promise<{
   return { transactions: clearedTx, wallets: clearedWallets };
 }
 
-function loadFromStorage() {
+function loadFromStorage(tenantId?: string | null) {
   if (typeof window === "undefined") return;
   try {
     // Purge old v1 test seed data
     localStorage.removeItem("dd_accounts_transactions_v1");
     localStorage.removeItem("dd_accounts_wallets_v1");
 
-    const rawTx = localStorage.getItem(STORAGE_KEY_TX);
+    const txKey = getScopedStorageKey(STORAGE_KEY_TX, tenantId);
+    const walletKey = getScopedStorageKey(STORAGE_KEY_WALLETS, tenantId);
+
+    const rawTx = localStorage.getItem(txKey);
     if (rawTx) {
       const parsed = JSON.parse(rawTx);
       if (Array.isArray(parsed)) {
@@ -433,9 +437,9 @@ function loadFromStorage() {
       }
     } else {
       memoryTransactions = [];
-      localStorage.setItem(STORAGE_KEY_TX, JSON.stringify([]));
+      localStorage.setItem(txKey, JSON.stringify([]));
     }
-    const rawWallets = localStorage.getItem(STORAGE_KEY_WALLETS);
+    const rawWallets = localStorage.getItem(walletKey);
     if (rawWallets) {
       const parsed = JSON.parse(rawWallets);
       if (Array.isArray(parsed) && parsed.length > 0) {
@@ -463,25 +467,27 @@ function loadFromStorage() {
         });
 
         memoryWallets = mapped;
-        localStorage.setItem(STORAGE_KEY_WALLETS, JSON.stringify(memoryWallets));
+        localStorage.setItem(walletKey, JSON.stringify(memoryWallets));
       } else {
         memoryWallets = INITIAL_PORTAL_WALLETS;
-        localStorage.setItem(STORAGE_KEY_WALLETS, JSON.stringify(memoryWallets));
+        localStorage.setItem(walletKey, JSON.stringify(memoryWallets));
       }
     } else {
       memoryWallets = INITIAL_PORTAL_WALLETS;
-      localStorage.setItem(STORAGE_KEY_WALLETS, JSON.stringify(memoryWallets));
+      localStorage.setItem(walletKey, JSON.stringify(memoryWallets));
     }
   } catch (e) {
     console.warn("Storage load warning:", e);
   }
 }
 
-function saveToStorage() {
+function saveToStorage(tenantId?: string | null) {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(memoryTransactions));
-    localStorage.setItem(STORAGE_KEY_WALLETS, JSON.stringify(memoryWallets));
+    const txKey = getScopedStorageKey(STORAGE_KEY_TX, tenantId);
+    const walletKey = getScopedStorageKey(STORAGE_KEY_WALLETS, tenantId);
+    localStorage.setItem(txKey, JSON.stringify(memoryTransactions));
+    localStorage.setItem(walletKey, JSON.stringify(memoryWallets));
   } catch (e) {
     console.warn("Storage save warning:", e);
   }
@@ -497,10 +503,15 @@ export type TransactionFilters = {
 
 // Fetch all transactions with optional date and employee filter
 export async function getAccountTransactions(filters?: TransactionFilters): Promise<AccountTransaction[]> {
-  loadFromStorage();
+  const tenantId = await resolveCurrentTenantId();
+  loadFromStorage(tenantId);
 
   try {
     let query = supabase.from("account_transactions").select("*").order("created_at", { ascending: false });
+
+    if (tenantId) {
+      query = query.eq("tenant_id", tenantId);
+    }
 
     if (filters?.date) {
       query = query.eq("transaction_date", filters.date);
@@ -722,9 +733,14 @@ export async function deleteAccountTransaction(id: string): Promise<void> {
 
 // Fetch all portal wallets
 export async function getPortalWallets(): Promise<PortalWallet[]> {
-  loadFromStorage();
+  const tenantId = await resolveCurrentTenantId();
+  loadFromStorage(tenantId);
   try {
-    const { data, error } = await supabase.from("portal_wallets").select("*").order("name", { ascending: true });
+    let query = supabase.from("portal_wallets").select("*").order("name", { ascending: true });
+    if (tenantId) {
+      query = query.eq("tenant_id", tenantId);
+    }
+    const { data, error } = await query;
     if (!error && data) {
       if (data.length > 0) {
         // Map any legacy kseb or sarathi rows to Bank and Other
