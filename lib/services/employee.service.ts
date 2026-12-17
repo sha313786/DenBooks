@@ -267,43 +267,102 @@ export async function staffLogin(
   phoneOrName: string,
   pin: string
 ): Promise<StaffSession> {
-  const employees = await getEmployees();
   const cleanInput = phoneOrName.trim().toLowerCase();
+  const inputDigits = phoneOrName.replace(/\D/g, "");
   const cleanPin = pin.trim();
 
-  let found = employees.find(
-    (e) =>
-      e.isActive &&
-      (e.phone.toLowerCase() === cleanInput ||
-        e.name.toLowerCase() === cleanInput ||
-        (e.email && e.email.toLowerCase() === cleanInput))
-  );
+  let found: Employee | undefined;
 
-  // Auto-seed test verification employee if needed
-  if (!found && (cleanInput === "demo" || cleanInput === "admin")) {
-    if (cleanPin === "1234" || cleanPin === "0000" || cleanPin === "admin") {
-      const demoEmp: Employee = {
-        id: "emp-demo-desk",
-        name: "Staff Desk (Demo)",
-        phone: "",
-        role: normalizeRole("Branch Supervisor"),
-        pin: "1234",
-        isActive: true,
-        joinedDate: "2026-01-01",
-        permissions: getRolePermissions(normalizeRole("Branch Supervisor")),
-      };
-      const list = [demoEmp, ...employees];
-      saveToStorage(list);
-      found = demoEmp;
+  // 1. Verify via server-side API (works across all devices/incognito without exposing employee PINs to anon)
+  if (typeof window !== "undefined") {
+    try {
+      const res = await fetch("/api/staff/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: phoneOrName.trim(), pin: cleanPin }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json?.employee) {
+        const emp = json.employee;
+        const role = normalizeRole(emp.role || "Staff");
+        found = {
+          id: emp.id,
+          name: emp.name,
+          phone: emp.phone || "",
+          role,
+          pin: cleanPin,
+          isActive: true,
+          joinedDate: new Date().toISOString().split("T")[0],
+          permissions: emp.permissions || getRolePermissions(role),
+        };
+      } else if ((res.status === 401 || res.status === 404) && !json?.fallback) {
+        // Only hard-fail if not found in localStorage either (handles offline/local-only staff)
+        const localOnly = loadFromStorage().find(
+          (e) =>
+            e.isActive &&
+            (e.phone.toLowerCase().trim() === cleanInput ||
+              (inputDigits.length >= 10 &&
+                e.phone.replace(/\D/g, "").slice(-10) === inputDigits.slice(-10)) ||
+              e.name.toLowerCase().trim() === cleanInput ||
+              (e.email && e.email.toLowerCase().trim() === cleanInput))
+        );
+        if (!localOnly) {
+          throw new Error(json?.error || "Staff login failed.");
+        }
+        if (localOnly.pin !== cleanPin) {
+          throw new Error("Incorrect 4-digit PIN. Please try again or ask admin.");
+        }
+        found = localOnly;
+      }
+    } catch (apiErr: any) {
+      if (
+        apiErr?.message?.includes("No active employee") ||
+        apiErr?.message?.includes("Incorrect")
+      ) {
+        throw apiErr;
+      }
     }
   }
 
+  // 2. Fallback to getEmployees() / localStorage if API route was unavailable
   if (!found) {
-    throw new Error("No active employee account found with this phone number or name.");
-  }
+    const employees = await getEmployees();
+    found = employees.find(
+      (e) =>
+        e.isActive &&
+        (e.phone.toLowerCase().trim() === cleanInput ||
+          (inputDigits.length >= 10 &&
+            e.phone.replace(/\D/g, "").slice(-10) === inputDigits.slice(-10)) ||
+          e.name.toLowerCase().trim() === cleanInput ||
+          (e.email && e.email.toLowerCase().trim() === cleanInput))
+    );
 
-  if (found.pin !== cleanPin) {
-    throw new Error("Incorrect 4-digit PIN. Please try again or ask admin.");
+    // Auto-seed test verification employee if needed
+    if (!found && (cleanInput === "demo" || cleanInput === "admin")) {
+      if (cleanPin === "1234" || cleanPin === "0000" || cleanPin === "admin") {
+        const demoEmp: Employee = {
+          id: "emp-demo-desk",
+          name: "Staff Desk (Demo)",
+          phone: "",
+          role: normalizeRole("Branch Supervisor"),
+          pin: "1234",
+          isActive: true,
+          joinedDate: "2026-01-01",
+          permissions: getRolePermissions(normalizeRole("Branch Supervisor")),
+        };
+        const list = [demoEmp, ...employees];
+        saveToStorage(list);
+        found = demoEmp;
+      }
+    }
+
+    if (!found) {
+      throw new Error("No active employee account found with this phone number or name.");
+    }
+
+    if (found.pin !== cleanPin) {
+      throw new Error("Incorrect 4-digit PIN. Please try again or ask admin.");
+    }
   }
 
   const session: StaffSession = {
@@ -313,7 +372,7 @@ export async function staffLogin(
     role: found.role,
     loginTime: new Date().toISOString(),
     token: `token-${found.id}-${Date.now()}`,
-    permissions: getRolePermissions(found.role),
+    permissions: found.permissions || getRolePermissions(found.role),
   };
 
   if (typeof window !== "undefined") {

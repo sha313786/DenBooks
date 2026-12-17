@@ -1,0 +1,99 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+
+function digitsOnly(val: string | null | undefined): string {
+  return (val || "").replace(/\D/g, "");
+}
+
+function phonesMatch(stored: string | null | undefined, inputDigits: string): boolean {
+  if (!stored || !inputDigits) return false;
+  const storedDigits = digitsOnly(stored);
+  if (!storedDigits) return false;
+  if (storedDigits === inputDigits) return true;
+  if (storedDigits.length >= 10 && inputDigits.length >= 10) {
+    return storedDigits.slice(-10) === inputDigits.slice(-10);
+  }
+  return false;
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const identifier = String(body?.identifier || "").trim();
+    const pin = String(body?.pin || "").trim();
+
+    if (!identifier || !pin) {
+      return NextResponse.json(
+        { error: "Mobile number/name and PIN are required." },
+        { status: 400 }
+      );
+    }
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+
+    if (!supabaseUrl || !serviceKey) {
+      return NextResponse.json(
+        { error: "Server auth config unavailable", fallback: true },
+        { status: 503 }
+      );
+    }
+
+    const adminClient = createClient(supabaseUrl, serviceKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+
+    const { data: employees, error } = await adminClient
+      .from("employees")
+      .select("id, name, phone, email, role, pin, is_active, permissions")
+      .eq("is_active", true);
+
+    if (error) {
+      return NextResponse.json(
+        { error: error.message, fallback: true },
+        { status: 500 }
+      );
+    }
+
+    const cleanInput = identifier.toLowerCase();
+    const inputDigits = digitsOnly(identifier);
+
+    const matched = (employees || []).filter(
+      (e: any) =>
+        (e.phone && e.phone.toLowerCase().trim() === cleanInput) ||
+        phonesMatch(e.phone, inputDigits) ||
+        (e.name && e.name.toLowerCase().trim() === cleanInput) ||
+        (e.email && e.email.toLowerCase().trim() === cleanInput)
+    );
+
+    if (matched.length === 0) {
+      return NextResponse.json(
+        { error: "No active employee account found with this phone number or name." },
+        { status: 404 }
+      );
+    }
+
+    const verified = matched.find((e: any) => String(e.pin || "").trim() === pin);
+    if (!verified) {
+      return NextResponse.json(
+        { error: "Incorrect 4-digit PIN. Please try again or ask admin." },
+        { status: 401 }
+      );
+    }
+
+    return NextResponse.json({
+      employee: {
+        id: verified.id,
+        name: verified.name,
+        phone: verified.phone || "",
+        role: verified.role || "Staff",
+        permissions: verified.permissions || undefined,
+      },
+    });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err?.message || "Staff login failed", fallback: true },
+      { status: 500 }
+    );
+  }
+}

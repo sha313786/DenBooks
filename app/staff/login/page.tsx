@@ -126,7 +126,7 @@ export default function StaffLoginPage() {
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 block mb-1.5">
                 Staff Mobile Number
               </label>
               <div className="relative">
@@ -144,7 +144,7 @@ export default function StaffLoginPage() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
                   4-Digit Security PIN
                 </label>
                 <span className="text-[10px] text-slate-500">Contact admin if forgotten</span>
