@@ -286,16 +286,22 @@ CREATE POLICY "Allow authenticated full access to tenant_users"
 ON public.tenant_users FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Allow authenticated full access to employees" ON public.employees;
-CREATE POLICY "Allow authenticated full access to employees"
-ON public.employees FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Allow tenant-scoped access to employees"
+ON public.employees FOR ALL TO authenticated
+USING (tenant_id = auth.uid() OR tenant_id IN (SELECT tenant_id FROM public.tenant_users WHERE user_id = auth.uid()))
+WITH CHECK (tenant_id = auth.uid() OR tenant_id IN (SELECT tenant_id FROM public.tenant_users WHERE user_id = auth.uid()));
 
 DROP POLICY IF EXISTS "Allow authenticated full access to portal_wallets" ON public.portal_wallets;
-CREATE POLICY "Allow authenticated full access to portal_wallets"
-ON public.portal_wallets FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Allow tenant-scoped access to portal_wallets"
+ON public.portal_wallets FOR ALL TO authenticated
+USING (tenant_id = auth.uid() OR tenant_id IN (SELECT tenant_id FROM public.tenant_users WHERE user_id = auth.uid()))
+WITH CHECK (tenant_id = auth.uid() OR tenant_id IN (SELECT tenant_id FROM public.tenant_users WHERE user_id = auth.uid()));
 
 DROP POLICY IF EXISTS "Allow authenticated full access to account_transactions" ON public.account_transactions;
-CREATE POLICY "Allow authenticated full access to account_transactions"
-ON public.account_transactions FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Allow tenant-scoped access to account_transactions"
+ON public.account_transactions FOR ALL TO authenticated
+USING (tenant_id = auth.uid() OR tenant_id IN (SELECT tenant_id FROM public.tenant_users WHERE user_id = auth.uid()))
+WITH CHECK (tenant_id = auth.uid() OR tenant_id IN (SELECT tenant_id FROM public.tenant_users WHERE user_id = auth.uid()));
 
 DROP POLICY IF EXISTS "Allow authenticated full access to customers" ON public.customers;
 CREATE POLICY "Allow authenticated full access to customers"

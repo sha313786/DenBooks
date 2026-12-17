@@ -344,32 +344,32 @@ let memoryWallets: PortalWallet[] = INITIAL_PORTAL_WALLETS.map((w) => ({ ...w, b
 const STORAGE_KEY_TX = "dd_accounts_transactions_v2";
 const STORAGE_KEY_WALLETS = "dd_accounts_wallets_v2";
 
-// 1. Reset ONLY Portal & Bank Wallets to ₹0 (preserves daybook services & invoices!)
+// 1. Reset ONLY Portal & Bank Wallets to ₹0 for the current tenant (preserves daybook services & invoices!)
 export async function resetPortalWalletsToZero(): Promise<PortalWallet[]> {
-  loadFromStorage();
+  const tenantId = await resolveCurrentTenantId();
+  loadFromStorage(tenantId);
   memoryWallets = memoryWallets.map((w) => ({
     ...w,
     balance: 0,
     last_topup_amount: 0,
     last_topup_date: undefined,
   }));
-  if (typeof window !== "undefined") {
-    try {
-      localStorage.setItem(STORAGE_KEY_WALLETS, JSON.stringify(memoryWallets));
-    } catch {}
-  }
+  saveToStorage(tenantId);
 
-  // Persist directly to Supabase with await (both bulk and per-id)
+  // Persist directly to Supabase scoped strictly to this tenant
   try {
-    await supabase
-      .from("portal_wallets")
-      .update({ balance: 0, last_topup_amount: 0, last_topup_date: null })
-      .neq("id", "non-existent");
-    for (const w of memoryWallets) {
+    if (tenantId) {
       await supabase
         .from("portal_wallets")
         .update({ balance: 0, last_topup_amount: 0, last_topup_date: null })
-        .eq("id", w.id);
+        .eq("tenant_id", tenantId);
+    } else {
+      for (const w of memoryWallets) {
+        await supabase
+          .from("portal_wallets")
+          .update({ balance: 0, last_topup_amount: 0, last_topup_date: null })
+          .eq("id", w.id);
+      }
     }
   } catch (err) {
     console.error("Supabase resetPortalWallets error:", err);
@@ -378,27 +378,26 @@ export async function resetPortalWalletsToZero(): Promise<PortalWallet[]> {
   return [...memoryWallets];
 }
 
-// 2. Reset ONLY Daybook Transactions (preserves portal wallets!)
+// 2. Reset ONLY Daybook Transactions for the current tenant (preserves portal wallets!)
 export async function resetDaybookTransactions(dateFilter?: string): Promise<AccountTransaction[]> {
-  loadFromStorage();
+  const tenantId = await resolveCurrentTenantId();
+  loadFromStorage(tenantId);
   if (dateFilter) {
     memoryTransactions = memoryTransactions.filter((tx) => tx.transaction_date !== dateFilter);
   } else {
     memoryTransactions = [];
   }
 
-  if (typeof window !== "undefined") {
-    try {
-      localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(memoryTransactions));
-    } catch {}
-  }
+  saveToStorage(tenantId);
 
-  // Delete directly from Supabase
+  // Delete directly from Supabase scoped strictly to this tenant
   try {
-    if (dateFilter) {
-      await supabase.from("account_transactions").delete().eq("transaction_date", dateFilter);
-    } else {
-      await supabase.from("account_transactions").delete().neq("id", "non-existent");
+    if (tenantId) {
+      let query = supabase.from("account_transactions").delete().eq("tenant_id", tenantId);
+      if (dateFilter) {
+        query = query.eq("transaction_date", dateFilter);
+      }
+      await query;
     }
   } catch (err) {
     console.error("Supabase resetDaybook error:", err);
@@ -721,6 +720,23 @@ export async function getPortalWallets(): Promise<PortalWallet[]> {
   const tenantId = await resolveCurrentTenantId();
   loadFromStorage(tenantId);
   try {
+    if (typeof window !== "undefined" && document.cookie.includes("dd_staff_session=")) {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData?.user) {
+        const res = await fetch(
+          `/api/staff/wallets${tenantId ? `?tenantId=${encodeURIComponent(tenantId)}` : ""}`
+        );
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json?.wallets) && json.wallets.length > 0) {
+            memoryWallets = json.wallets as PortalWallet[];
+            saveToStorage(tenantId);
+            return memoryWallets;
+          }
+        }
+      }
+    }
+
     let query = supabase.from("portal_wallets").select("*").order("name", { ascending: true });
     if (tenantId) {
       query = query.eq("tenant_id", tenantId);
@@ -785,6 +801,21 @@ export async function getPortalWallets(): Promise<PortalWallet[]> {
           }
         } catch {}
       }
+    }
+    if (error && typeof window !== "undefined") {
+      try {
+        const res = await fetch(
+          `/api/staff/wallets${tenantId ? `?tenantId=${encodeURIComponent(tenantId)}` : ""}`
+        );
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json?.wallets) && json.wallets.length > 0) {
+            memoryWallets = json.wallets as PortalWallet[];
+            saveToStorage(tenantId);
+            return memoryWallets;
+          }
+        }
+      } catch {}
     }
   } catch (err) {
     console.warn("Supabase portal_wallets fetch warning:", err);
