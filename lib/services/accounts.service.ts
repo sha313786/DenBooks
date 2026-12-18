@@ -542,7 +542,15 @@ export async function getAccountTransactions(filters?: TransactionFilters): Prom
             staffResults = staffResults.filter((tx) => tx.type === filters.type);
           }
           if (filters?.paymentMethod && filters.paymentMethod !== "all") {
-            staffResults = staffResults.filter((tx) => tx.payment_method === filters.paymentMethod);
+            staffResults = staffResults.filter((tx) => {
+              if (tx.payment_split) {
+                if (filters.paymentMethod === "Cash") return Number(tx.payment_split.cash) > 0;
+                if (filters.paymentMethod === "UPI" || filters.paymentMethod === "Bank Transfer") {
+                  return Number(tx.payment_split.upi) > 0;
+                }
+              }
+              return tx.payment_method === filters.paymentMethod;
+            });
           }
           if (filters?.isSettled !== undefined) {
             staffResults = staffResults.filter((tx) => tx.is_settled === filters.isSettled);

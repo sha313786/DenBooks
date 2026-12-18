@@ -644,7 +644,17 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     return transactions.filter((tx) => {
       if (tx.transaction_date !== selectedDate) return false;
       if (filterType !== "all" && tx.type !== filterType) return false;
-      if (filterMethod !== "all" && tx.payment_method !== filterMethod) return false;
+      if (filterMethod !== "all") {
+        if (tx.payment_split) {
+          const matchesCash = filterMethod === "Cash" && Number(tx.payment_split.cash) > 0;
+          const matchesUpi =
+            (filterMethod === "UPI" || filterMethod === "Bank Transfer") &&
+            Number(tx.payment_split.upi) > 0;
+          if (!matchesCash && !matchesUpi) return false;
+        } else if (tx.payment_method !== filterMethod) {
+          return false;
+        }
+      }
       if (staffFilter !== "all" && tx.employee_id !== staffFilter) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -2379,19 +2389,44 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                           </span>
                         </td>
                         <td className="px-4 py-3.5 whitespace-nowrap">
-                          {!tx.is_settled && (!tx.payment_split || (tx.payment_split.cash === 0 && tx.payment_split.upi === 0)) ? (
+                          {tx.payment_split &&
+                          [
+                            Number(tx.payment_split.cash) > 0,
+                            Number(tx.payment_split.upi) > 0,
+                            Number(tx.payment_split.credit) > 0,
+                          ].filter(Boolean).length > 1 ? (
+                            <div className="inline-flex flex-wrap items-center gap-1">
+                              {Number(tx.payment_split.cash) > 0 && (
+                                <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                  💵 ₹{Number(tx.payment_split.cash).toFixed(0)}
+                                </span>
+                              )}
+                              {Number(tx.payment_split.upi) > 0 && (
+                                <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/50">
+                                  📱 ₹{Number(tx.payment_split.upi).toFixed(0)}
+                                </span>
+                              )}
+                              {Number(tx.payment_split.credit) > 0 && (
+                                <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
+                                  📒 ₹{Number(tx.payment_split.credit).toFixed(0)}
+                                </span>
+                              )}
+                            </div>
+                          ) : !tx.is_settled && (!tx.payment_split || (tx.payment_split.cash === 0 && tx.payment_split.upi === 0)) ? (
                             <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/50">
                               📒 Khata
                             </span>
                           ) : (
                             <span
                               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                                tx.payment_method === "Cash"
-                                  ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
-                                  : "bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/50"
+                                (tx.payment_split ? Number(tx.payment_split.upi) > 0 : tx.payment_method !== "Cash")
+                                  ? "bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/50"
+                                  : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                               }`}
                             >
-                              {tx.payment_method === "Cash" ? "💵 Cash" : "📱 UPI"}
+                              {(tx.payment_split ? Number(tx.payment_split.upi) > 0 : tx.payment_method !== "Cash")
+                                ? "📱 UPI"
+                                : "💵 Cash"}
                             </span>
                           )}
                           {!tx.is_settled && (

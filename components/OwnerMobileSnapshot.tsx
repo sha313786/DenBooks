@@ -378,10 +378,17 @@ export default function OwnerMobileSnapshot({
                     (t.employee_id === rec.employee_id ||
                       t.employee_name === rec.employee_name) &&
                     t.transaction_date === selectedDate &&
-                    t.payment_method === "Cash" &&
-                    t.is_settled
+                    t.type === "income"
                 )
-                .reduce((sum, t) => sum + t.amount, 0);
+                .reduce((sum, t) => {
+                  if (t.payment_split) {
+                    return sum + (Number(t.payment_split.cash) || 0);
+                  }
+                  if (t.payment_method === "Cash" && t.is_settled) {
+                    return sum + t.amount;
+                  }
+                  return sum;
+                }, 0);
 
               const staffTxCount = transactions.filter(
                 (t) =>
