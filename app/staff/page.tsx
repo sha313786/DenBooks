@@ -76,6 +76,8 @@ import {
   PaymentSplit,
   getNextInvoiceNumber,
   peekNextInvoiceNumber,
+  calculateDaybookSummary,
+  getOpeningBalanceOverride,
 } from "@/lib/services/accounts.service";
 import {
   StaffAttendanceRecord,
@@ -160,6 +162,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
   // Data states
   const [transactions, setTransactions] = useState<AccountTransaction[]>([]);
+  const [allShopTransactions, setAllShopTransactions] = useState<AccountTransaction[]>([]);
   const [requests, setRequests] = useState<AdminRequest[]>([]);
   const [products, setProducts] = useState<CounterProduct[]>([]);
   const [serviceCharges, setServiceCharges] = useState<ServiceChargeItem[]>([]);
@@ -354,10 +357,15 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       const empId = currentSession?.employeeId;
       const isSupervisorOrOwner = currentSession?.role === normalizeRole("Business Owner") || empId === "emp-owner";
 
+      // Fetch full shop transactions (for accurate synced Cash In Drawer & Opening Balance)
+      const allShopTx = await getAccountTransactions();
+      setAllShopTransactions(allShopTx);
+
       // Separate feed: Counter employees only load transactions they entered during their shift
-      const txList = await getAccountTransactions({
-        date: today,
-        employeeId: isSupervisorOrOwner ? undefined : empId,
+      const txList = allShopTx.filter((tx) => {
+        if (tx.transaction_date !== today) return false;
+        if (!isSupervisorOrOwner && empId && tx.employee_id !== empId) return false;
+        return true;
       });
       const [reqList, walletList, tokenList] = await Promise.all([
         getAdminRequests().catch(() => []),
@@ -399,6 +407,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
   useEffect(() => {
     const refreshWallets = () => {
       getPortalWallets().then(setWallets).catch(() => {});
+      getAccountTransactions().then(setAllShopTransactions).catch(() => {});
     };
     window.addEventListener("denbooks:wallets-changed", refreshWallets);
     window.addEventListener("focus", refreshWallets);
@@ -1133,6 +1142,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       });
 
       setTransactions((prev) => [newTx, ...prev]);
+      setAllShopTransactions((prev) => (prev.some((t) => t.id === newTx.id) ? prev : [newTx, ...prev]));
       setShowInvoiceModal(false);
 
       // Deduct wallets for multi-item citizen billing
@@ -1641,7 +1651,14 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       }
     });
 
-    const netCashInHand = Math.max(0, totalCash - cashExpense);
+    const today = getTodayDateString();
+    const drawerTxSource = allShopTransactions.length > 0 ? allShopTransactions : transactions;
+    const syncedSummary = calculateDaybookSummary(
+      drawerTxSource,
+      today,
+      getOpeningBalanceOverride(today)
+    );
+    const netCashInHand = syncedSummary.cashInHand;
 
     return {
       totalCash,
@@ -1655,7 +1672,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       expenseCount,
       netCashInHand,
     };
-  }, [transactions]);
+  }, [transactions, allShopTransactions]);
 
   // Unsettled Khata / Dues list
   const khataList = useMemo(() => {
