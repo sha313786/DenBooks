@@ -2005,15 +2005,24 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
           {/* 2. Overview Dashboard: KPI Summary Row + Wallets Strip */}
       {!hideHeaderWidgets && subTab === "daybook" && (
         <div className="space-y-4">
-          {/* Top: 4 Compact Financial KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {/* Top: 5 Compact Financial KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <KpiCard
+              label="Opening Balance"
+              value={summary.openingBalance.toFixed(0)}
+              icon={<Wallet size={15} />}
+              color="amber"
+              sublabel="Prev closing cash"
+              trend={summary.openingBalance > 0 ? "Carried fwd" : "₹0 opening"}
+              isDark={isDark}
+            />
             <KpiCard
               label="Cash In Drawer"
               value={summary.cashInHand.toFixed(0)}
               icon={<IndianRupee size={15} />}
               color="emerald"
-              sublabel="Physical drawer"
-              trend={summary.cashInHand > 0 ? "+ today" : "No cash yet"}
+              sublabel="Opening + Cash - Exp"
+              trend={summary.cashInHand > 0 ? "Live drawer" : "No cash yet"}
               isDark={isDark}
             />
             <KpiCard

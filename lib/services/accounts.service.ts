@@ -1061,12 +1061,13 @@ export async function deletePortalWallet(id: string): Promise<void> {
 // Daybook Summary Statistics
 export type DaybookSummary = {
   date: string;
+  openingBalance: number; // Cumulative Cash In Drawer from prior days (stable all day)
   totalIncome: number; // Total collected (Govt fees + Shop fees + Counter)
-  totalExpense: number; // Total shop expenses
+  totalExpense: number; // Total shop expenses & cash taken
   totalGovtFees: number; // Money passed through to Govt
   realShopRevenue: number; // Shop processing + Counter Xerox (real gross income)
   netShopProfit: number; // Real Shop Revenue - Expenses
-  cashInHand: number; // Cash received in drawer minus Cash expenses
+  cashInHand: number; // Opening Balance + Today's Cash In - Today's Cash Out/Taken
   upiReceived: number; // Bank / UPI receipts
   creditDue: number; // Unsettled customer credit
   transactionCount: number;
@@ -1076,6 +1077,24 @@ export function calculateDaybookSummary(
   transactions: AccountTransaction[],
   targetDate: string = getTodayDateString()
 ): DaybookSummary {
+  // 1. Opening Balance = cumulative net cash from all dates strictly before targetDate (stable all day)
+  let prevCashIn = 0;
+  let prevCashOut = 0;
+  for (const tx of transactions) {
+    if (!tx.transaction_date || tx.transaction_date >= targetDate) continue;
+    if (tx.type === "income") {
+      if (tx.payment_split) {
+        prevCashIn += Number(tx.payment_split.cash) || 0;
+      } else if (tx.is_settled && tx.payment_method === "Cash") {
+        prevCashIn += Number(tx.amount) || 0;
+      }
+    } else if (tx.type === "expense" && tx.payment_method === "Cash") {
+      prevCashOut += Number(tx.amount) || 0;
+    }
+  }
+  const openingBalance = Math.max(0, prevCashIn - prevCashOut);
+
+  // 2. Target Date transactions
   const dateTx = transactions.filter((t) => t.transaction_date === targetDate);
 
   let totalIncome = 0;
@@ -1089,10 +1108,29 @@ export function calculateDaybookSummary(
 
   for (const tx of dateTx) {
     if (tx.type === "income") {
-      if (tx.is_settled) {
+      if (tx.payment_split) {
+        const c = Number(tx.payment_split.cash) || 0;
+        const u = Number(tx.payment_split.upi) || 0;
+        const k = Number(tx.payment_split.credit) || 0;
+        cashIn += c;
+        upiReceived += u;
+        creditDue += k;
+        if (c + u > 0) {
+          totalIncome += c + u;
+          totalGovtFees += tx.govt_fee || 0;
+          const shopCharge =
+            tx.service_charge !== undefined && tx.service_charge !== null
+              ? tx.service_charge
+              : tx.amount - (tx.govt_fee || 0);
+          realShopRevenue += tx.is_settled ? shopCharge : Math.max(0, c + u - (tx.govt_fee || 0));
+        }
+      } else if (tx.is_settled) {
         totalIncome += tx.amount;
         totalGovtFees += tx.govt_fee || 0;
-        const shopCharge = tx.service_charge !== undefined && tx.service_charge !== null ? tx.service_charge : (tx.amount - (tx.govt_fee || 0));
+        const shopCharge =
+          tx.service_charge !== undefined && tx.service_charge !== null
+            ? tx.service_charge
+            : tx.amount - (tx.govt_fee || 0);
         realShopRevenue += shopCharge;
 
         if (tx.payment_method === "Cash") {
@@ -1113,10 +1151,11 @@ export function calculateDaybookSummary(
   }
 
   const netShopProfit = realShopRevenue - totalExpense;
-  const cashInHand = Math.max(0, cashIn - cashOut);
+  const cashInHand = Math.max(0, openingBalance + cashIn - cashOut);
 
   return {
     date: targetDate,
+    openingBalance,
     totalIncome,
     totalExpense,
     totalGovtFees,
