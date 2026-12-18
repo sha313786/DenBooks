@@ -3563,8 +3563,8 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                   </span>
                   <input
                     type="number"
-                    min="100"
-                    step="100"
+                    min="0.01"
+                    step="any"
                     required
                     value={topupAmount}
                     onChange={(e) => setTopupAmount(e.target.value)}

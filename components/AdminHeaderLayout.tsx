@@ -1679,7 +1679,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                             <input
                               type="number"
                               required
-                              min="1"
+                              min="0.01"
                               step="any"
                               value={topupAmount}
                               onChange={(e) => setTopupAmount(e.target.value)}
