@@ -2044,88 +2044,31 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
               </div>
 
               <div className="flex-1 space-y-2 text-center sm:text-left">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-center sm:justify-start">
                   <span className="text-[11px] text-slate-400">Scan via PhonePe / GPay / Paytm:</span>
-                  {!isEditingModalUpi && (
-                    <button
-                      type="button"
-                      onClick={startEditingModalUpi}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-cyan-400 hover:text-cyan-300 hover:underline px-1.5 py-0.5 rounded transition cursor-pointer"
-                      title="Edit receiving UPI ID"
-                    >
-                      <Edit2 size={11} />
-                      <span>Edit UPI</span>
-                    </button>
-                  )}
                 </div>
 
-                {isEditingModalUpi ? (
-                  <form onSubmit={handleSaveModalUpi} className="space-y-1.5 p-2 rounded-xl bg-slate-900 border border-cyan-500/40 text-left">
-                    <div>
-                      <label className="text-[10px] text-cyan-300 font-semibold block mb-0.5">UPI ID:</label>
-                      <input
-                        type="text"
-                        required
-                        value={modalEditUpiId}
-                        onChange={(e) => {
-                          setModalEditUpiId(e.target.value);
-                          if (modalUpiError) setModalUpiError("");
-                        }}
-                        placeholder="e.g. merchant@upi"
-                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white font-mono focus:border-cyan-400 focus:outline-none"
-                        autoFocus
-                      />
+                <>
+                  <div className="flex items-center gap-1.5 justify-center sm:justify-start">
+                    <div className="font-mono text-xs font-bold text-cyan-300 select-all bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800 inline-block break-all">
+                      {superConfig.upi_id}
                     </div>
-                    <div>
-                      <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Payee Name:</label>
-                      <input
-                        type="text"
-                        value={modalEditPayee}
-                        onChange={(e) => setModalEditPayee(e.target.value)}
-                        placeholder="e.g. DenBooks"
-                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white focus:border-cyan-400 focus:outline-none"
-                      />
-                    </div>
-                    {modalUpiError && <p className="text-[10px] text-rose-400 font-medium">{modalUpiError}</p>}
-                    <div className="flex gap-1.5 pt-1">
-                      <button
-                        type="submit"
-                        className="flex-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-500 transition cursor-pointer"
-                      >
-                        Save UPI
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsEditingModalUpi(false)}
-                        className="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-slate-700 transition cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <>
-                    <div className="flex items-center gap-1.5 justify-center sm:justify-start">
-                      <div className="font-mono text-xs font-bold text-cyan-300 select-all bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800 inline-block break-all">
-                        {superConfig.upi_id}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={copyUpiId}
-                        className="p-1.5 rounded-md text-slate-400 hover:text-cyan-300 hover:bg-slate-800 transition cursor-pointer"
-                        title="Copy UPI ID"
-                      >
-                        {copiedUpi ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
-                      </button>
-                    </div>
-                    <div className="text-[10px] text-slate-400">
-                      Payee: <strong className="text-slate-200">{superConfig.payee_name || "DenBooks"}</strong>
-                    </div>
-                    <div className="text-[10px] text-slate-400">
-                      Amount: <strong className="text-emerald-400 font-mono">₹{currentPlanAmount}</strong>
-                    </div>
-                  </>
-                )}
+                    <button
+                      type="button"
+                      onClick={copyUpiId}
+                      className="p-1.5 rounded-md text-slate-400 hover:text-cyan-300 hover:bg-slate-800 transition cursor-pointer"
+                      title="Copy UPI ID"
+                    >
+                      {copiedUpi ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+                    </button>
+                  </div>
+                  <div className="text-[10px] text-slate-400">
+                    Payee: <strong className="text-slate-200">{(superConfig.payee_name || "DenBooks").replace(/\s*360\b/g, "")}</strong>
+                  </div>
+                  <div className="text-[10px] text-slate-400">
+                    Amount: <strong className="text-emerald-400 font-mono">₹{currentPlanAmount}</strong>
+                  </div>
+                </>
               </div>
             </div>
 
@@ -2173,6 +2116,25 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                 <MessageSquare size={14} />
                 <span>WhatsApp Owner Hotline</span>
               </a>
+              <button
+                type="button"
+                onClick={async () => {
+                  triggerGlobalLoader("Signing out...");
+                  try {
+                    await supabase.auth.signOut({ scope: "local" });
+                  } catch {}
+                  if (typeof document !== "undefined") {
+                    clearTenantCache();
+                    document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
+                    document.cookie = "dd_staff_session=; path=/; max-age=0; SameSite=Lax";
+                    window.location.href = "/login";
+                  }
+                }}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              >
+                <LogOut size={14} />
+                <span>Sign Out</span>
+              </button>
             </div>
           </div>
         </div>
