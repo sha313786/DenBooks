@@ -36,6 +36,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [stateName, setStateName] = useState("Kerala");
+  const [serviceType, setServiceType] = useState("Citizen Service Center / CSC");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -119,6 +120,7 @@ export default function SignupPage() {
               shop_name: normalizedShopName,
               logo_url: logoUrl || undefined,
               state: stateName,
+              service_type: serviceType,
             },
           },
         });
@@ -168,6 +170,7 @@ export default function SignupPage() {
           phone: phone.trim(),
           email: email.trim(),
           state: stateName,
+          serviceType,
           plan: "trial",
           trialDaysLeft: 14,
         };
@@ -324,6 +327,32 @@ export default function SignupPage() {
                   />
                 </label>
               </div>
+            </div>
+
+            <div>
+              <label
+                className={`text-[11px] font-semibold uppercase tracking-wider block mb-1 ${
+                  isDark ? "text-slate-300" : "text-slate-700"
+                }`}
+              >
+                Service Type / Shop Category
+              </label>
+              <select
+                value={serviceType}
+                onChange={(e) => setServiceType(e.target.value)}
+                className={`w-full rounded-xl border px-3.5 py-2.5 text-xs outline-none focus:border-cyan-400 transition ${
+                  isDark
+                    ? "border-zinc-700 bg-zinc-900 text-zinc-100"
+                    : "border-slate-300 bg-white text-slate-900"
+                }`}
+              >
+                <option value="Citizen Service Center / CSC">Citizen Service Center / CSC</option>
+                <option value="Akshaya Center">Akshaya Center</option>
+                <option value="DTP / Printing / Xerox">DTP / Printing / Xerox</option>
+                <option value="Cyber Cafe / Online Services">Cyber Cafe / Online Services</option>
+                <option value="Mobile / Electronics Shop">Mobile / Electronics Shop</option>
+                <option value="General Retail / Other">General Retail / Other</option>
+              </select>
             </div>
 
             <div className="grid grid-cols-2 gap-3">

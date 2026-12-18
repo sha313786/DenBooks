@@ -85,7 +85,7 @@ export async function POST(req: Request) {
     if (verified.tenant_id) {
       const { data: t } = await adminClient
         .from("tenants")
-        .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, logo_url")
+        .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, service_type, logo_url")
         .eq("id", verified.tenant_id)
         .maybeSingle();
       if (t) {
@@ -97,6 +97,7 @@ export async function POST(req: Request) {
           address: t.address || "",
           state: t.state || "Kerala",
           centerCode: t.center_code || "",
+          serviceType: t.service_type || "Citizen Service Center / CSC",
           logoUrl: t.logo_url || "",
         };
       }

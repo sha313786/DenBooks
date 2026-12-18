@@ -107,6 +107,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [stateName, setStateName] = useState("Kerala");
+  const [serviceType, setServiceType] = useState("Citizen Service Center / CSC");
   const [trialDaysLeft, setTrialDaysLeft] = useState(14);
 
   // Settings Modal State
@@ -195,7 +196,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
         if (user) {
           const { data: dbTenant } = await supabase
             .from("tenants")
-            .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, logo_url")
+            .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, service_type, logo_url")
             .eq("id", user.id)
             .maybeSingle();
 
@@ -211,6 +212,8 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
           const resolvedAddress = dbTenant?.address || "";
           const resolvedState =
             dbTenant?.state || user.user_metadata?.state || "Kerala";
+          const resolvedServiceType =
+            dbTenant?.service_type || user.user_metadata?.service_type || "Citizen Service Center / CSC";
           const resolvedCenterCode = dbTenant?.center_code || "";
 
           setShopName(resolvedName);
@@ -218,6 +221,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
           setPhone(resolvedPhone);
           setAddress(resolvedAddress);
           setStateName(resolvedState);
+          setServiceType(resolvedServiceType);
           setCenterCode(resolvedCenterCode);
           if (dbTenant?.logo_url) setLogoUrl(dbTenant.logo_url);
 
@@ -230,6 +234,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
               phone: resolvedPhone,
               address: resolvedAddress,
               centerCode: resolvedCenterCode,
+              serviceType: resolvedServiceType,
               email: user.email || "",
               state: resolvedState,
               logoUrl: dbTenant?.logo_url || "",
@@ -446,6 +451,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
             address: cleanAddress,
             state: cleanState,
             center_code: cleanCenterCode,
+            service_type: serviceType,
             logo_url: logoUrl || undefined,
             updated_at: new Date().toISOString(),
           },
@@ -464,6 +470,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
       address: cleanAddress,
       state: cleanState,
       centerCode: cleanCenterCode,
+      serviceType,
       logoUrl: logoUrl || "",
       trialDaysLeft,
     };
@@ -1091,6 +1098,25 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                           className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
                         />
                       </div>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5 mb-1.5">
+                        <Building size={14} className="text-cyan-400" />
+                        <span>Shop Service Type</span>
+                      </label>
+                      <select
+                        value={serviceType}
+                        onChange={(e) => setServiceType(e.target.value)}
+                        className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                      >
+                        <option value="Citizen Service Center / CSC">Citizen Service Center / CSC</option>
+                        <option value="Akshaya Center">Akshaya Center</option>
+                        <option value="DTP / Printing / Xerox">DTP / Printing / Xerox</option>
+                        <option value="Cyber Cafe / Online Services">Cyber Cafe / Online Services</option>
+                        <option value="Mobile / Electronics Shop">Mobile / Electronics Shop</option>
+                        <option value="General Retail / Other">General Retail / Other</option>
+                      </select>
                     </div>
 
                     {/* Center Identifier / Invoice Prefix Code */}
