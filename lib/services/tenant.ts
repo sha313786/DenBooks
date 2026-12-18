@@ -59,7 +59,19 @@ export async function resolveCurrentTenantId(): Promise<string | null> {
       return cachedTenantId;
     }
 
-    // 2. Fallback: check tenants by owner_email or id = user.id
+    // 2. Fallback: check tenants by id = user.id or owner_email
+    const { data: byId } = await supabase
+      .from("tenants")
+      .select("id")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (byId?.id) {
+      cachedUserId = user.id;
+      cachedTenantId = byId.id;
+      return cachedTenantId;
+    }
+
     if (user.email) {
       const { data: byEmail } = await supabase
         .from("tenants")
@@ -75,7 +87,7 @@ export async function resolveCurrentTenantId(): Promise<string | null> {
       }
     }
 
-    // 3. Fallback to user.id as tenant scope & ensure tenants row exists so FK constraints succeed
+    // 3. Only insert a default tenant row if NO row exists (never overwrite saved profile!)
     try {
       await supabase.from("tenants").upsert(
         {
@@ -86,7 +98,7 @@ export async function resolveCurrentTenantId(): Promise<string | null> {
           owner_email: user.email || "",
           owner_phone: user.user_metadata?.phone || "",
         },
-        { onConflict: "id" }
+        { onConflict: "id", ignoreDuplicates: true }
       );
     } catch {}
 

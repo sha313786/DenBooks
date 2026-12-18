@@ -85,10 +85,16 @@ export async function POST(req: Request) {
     if (verified.tenant_id) {
       const { data: t } = await adminClient
         .from("tenants")
-        .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, service_type, logo_url")
+        .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, service_type, logo_url, is_locked, status, lock_reason")
         .eq("id", verified.tenant_id)
         .maybeSingle();
       if (t) {
+        if (t.is_locked || t.status === "suspended") {
+          return NextResponse.json(
+            { error: t.lock_reason || "This center has been temporarily locked by Super Admin." },
+            { status: 403 }
+          );
+        }
         tenantProfile = {
           id: t.id,
           name: t.shop_name || t.name || "DenBooks Center",

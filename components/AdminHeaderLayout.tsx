@@ -196,7 +196,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
         if (user) {
           const { data: dbTenant } = await supabase
             .from("tenants")
-            .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, service_type, logo_url")
+            .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, service_type, logo_url, is_locked, lock_reason, status")
             .eq("id", user.id)
             .maybeSingle();
 
@@ -224,6 +224,28 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
           setServiceType(resolvedServiceType);
           setCenterCode(resolvedCenterCode);
           if (dbTenant?.logo_url) setLogoUrl(dbTenant.logo_url);
+
+          // Sync lock/suspend status directly from Supabase so Super Admin Lock is enforced immediately
+          if (dbTenant) {
+            const currentSub = getCurrentTenantSubscription();
+            const isLockedInDb = Boolean(dbTenant.is_locked || dbTenant.status === "suspended");
+            const syncedSub: TenantSubscription = {
+              ...currentSub,
+              id: dbTenant.id,
+              shop_name: resolvedName,
+              owner_name: resolvedOwner,
+              owner_phone: resolvedPhone,
+              state: resolvedState,
+              is_locked: isLockedInDb,
+              status: isLockedInDb
+                ? "suspended"
+                : dbTenant.status || currentSub.status,
+              lock_reason: isLockedInDb
+                ? dbTenant.lock_reason || "Center temporarily suspended by Super Admin."
+                : undefined,
+            };
+            setSubState(syncedSub);
+          }
 
           localStorage.setItem(
             "denbooks_current_tenant",
