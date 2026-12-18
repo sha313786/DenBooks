@@ -63,6 +63,8 @@ import {
   topupPortalWallet,
   deductPortalWallet,
   calculateDaybookSummary,
+  getOpeningBalanceOverride,
+  setOpeningBalanceOverride,
   getCounterProducts,
   saveCounterProducts,
   getServiceChargesMaster,
@@ -288,6 +290,13 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [invCustomNotes, setInvCustomNotes] = useState("");
 
   const [showExpenseModal, setShowExpenseModal] = useState(false);
+  const [showOpeningModal, setShowOpeningModal] = useState(false);
+  const [openingModalTab, setOpeningModalTab] = useState<"withdraw" | "edit">("withdraw");
+  const [openingOverrideInput, setOpeningOverrideInput] = useState("");
+  const [openingOverrideVal, setOpeningOverrideVal] = useState<number | null>(null);
+  const [cashTakenAmount, setCashTakenAmount] = useState("");
+  const [cashTakenNote, setCashTakenNote] = useState("");
+  const [savingOpeningAction, setSavingOpeningAction] = useState(false);
   const [showCounterModal, setShowCounterModal] = useState(false);
   const [showTopupModal, setShowTopupModal] = useState(false);
   const [targetWallet, setTargetWallet] = useState<PortalWallet | null>(null);
@@ -559,13 +568,76 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     }
   }
 
+  useEffect(() => {
+    setOpeningOverrideVal(getOpeningBalanceOverride(selectedDate));
+  }, [selectedDate, transactions]);
+
   // Daybook Summary for the selected date & staff filter
   const summary = useMemo(() => {
     const relevantTx = staffFilter === "all"
       ? transactions
       : transactions.filter((tx) => tx.employee_id === staffFilter);
-    return calculateDaybookSummary(relevantTx, selectedDate);
-  }, [transactions, selectedDate, staffFilter]);
+    return calculateDaybookSummary(relevantTx, selectedDate, openingOverrideVal);
+  }, [transactions, selectedDate, staffFilter, openingOverrideVal]);
+
+  function openOpeningBalanceModal() {
+    setOpeningModalTab("withdraw");
+    setCashTakenAmount("");
+    setCashTakenNote("Owner Cash Taken");
+    setOpeningOverrideInput(String(summary.openingBalance));
+    setShowOpeningModal(true);
+  }
+
+  async function handleSaveOpeningOverride(e: React.FormEvent) {
+    e.preventDefault();
+    const num = parseFloat(openingOverrideInput);
+    if (!Number.isFinite(num) || num < 0) {
+      alert("Please enter a valid non-negative opening balance.");
+      return;
+    }
+    setOpeningBalanceOverride(selectedDate, num);
+    setOpeningOverrideVal(num);
+    setShowOpeningModal(false);
+  }
+
+  function handleResetOpeningOverride() {
+    setOpeningBalanceOverride(selectedDate, null);
+    setOpeningOverrideVal(null);
+    setShowOpeningModal(false);
+  }
+
+  async function handleRecordCashTaken(e: React.FormEvent) {
+    e.preventDefault();
+    const amt = parseFloat(cashTakenAmount);
+    if (!Number.isFinite(amt) || amt <= 0) {
+      alert("Please enter a valid cash taken amount greater than ₹0.");
+      return;
+    }
+    setSavingOpeningAction(true);
+    try {
+      const newTx = await createAccountTransaction({
+        transaction_date: selectedDate || getTodayDateString(),
+        type: "expense",
+        category: "Other Expense",
+        title: cashTakenNote.trim() || "Cash Taken / Withdrawal",
+        description: `Cash withdrawn from drawer / opening balance (₹${amt})`,
+        amount: amt,
+        govt_fee: 0,
+        service_charge: 0,
+        payment_method: "Cash",
+        is_settled: true,
+        employee_id: "emp-owner",
+        employee_name: "Admin (Owner)",
+      });
+      setTransactions((prev) => (prev.some((t) => t.id === newTx.id) ? prev : [newTx, ...prev]));
+      setShowOpeningModal(false);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to record cash withdrawal.");
+    } finally {
+      setSavingOpeningAction(false);
+    }
+  }
 
   // Filtered transactions for daybook
   const filteredDaybookTx = useMemo(() => {
@@ -2007,15 +2079,17 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
         <div className="space-y-4">
           {/* Top: 5 Compact Financial KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-            <KpiCard
-              label="Opening Balance"
-              value={summary.openingBalance.toFixed(0)}
-              icon={<Wallet size={15} />}
-              color="amber"
-              sublabel="Prev closing cash"
-              trend={summary.openingBalance > 0 ? "Carried fwd" : "₹0 opening"}
-              isDark={isDark}
-            />
+            <div className="relative group cursor-pointer" onClick={openOpeningBalanceModal} title="Click to edit Opening Balance or record Cash Taken">
+              <KpiCard
+                label="Opening Balance"
+                value={summary.openingBalance.toFixed(0)}
+                icon={<Wallet size={15} />}
+                color="amber"
+                sublabel={openingOverrideVal !== null ? "Manual override" : "Prev closing cash"}
+                trend="Edit / Take"
+                isDark={isDark}
+              />
+            </div>
             <KpiCard
               label="Cash In Drawer"
               value={summary.cashInHand.toFixed(0)}
@@ -3363,6 +3437,162 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                 </div>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: EDIT OPENING BALANCE / RECORD CASH TAKEN */}
+      {showOpeningModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 dark:bg-black/80 p-4 backdrop-blur-sm"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setShowOpeningModal(false);
+          }}
+        >
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xl overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 px-5 py-4">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                  Opening Balance & Cash Taken
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                  {selectedDate} • Current Opening: ₹{summary.openingBalance.toFixed(2)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowOpeningModal(false)}
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800 transition"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 dark:bg-zinc-800 p-1 border border-slate-200 dark:border-zinc-700/60">
+                <button
+                  type="button"
+                  onClick={() => setOpeningModalTab("withdraw")}
+                  className={`py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                    openingModalTab === "withdraw"
+                      ? "bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 shadow-xs"
+                      : "text-slate-500 dark:text-zinc-400"
+                  }`}
+                >
+                  Record Cash Taken
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpeningModalTab("edit")}
+                  className={`py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                    openingModalTab === "edit"
+                      ? "bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 shadow-xs"
+                      : "text-slate-500 dark:text-zinc-400"
+                  }`}
+                >
+                  Edit Opening Balance
+                </button>
+              </div>
+
+              {openingModalTab === "withdraw" ? (
+                <form onSubmit={handleRecordCashTaken} className="space-y-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-700 dark:text-zinc-300 mb-1">
+                      Cash Taken Amount (₹) *
+                    </label>
+                    <input
+                      type="number"
+                      min="0.01"
+                      step="any"
+                      required
+                      placeholder="e.g. 500"
+                      value={cashTakenAmount}
+                      onChange={(e) => setCashTakenAmount(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-sm font-mono font-semibold text-slate-900 dark:text-zinc-100 outline-none focus:border-slate-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-700 dark:text-zinc-300 mb-1">
+                      Reason / Note
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Owner Cash Taken, Bank Deposit"
+                      value={cashTakenNote}
+                      onChange={(e) => setCashTakenNote(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 outline-none focus:border-slate-500"
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                    Recorded as a Cash expense in Daybook. Deducted from Cash In Drawer and carried forward to tomorrow&apos;s Opening Balance.
+                  </p>
+                  <div className="flex justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowOpeningModal(false)}
+                      className="rounded-lg border border-slate-200 dark:border-zinc-700 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={savingOpeningAction}
+                      className="rounded-lg bg-slate-900 dark:bg-zinc-100 px-4 py-2 text-xs font-semibold text-white dark:text-zinc-900 hover:bg-slate-800 dark:hover:bg-white cursor-pointer disabled:opacity-50"
+                    >
+                      {savingOpeningAction ? "Saving..." : "Save Cash Taken"}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={handleSaveOpeningOverride} className="space-y-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-slate-700 dark:text-zinc-300 mb-1">
+                      Manual Opening Balance (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      required
+                      value={openingOverrideInput}
+                      onChange={(e) => setOpeningOverrideInput(e.target.value)}
+                      className="w-full rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-sm font-mono font-semibold text-slate-900 dark:text-zinc-100 outline-none focus:border-slate-500"
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                    Overrides today&apos;s starting cash balance in the drawer. Click Reset to Auto to restore automatic carry-forward.
+                  </p>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    {openingOverrideVal !== null ? (
+                      <button
+                        type="button"
+                        onClick={handleResetOpeningOverride}
+                        className="rounded-lg border border-amber-300 dark:border-amber-500/40 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-500/10 cursor-pointer"
+                      >
+                        Reset to Auto
+                      </button>
+                    ) : (
+                      <span />
+                    )}
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowOpeningModal(false)}
+                        className="rounded-lg border border-slate-200 dark:border-zinc-700 px-3.5 py-2 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="rounded-lg bg-slate-900 dark:bg-zinc-100 px-4 py-2 text-xs font-semibold text-white dark:text-zinc-900 hover:bg-slate-800 dark:hover:bg-white cursor-pointer"
+                      >
+                        Save Balance
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       )}

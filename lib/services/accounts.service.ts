@@ -1073,11 +1073,43 @@ export type DaybookSummary = {
   transactionCount: number;
 };
 
+const STORAGE_KEY_OPENING_OVERRIDES = "dd_opening_balance_overrides_v1";
+
+export function getOpeningBalanceOverride(date: string): number | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const key = getScopedStorageKey(STORAGE_KEY_OPENING_OVERRIDES);
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const map = JSON.parse(raw);
+    const val = map?.[date];
+    return typeof val === "number" && Number.isFinite(val) ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setOpeningBalanceOverride(date: string, amount: number | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    const key = getScopedStorageKey(STORAGE_KEY_OPENING_OVERRIDES);
+    const raw = localStorage.getItem(key);
+    const map = raw ? JSON.parse(raw) : {};
+    if (amount === null || !Number.isFinite(amount)) {
+      delete map[date];
+    } else {
+      map[date] = Math.max(0, amount);
+    }
+    localStorage.setItem(key, JSON.stringify(map));
+  } catch {}
+}
+
 export function calculateDaybookSummary(
   transactions: AccountTransaction[],
-  targetDate: string = getTodayDateString()
+  targetDate: string = getTodayDateString(),
+  manualOpeningBalance?: number | null
 ): DaybookSummary {
-  // 1. Opening Balance = cumulative net cash from all dates strictly before targetDate (stable all day)
+  // 1. Opening Balance = manual override if set, else cumulative net cash from all dates strictly before targetDate
   let prevCashIn = 0;
   let prevCashOut = 0;
   for (const tx of transactions) {
@@ -1092,7 +1124,11 @@ export function calculateDaybookSummary(
       prevCashOut += Number(tx.amount) || 0;
     }
   }
-  const openingBalance = Math.max(0, prevCashIn - prevCashOut);
+  const autoOpening = Math.max(0, prevCashIn - prevCashOut);
+  const openingBalance =
+    typeof manualOpeningBalance === "number" && Number.isFinite(manualOpeningBalance)
+      ? Math.max(0, manualOpeningBalance)
+      : autoOpening;
 
   // 2. Target Date transactions
   const dateTx = transactions.filter((t) => t.transaction_date === targetDate);
