@@ -533,7 +533,9 @@ export async function getAccountTransactions(filters?: TransactionFilters): Prom
       if (tenantId) params.set("tenantId", tenantId);
       if (filters?.date) params.set("date", filters.date);
       if (filters?.employeeId && filters.employeeId !== "all") params.set("employeeId", filters.employeeId);
-      const res = await fetch(`/api/staff/transactions?${params.toString()}`);
+      const res = await fetch(`/api/staff/transactions?${params.toString()}`, {
+        cache: "no-store",
+      });
       if (res.ok) {
         const json = await res.json();
         if (Array.isArray(json?.transactions)) {

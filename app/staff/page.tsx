@@ -348,7 +348,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
     window.location.replace("/staff/login");
   }, [router]);
 
-  // Load business data (isolated to logged-in counter employee)
+  // Load business data (isolated to logged-in counter employee, parallel & progressive)
   const loadData = useCallback(async () => {
     setLoadingData(true);
     try {
@@ -357,40 +357,44 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       const empId = currentSession?.employeeId;
       const isSupervisorOrOwner = currentSession?.role === normalizeRole("Business Owner") || empId === "emp-owner";
 
-      // Fetch full shop transactions (for accurate synced Cash In Drawer & Opening Balance)
-      const allShopTx = await getAccountTransactions();
-      setAllShopTransactions(allShopTx);
-
-      // Separate feed: Counter employees only load transactions they entered during their shift
-      const txList = allShopTx.filter((tx) => {
-        if (tx.transaction_date !== today) return false;
-        if (!isSupervisorOrOwner && empId && tx.employee_id !== empId) return false;
-        return true;
-      });
-      const [reqList, walletList, tokenList] = await Promise.all([
-        getAdminRequests().catch(() => []),
-        getPortalWallets(),
-        getQueueTokens(today).catch(() => []),
-      ]);
-      setTransactions(txList);
-      setRequests(reqList);
-      setWallets(walletList);
-      setTokens(tokenList);
+      // Instant synchronous local master data (no network wait)
       setProducts(getCounterProducts());
       setServiceCharges(getServiceChargesMaster());
 
-      if (empId) {
-        try {
-          const [myAtt, dailyAtt] = await Promise.all([
-            getTodayAttendanceRecord(empId, today),
-            getDailyAttendance(today),
-          ]);
-          setTodayAttendance(myAtt);
-          setAttendanceRecords(dailyAtt);
-        } catch (attErr) {
-          console.warn("Attendance load error:", attErr);
-        }
-      }
+      const filterMyTodayTx = (list: AccountTransaction[]) =>
+        list.filter((tx) => {
+          if (tx.transaction_date !== today) return false;
+          if (!isSupervisorOrOwner && empId && tx.employee_id !== empId) return false;
+          return true;
+        });
+
+      const txTask = getAccountTransactions()
+        .then((allShopTx) => {
+          setAllShopTransactions(allShopTx);
+          setTransactions(filterMyTodayTx(allShopTx));
+        })
+        .catch((err) => console.warn("Transactions load error:", err));
+
+      const reqTask = getAdminRequests()
+        .then(setRequests)
+        .catch(() => setRequests([]));
+
+      const walletTask = getPortalWallets()
+        .then(setWallets)
+        .catch((err) => console.warn("Wallets load error:", err));
+
+      const tokenTask = getQueueTokens(today)
+        .then(setTokens)
+        .catch(() => setTokens([]));
+
+      const attTask = empId
+        ? Promise.all([
+            getTodayAttendanceRecord(empId, today).then(setTodayAttendance),
+            getDailyAttendance(today).then(setAttendanceRecords),
+          ]).catch((attErr) => console.warn("Attendance load error:", attErr))
+        : Promise.resolve();
+
+      await Promise.all([txTask, reqTask, walletTask, tokenTask, attTask]);
     } catch (e) {
       console.error("Staff data load error:", e);
     } finally {
@@ -406,8 +410,24 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
   useEffect(() => {
     const refreshWallets = () => {
+      const today = getTodayDateString();
+      const currentSession = getStaffSession();
+      const empId = currentSession?.employeeId;
+      const isSupervisorOrOwner = currentSession?.role === normalizeRole("Business Owner") || empId === "emp-owner";
+
       getPortalWallets().then(setWallets).catch(() => {});
-      getAccountTransactions().then(setAllShopTransactions).catch(() => {});
+      getAccountTransactions()
+        .then((allShopTx) => {
+          setAllShopTransactions(allShopTx);
+          setTransactions(
+            allShopTx.filter((tx) => {
+              if (tx.transaction_date !== today) return false;
+              if (!isSupervisorOrOwner && empId && tx.employee_id !== empId) return false;
+              return true;
+            })
+          );
+        })
+        .catch(() => {});
     };
     window.addEventListener("denbooks:wallets-changed", refreshWallets);
     window.addEventListener("focus", refreshWallets);

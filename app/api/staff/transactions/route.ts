@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: Request) {
   try {
     const cookieStore = await cookies();
@@ -65,7 +67,10 @@ export async function GET(req: Request) {
       return NextResponse.json({ transactions: [] });
     }
 
-    return NextResponse.json({ transactions: data || [] });
+    return NextResponse.json(
+      { transactions: data || [] },
+      { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+    );
   } catch {
     return NextResponse.json({ transactions: [] });
   }

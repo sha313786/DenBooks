@@ -33,6 +33,15 @@ export function getScopedStorageKey(baseKey: string, explicitTenantId?: string |
 }
 
 export async function resolveCurrentTenantId(): Promise<string | null> {
+  // Fast path: on /staff portal, API routes authenticate securely via dd_staff_session cookie
+  if (
+    typeof window !== "undefined" &&
+    window.location.pathname.startsWith("/staff") &&
+    document.cookie.includes("dd_staff_session=")
+  ) {
+    return getCachedTenantId();
+  }
+
   try {
     const {
       data: { user },
