@@ -1968,173 +1968,183 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
 
       {/* LOCKOUT PAYWALL GUARD OVERLAY (When Centre Trial / Subscription Expired or Suspended) */}
       {subState && (subState.is_locked || subState.status === "expired") && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050811]/95 p-4 backdrop-blur-xl font-sans animate-fadeIn">
-          <div className="relative w-full max-w-lg rounded-3xl border border-rose-500/40 bg-[#0c1424] p-6 sm:p-8 shadow-2xl space-y-5">
-            {/* Lock Header */}
-            <div className="text-center space-y-2">
-              <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/30 shadow-lg shadow-rose-500/20 animate-pulse">
-                <Lock size={32} />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 dark:bg-black/80 p-4 backdrop-blur-sm font-sans">
+          <div className="relative w-full max-w-md rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xl overflow-hidden">
+            {/* Top Status Header */}
+            <div className="border-b border-slate-200 dark:border-zinc-800 px-6 py-5 flex items-start gap-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-500/20">
+                <Lock size={18} />
               </div>
-              <h2 className="text-xl font-black text-white tracking-tight">
-                {subState.status === "suspended" ? "Center Temporarily Suspended" : "Free Trial Expired — Center Locked"}
-              </h2>
-              <p className="text-xs text-slate-300 leading-relaxed max-w-sm mx-auto">
-                {subState.lock_reason ||
-                  `Your 14-day trial period for ${shopName} has ended. Please renew your subscription to continue issuing tokens, logging daybook entries, and billing customers.`}
-              </p>
-            </div>
-
-            {/* Quick Plan Switcher */}
-            <div className="grid grid-cols-3 gap-2 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-800">
-              <button
-                type="button"
-                onClick={() => setSelectedPlan("starter")}
-                className={`py-2 px-1.5 rounded-xl text-xs font-bold transition text-center cursor-pointer ${
-                  selectedPlan === "starter"
-                    ? "bg-cyan-400 text-slate-950 shadow-sm"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                <div className="text-[10.5px]">Starter</div>
-                <div className="font-mono text-xs font-black">₹{starterPrice}/mo</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSelectedPlan("pro")}
-                className={`py-2 px-1.5 rounded-xl text-xs font-bold transition text-center cursor-pointer ${
-                  selectedPlan === "pro"
-                    ? "bg-emerald-400 text-slate-950 shadow-sm"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                <div className="text-[10.5px]">Pro Hub</div>
-                <div className="font-mono text-xs font-black">₹{proPrice}/mo</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSelectedPlan("yearly")}
-                className={`py-2 px-1.5 rounded-xl text-xs font-bold transition text-center cursor-pointer ${
-                  selectedPlan === "yearly"
-                    ? "bg-purple-400 text-slate-950 shadow-sm"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                <div className="text-[10.5px]">Annual Pro</div>
-                <div className="font-mono text-xs font-black">₹{proYearlyPrice}/yr</div>
-              </button>
-            </div>
-
-            {/* QR Code Scan Section */}
-            <div className="rounded-2xl border border-slate-800 bg-[#080e1b] p-4 flex flex-col sm:flex-row items-center gap-4">
-              <div className="shrink-0 p-2.5 rounded-xl bg-white shadow-md">
-                <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(
-                    generateUpiUri({
-                      upiId: superConfig.upi_id,
-                      payeeName: superConfig.payee_name,
-                      amount: currentPlanAmount,
-                      note: `DenBooks ${selectedPlan === "starter" ? "Starter" : selectedPlan === "pro" ? "Pro Hub" : "Annual Pro"} - ${shopName}`,
-                    })
-                  )}`}
-                  alt="UPI QR Code"
-                  className="h-32 w-32 object-contain"
-                />
-              </div>
-
-              <div className="flex-1 space-y-2 text-center sm:text-left">
-                <div className="flex items-center justify-center sm:justify-start">
-                  <span className="text-[11px] text-slate-400">Scan via PhonePe / GPay / Paytm:</span>
-                </div>
-
-                <>
-                  <div className="flex items-center gap-1.5 justify-center sm:justify-start">
-                    <div className="font-mono text-xs font-bold text-cyan-300 select-all bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-800 inline-block break-all">
-                      {superConfig.upi_id}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={copyUpiId}
-                      className="p-1.5 rounded-md text-slate-400 hover:text-cyan-300 hover:bg-slate-800 transition cursor-pointer"
-                      title="Copy UPI ID"
-                    >
-                      {copiedUpi ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
-                    </button>
-                  </div>
-                  <div className="text-[10px] text-slate-400">
-                    Payee: <strong className="text-slate-200">{(superConfig.payee_name || "DenBooks").replace(/\s*360\b/g, "")}</strong>
-                  </div>
-                  <div className="text-[10px] text-slate-400">
-                    Amount: <strong className="text-emerald-400 font-mono">₹{currentPlanAmount}</strong>
-                  </div>
-                </>
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-100 tracking-tight">
+                  {subState.status === "suspended" ? "Account Suspended" : "Subscription Expired"}
+                </h2>
+                <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+                  {subState.lock_reason ||
+                    `The trial period for ${shopName || "your center"} has ended. Renew below to restore access.`}
+                </p>
               </div>
             </div>
 
-            {/* Fast UTR Submission */}
-            <form onSubmit={handleUtrSubmit} className="space-y-3">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  required
-                  value={utrInput}
-                  onChange={(e) => setUtrInput(e.target.value)}
-                  placeholder="Enter 12-Digit UTR / UPI Ref"
-                  className="flex-1 font-mono rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs text-amber-300 font-bold focus:border-cyan-400 outline-none"
-                />
+            <div className="p-6 space-y-5">
+              {/* Segmented Plan Selector */}
+              <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 dark:bg-zinc-800/80 p-1 border border-slate-200/80 dark:border-zinc-700/60">
                 <button
-                  type="submit"
-                  disabled={submittingUtr}
-                  className="rounded-xl bg-cyan-400 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-cyan-300 transition shadow-md shadow-cyan-400/20 whitespace-nowrap"
+                  type="button"
+                  onClick={() => setSelectedPlan("starter")}
+                  className={`py-2 px-2 rounded-lg text-center transition cursor-pointer ${
+                    selectedPlan === "starter"
+                      ? "bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 shadow-xs border border-slate-200/70 dark:border-zinc-700"
+                      : "text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
+                  }`}
                 >
-                  {submittingUtr ? "Submitting..." : "Submit UTR"}
+                  <div className="text-[11px] font-medium">Starter</div>
+                  <div className="font-mono text-xs font-semibold">₹{starterPrice}/mo</div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlan("pro")}
+                  className={`py-2 px-2 rounded-lg text-center transition cursor-pointer ${
+                    selectedPlan === "pro"
+                      ? "bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 shadow-xs border border-slate-200/70 dark:border-zinc-700"
+                      : "text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
+                  }`}
+                >
+                  <div className="text-[11px] font-medium">Pro Hub</div>
+                  <div className="font-mono text-xs font-semibold">₹{proPrice}/mo</div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlan("yearly")}
+                  className={`py-2 px-2 rounded-lg text-center transition cursor-pointer ${
+                    selectedPlan === "yearly"
+                      ? "bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 shadow-xs border border-slate-200/70 dark:border-zinc-700"
+                      : "text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200"
+                  }`}
+                >
+                  <div className="text-[11px] font-medium">Annual</div>
+                  <div className="font-mono text-xs font-semibold">₹{proYearlyPrice}/yr</div>
                 </button>
               </div>
-            </form>
 
-            {/* WhatsApp Hotline */}
-            <div className="flex items-center gap-2">
-              <a
-                href={`https://wa.me/${superConfig.whatsapp_number.replace("+", "").replace(/\s+/g, "")}?text=${encodeURIComponent(
-                  [
-                    `*DenBooks - Unlock & Renewal Request*`,
-                    ``,
-                    `🏪 *Center Name:* ${shopName}`,
-                    `👤 *Owner Name:* ${ownerName}`,
-                    `📞 *Phone:* ${phone || "Not set"}`,
-                    `📦 *Plan:* ${selectedPlan === "starter" ? "Starter Monthly (₹" + starterPrice + ")" : selectedPlan === "pro" ? "Pro Monthly (₹" + proPrice + ")" : "Annual Pro (₹" + proYearlyPrice + ")"}`,
-                    `🧾 *UTR:* ${utrInput.trim() || "Payment Done (Receipt Attached)"}`,
-                    ``,
-                    `My center is locked. Please approve payment and unlock dashboard.`,
-                  ].join("\n")
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 py-2.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 transition"
-              >
-                <MessageSquare size={14} />
-                <span>WhatsApp Owner Hotline</span>
-              </a>
-              <button
-                type="button"
-                onClick={async () => {
-                  triggerGlobalLoader("Signing out...");
-                  try {
-                    await supabase.auth.signOut({ scope: "local" });
-                  } catch {}
-                  if (typeof document !== "undefined") {
-                    clearTenantCache();
-                    document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
-                    document.cookie = "dd_staff_session=; path=/; max-age=0; SameSite=Lax";
-                    window.location.href = "/login";
-                  }
-                }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-              >
-                <LogOut size={14} />
-                <span>Sign Out</span>
-              </button>
+              {/* Clean UPI Payment Card */}
+              <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/60 p-4 flex items-center gap-4">
+                <div className="shrink-0 p-1.5 rounded-lg bg-white border border-slate-200">
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=${encodeURIComponent(
+                      generateUpiUri({
+                        upiId: superConfig.upi_id,
+                        payeeName: superConfig.payee_name,
+                        amount: currentPlanAmount,
+                        note: `DenBooks ${selectedPlan === "starter" ? "Starter" : selectedPlan === "pro" ? "Pro Hub" : "Annual Pro"} - ${shopName}`,
+                      })
+                    )}`}
+                    alt="UPI QR Code"
+                    className="h-24 w-24 object-contain"
+                  />
+                </div>
+
+                <div className="flex-1 min-w-0 space-y-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500 dark:text-zinc-400">Payee</span>
+                    <span className="font-medium text-slate-900 dark:text-zinc-100 truncate">
+                      {(superConfig.payee_name || "DenBooks").replace(/\s*360\b/g, "")}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500 dark:text-zinc-400">Amount</span>
+                    <span className="font-mono font-semibold text-slate-900 dark:text-zinc-100">
+                      ₹{currentPlanAmount}
+                    </span>
+                  </div>
+                  <div className="pt-1.5 border-t border-slate-200 dark:border-zinc-800">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-1">
+                      UPI ID
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <code className="flex-1 truncate rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-[11px] font-mono text-slate-800 dark:text-zinc-200 select-all">
+                        {superConfig.upi_id}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={copyUpiId}
+                        className="shrink-0 rounded-md border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1.5 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
+                        title="Copy UPI ID"
+                      >
+                        {copiedUpi ? <Check size={13} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={13} />}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* UTR Submission Form */}
+              <form onSubmit={handleUtrSubmit} className="space-y-2.5">
+                <label className="block text-[11px] font-medium text-slate-600 dark:text-zinc-400">
+                  Payment Reference (12-digit UTR)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    required
+                    value={utrInput}
+                    onChange={(e) => setUtrInput(e.target.value)}
+                    placeholder="e.g. 423819204512"
+                    className="flex-1 font-mono rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 focus:border-slate-500 dark:focus:border-zinc-500 outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submittingUtr}
+                    className="shrink-0 rounded-lg bg-slate-900 dark:bg-zinc-100 px-4 py-2 text-xs font-semibold text-white dark:text-zinc-900 hover:bg-slate-800 dark:hover:bg-white transition cursor-pointer disabled:opacity-50"
+                  >
+                    {submittingUtr ? "Sending..." : "Submit UTR"}
+                  </button>
+                </div>
+              </form>
+
+              {/* Footer Actions */}
+              <div className="pt-3 border-t border-slate-200 dark:border-zinc-800 flex items-center gap-2">
+                <a
+                  href={`https://wa.me/${superConfig.whatsapp_number.replace("+", "").replace(/\s+/g, "")}?text=${encodeURIComponent(
+                    [
+                      `*DenBooks - Unlock & Renewal Request*`,
+                      ``,
+                      `Center: ${shopName}`,
+                      `Owner: ${ownerName}`,
+                      `Phone: ${phone || "Not set"}`,
+                      `Plan: ${selectedPlan === "starter" ? "Starter (₹" + starterPrice + "/mo)" : selectedPlan === "pro" ? "Pro Hub (₹" + proPrice + "/mo)" : "Annual (₹" + proYearlyPrice + "/yr)"}`,
+                      `UTR: ${utrInput.trim() || "Payment Done"}`,
+                    ].join("\n")
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/60 py-2 text-xs font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition"
+                >
+                  <MessageSquare size={13} className="text-emerald-600 dark:text-emerald-400" />
+                  <span>Contact Support</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    triggerGlobalLoader("Signing out...");
+                    try {
+                      await supabase.auth.signOut({ scope: "local" });
+                    } catch {}
+                    if (typeof document !== "undefined") {
+                      clearTenantCache();
+                      document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
+                      document.cookie = "dd_staff_session=; path=/; max-age=0; SameSite=Lax";
+                      window.location.href = "/login";
+                    }
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/60 px-4 py-2 text-xs font-medium text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 transition cursor-pointer"
+                >
+                  <LogOut size={13} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
