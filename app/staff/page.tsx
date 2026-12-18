@@ -1368,7 +1368,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             <div class="center">
               <div class="title">${centerProfile.name}</div>
               <div class="subtitle">E-Services • CSC • Citizen Portals • Xerox & Printing</div>
-              <div class="bold" style="font-size: 11px; text-transform: uppercase;">TAX INVOICE / CASH RECEIPT</div>
+              <div class="bold" style="font-size: 11px; text-transform: uppercase;">CASH RECEIPT</div>
             </div>
 
             <div class="divider"></div>
