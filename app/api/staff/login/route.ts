@@ -81,6 +81,27 @@ export async function POST(req: Request) {
       );
     }
 
+    let tenantProfile: any = undefined;
+    if (verified.tenant_id) {
+      const { data: t } = await adminClient
+        .from("tenants")
+        .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, logo_url")
+        .eq("id", verified.tenant_id)
+        .maybeSingle();
+      if (t) {
+        tenantProfile = {
+          id: t.id,
+          name: t.shop_name || t.name || "DenBooks Center",
+          owner: t.owner_name || "",
+          phone: t.owner_phone || t.phone || "",
+          address: t.address || "",
+          state: t.state || "Kerala",
+          centerCode: t.center_code || "",
+          logoUrl: t.logo_url || "",
+        };
+      }
+    }
+
     return NextResponse.json({
       employee: {
         id: verified.id,
@@ -90,6 +111,7 @@ export async function POST(req: Request) {
         role: verified.role || "Staff",
         permissions: verified.permissions || undefined,
       },
+      tenant: tenantProfile,
     });
   } catch (err: any) {
     return NextResponse.json(

@@ -300,9 +300,10 @@ export async function staffLogin(
           try {
             const existingRaw = localStorage.getItem("denbooks_current_tenant");
             const existing = existingRaw ? JSON.parse(existingRaw) : {};
+            const tenantData = json?.tenant || {};
             localStorage.setItem(
               "denbooks_current_tenant",
-              JSON.stringify({ ...existing, id: emp.tenant_id })
+              JSON.stringify({ ...existing, ...tenantData, id: emp.tenant_id })
             );
           } catch {}
         }

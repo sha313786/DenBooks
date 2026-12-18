@@ -195,7 +195,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
         if (user) {
           const { data: dbTenant } = await supabase
             .from("tenants")
-            .select("id, shop_name, name, owner_name, owner_phone, state, logo_url")
+            .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, logo_url")
             .eq("id", user.id)
             .maybeSingle();
 
@@ -207,14 +207,18 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
           const resolvedOwner =
             dbTenant?.owner_name || user.user_metadata?.full_name || "Owner";
           const resolvedPhone =
-            dbTenant?.owner_phone || user.user_metadata?.phone || "";
+            dbTenant?.owner_phone || dbTenant?.phone || user.user_metadata?.phone || "";
+          const resolvedAddress = dbTenant?.address || "";
           const resolvedState =
             dbTenant?.state || user.user_metadata?.state || "Kerala";
+          const resolvedCenterCode = dbTenant?.center_code || "";
 
           setShopName(resolvedName);
           setOwnerName(resolvedOwner);
           setPhone(resolvedPhone);
+          setAddress(resolvedAddress);
           setStateName(resolvedState);
+          setCenterCode(resolvedCenterCode);
           if (dbTenant?.logo_url) setLogoUrl(dbTenant.logo_url);
 
           localStorage.setItem(
@@ -224,6 +228,8 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
               name: resolvedName,
               owner: resolvedOwner,
               phone: resolvedPhone,
+              address: resolvedAddress,
+              centerCode: resolvedCenterCode,
               email: user.email || "",
               state: resolvedState,
               logoUrl: dbTenant?.logo_url || "",
@@ -412,8 +418,8 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
     }
   }, [showSettings]);
 
-  // Profile Save with immediate live sync across subscription and other tabs
-  function handleSaveProfile(e: React.FormEvent) {
+  // Profile Save with immediate live sync to Supabase, subscription, and other tabs
+  async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
     const cleanShop = shopName.trim();
     const cleanOwner = ownerName.trim();
@@ -422,21 +428,58 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
     const cleanState = stateName;
     const cleanCenterCode = centerCode.trim().toUpperCase();
 
+    let resolvedTenantId: string | undefined = undefined;
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      const user = userData?.user;
+      if (user) {
+        resolvedTenantId = user.id;
+        await supabase.from("tenants").upsert(
+          {
+            id: user.id,
+            name: cleanShop || "DenBooks Center",
+            shop_name: cleanShop || "DenBooks Center",
+            owner_name: cleanOwner || "Owner",
+            owner_phone: cleanPhone,
+            phone: cleanPhone,
+            owner_email: user.email || "",
+            address: cleanAddress,
+            state: cleanState,
+            center_code: cleanCenterCode,
+            logo_url: logoUrl || undefined,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "id" }
+        );
+      }
+    } catch (err) {
+      console.warn("Supabase tenant profile save warning:", err);
+    }
+
     const updated = {
+      ...(resolvedTenantId ? { id: resolvedTenantId } : {}),
       name: cleanShop,
       owner: cleanOwner,
       phone: cleanPhone,
       address: cleanAddress,
       state: cleanState,
       centerCode: cleanCenterCode,
+      logoUrl: logoUrl || "",
       trialDaysLeft,
     };
 
     if (typeof window !== "undefined") {
-      localStorage.setItem("denbooks_current_tenant", JSON.stringify(updated));
+      try {
+        const prevRaw = localStorage.getItem("denbooks_current_tenant");
+        const prev = prevRaw ? JSON.parse(prevRaw) : {};
+        localStorage.setItem("denbooks_current_tenant", JSON.stringify({ ...prev, ...updated }));
+      } catch {
+        localStorage.setItem("denbooks_current_tenant", JSON.stringify(updated));
+      }
 
       // Also sync into subscription state immediately
       const sub = getCurrentTenantSubscription();
+      if (resolvedTenantId) sub.id = resolvedTenantId;
       sub.shop_name = cleanShop;
       sub.owner_name = cleanOwner;
       sub.owner_phone = cleanPhone;
