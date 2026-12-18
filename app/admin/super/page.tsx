@@ -51,6 +51,7 @@ import {
   approvePaymentSubmission,
   rejectPaymentSubmission,
   extendTenantSubscription,
+  revokeTenantPlan,
   toggleTenantLock,
   getSuperAdminConfig,
   saveSuperAdminConfig,
@@ -303,6 +304,20 @@ export default function SuperAdminPage() {
   async function handleExtendTenant(tenantId: string, days: number, planName: SubscriptionPlan = "monthly") {
     const updated = await extendTenantSubscription(tenantId, days, planName);
     notify(`Extended ${updated.shop_name} by +${days} days! (Status: Active)`);
+    loadData();
+  }
+
+  async function handleRevokePlan(tenant: TenantSubscription, daysToRemove?: number) {
+    const msg = daysToRemove
+      ? `Deduct ${daysToRemove} days from "${tenant.shop_name}"?`
+      : `Remove the active plan from "${tenant.shop_name}" and revert to Expired/Locked?`;
+    if (typeof window !== "undefined" && !window.confirm(msg)) return;
+    await revokeTenantPlan(tenant.id, daysToRemove);
+    notify(
+      daysToRemove
+        ? `Deducted ${daysToRemove} days from ${tenant.shop_name}.`
+        : `Plan removed from ${tenant.shop_name} (Expired/Locked).`
+    );
     loadData();
   }
 
@@ -984,6 +999,24 @@ export default function SuperAdminPage() {
                               title="Add 7 days trial grace period"
                             >
                               +7d Trial
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleRevokePlan(t, 30)}
+                              className="rounded-lg border border-orange-500/40 bg-orange-500/10 px-2 py-1 text-[11px] font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer"
+                              title="Deduct 30 accidentally added days (Super Admin only)"
+                            >
+                              -30d
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleRevokePlan(t)}
+                              className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-[11px] font-bold text-rose-300 hover:bg-rose-500/20 transition cursor-pointer"
+                              title="Remove plan and reset to Expired/Locked (Super Admin only)"
+                            >
+                              Remove Plan
                             </button>
 
                             <button

@@ -856,3 +856,70 @@ export async function toggleTenantLock(
 
   return target;
 }
+
+/**
+ * Super Admin ONLY: Remove accidentally added plan or deduct days from a tenant subscription
+ */
+export async function revokeTenantPlan(
+  tenantId: string,
+  daysToRemove?: number
+): Promise<TenantSubscription> {
+  const tenants = await getAllTenantsSubscription();
+  let target = tenants.find((t) => t.id === tenantId);
+  const currentSub = getCurrentTenantSubscription();
+
+  if (!target && currentSub.id === tenantId) {
+    target = currentSub;
+  }
+  if (!target) {
+    target = tenants[0] || currentSub;
+  }
+
+  const now = Date.now();
+  if (typeof daysToRemove === "number" && daysToRemove > 0) {
+    const parsedExpiry = new Date(target.subscription_expires_at).getTime();
+    const baseTime = Number.isFinite(parsedExpiry) ? parsedExpiry : now;
+    const nextTime = Math.max(now, baseTime - daysToRemove * 24 * 60 * 60 * 1000);
+    target.subscription_expires_at = new Date(nextTime).toISOString();
+    if (nextTime <= now) {
+      target.plan = "trial";
+      target.status = "expired";
+      target.is_locked = true;
+      target.lock_reason = "Subscription expired after Super Admin adjustment.";
+    }
+  } else {
+    target.plan = "trial";
+    target.status = "expired";
+    target.subscription_expires_at = new Date(now).toISOString();
+    target.is_locked = true;
+    target.lock_reason = "Subscription plan removed by Super Admin.";
+  }
+
+  if (typeof window !== "undefined") {
+    const all = getAllTenantsLocal();
+    const idx = all.findIndex((t) => t.id === target!.id);
+    if (idx >= 0) all[idx] = target;
+    else all.unshift(target);
+    localStorage.setItem(LOCAL_STORAGE_ALL_TENANTS_KEY, JSON.stringify(all));
+
+    if (currentSub.id === target.id || currentSub.shop_name === target.shop_name) {
+      localStorage.setItem(LOCAL_STORAGE_SUB_KEY, JSON.stringify(target));
+    }
+  }
+
+  try {
+    await supabase
+      .from("tenants")
+      .update({
+        plan: target.plan,
+        status: target.status,
+        subscription_expires_at: target.subscription_expires_at,
+        is_locked: target.is_locked,
+        lock_reason: target.lock_reason || null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", target.id);
+  } catch {}
+
+  return target;
+}
