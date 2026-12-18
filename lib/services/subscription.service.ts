@@ -765,9 +765,14 @@ export async function extendTenantSubscription(
     target = tenants[0] || currentSub;
   }
 
-  const currentExpiry = new Date(target.subscription_expires_at).getTime();
+  const parsedExpiry = new Date(target.subscription_expires_at).getTime();
+  const parsedTrialEnd = new Date(target.trial_ends_at).getTime();
   const now = new Date().getTime();
-  // If already expired, extend from today; otherwise extend from existing expiry date
+  const currentExpiry = Math.max(
+    Number.isFinite(parsedExpiry) ? parsedExpiry : 0,
+    Number.isFinite(parsedTrialEnd) ? parsedTrialEnd : 0
+  );
+  // If already expired, extend from today; otherwise extend from existing expiry/trial end date
   const baseTime = currentExpiry > now ? currentExpiry : now;
   const newExpiry = new Date(baseTime + days * 24 * 60 * 60 * 1000).toISOString();
 

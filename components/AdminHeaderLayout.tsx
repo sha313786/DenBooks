@@ -196,7 +196,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
         if (user) {
           const { data: dbTenant } = await supabase
             .from("tenants")
-            .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, service_type, logo_url, is_locked, lock_reason, status")
+            .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, service_type, logo_url, is_locked, lock_reason, status, plan, trial_ends_at, subscription_expires_at")
             .eq("id", user.id)
             .maybeSingle();
 
@@ -225,10 +225,17 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
           setCenterCode(resolvedCenterCode);
           if (dbTenant?.logo_url) setLogoUrl(dbTenant.logo_url);
 
-          // Sync lock/suspend status directly from Supabase so Super Admin Lock is enforced immediately
+          // Sync lock/suspend status, plan & remaining days directly from Supabase
           if (dbTenant) {
             const currentSub = getCurrentTenantSubscription();
             const isLockedInDb = Boolean(dbTenant.is_locked || dbTenant.status === "suspended");
+            const resolvedExpiry =
+              dbTenant.subscription_expires_at ||
+              dbTenant.trial_ends_at ||
+              currentSub.subscription_expires_at;
+            const resolvedDaysLeft = getDaysRemaining(resolvedExpiry);
+            setTrialDaysLeft(resolvedDaysLeft);
+
             const syncedSub: TenantSubscription = {
               ...currentSub,
               id: dbTenant.id,
@@ -236,6 +243,9 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
               owner_name: resolvedOwner,
               owner_phone: resolvedPhone,
               state: resolvedState,
+              plan: (dbTenant.plan as SubscriptionPlan) || currentSub.plan,
+              trial_ends_at: dbTenant.trial_ends_at || currentSub.trial_ends_at,
+              subscription_expires_at: resolvedExpiry,
               is_locked: isLockedInDb,
               status: isLockedInDb
                 ? "suspended"
@@ -245,6 +255,9 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                 : undefined,
             };
             setSubState(syncedSub);
+            if (typeof window !== "undefined") {
+              localStorage.setItem("denbooks_subscription_state", JSON.stringify(syncedSub));
+            }
           }
 
           localStorage.setItem(
@@ -314,10 +327,17 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
   // Load Subscription & Super Config
   function loadSubscriptionData() {
     const sub = getCurrentTenantSubscription();
-    setSubState(sub);
+    setSubState((prev) => {
+      // Never let stale localStorage unlock a center that DB already marked locked
+      if (prev && (prev.is_locked || prev.status === "suspended") && !sub.is_locked && sub.status !== "suspended") {
+        return prev;
+      }
+      return sub;
+    });
     setSuperConfig(getSuperAdminConfig());
-    if (sub.trial_ends_at) {
-      setTrialDaysLeft(getDaysRemaining(sub.trial_ends_at));
+    const exp = sub.subscription_expires_at || sub.trial_ends_at;
+    if (exp) {
+      setTrialDaysLeft(getDaysRemaining(exp));
     }
   }
 
