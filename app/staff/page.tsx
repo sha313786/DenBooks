@@ -410,7 +410,8 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
   }, [session, loadData]);
 
   useEffect(() => {
-    const refreshWallets = () => {
+    let lastFocusRefresh = Date.now();
+    const runRefresh = () => {
       const today = getTodayDateString();
       const currentSession = getStaffSession();
       const empId = currentSession?.employeeId;
@@ -422,6 +423,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
           setAllShopTransactions(allShopTx);
           setTransactions(
             allShopTx.filter((tx) => {
+              if (tx.reference_id === "OPENING-OVERRIDE") return false;
               if (tx.transaction_date !== today) return false;
               if (!isSupervisorOrOwner && empId && tx.employee_id !== empId) return false;
               return true;
@@ -430,11 +432,17 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
         })
         .catch(() => {});
     };
-    window.addEventListener("denbooks:wallets-changed", refreshWallets);
-    window.addEventListener("focus", refreshWallets);
+    const handleFocus = () => {
+      // Throttle focus refreshes (30s cooldown) to protect Supabase Free Tier quota
+      if (Date.now() - lastFocusRefresh < 30_000) return;
+      lastFocusRefresh = Date.now();
+      runRefresh();
+    };
+    window.addEventListener("denbooks:wallets-changed", runRefresh);
+    window.addEventListener("focus", handleFocus);
     return () => {
-      window.removeEventListener("denbooks:wallets-changed", refreshWallets);
-      window.removeEventListener("focus", refreshWallets);
+      window.removeEventListener("denbooks:wallets-changed", runRefresh);
+      window.removeEventListener("focus", handleFocus);
     };
   }, []);
 

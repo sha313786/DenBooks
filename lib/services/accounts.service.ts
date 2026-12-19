@@ -598,6 +598,11 @@ export async function getAccountTransactions(filters?: TransactionFilters): Prom
       query = query.eq("employee_id", filters.employeeId);
     }
 
+    // Cap unbounded reads to protect Supabase Free Tier egress
+    if (!filters?.date) {
+      query = query.limit(500);
+    }
+
     const { data, error } = await query;
     if (error) {
       throw error;

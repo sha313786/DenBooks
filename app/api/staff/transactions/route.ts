@@ -62,6 +62,11 @@ export async function GET(req: Request) {
       query = query.eq("employee_id", employeeId);
     }
 
+    // Cap per-fetch rows to protect Supabase Free Tier egress as history grows
+    if (!date) {
+      query = query.limit(500);
+    }
+
     const { data, error } = await query;
     if (error) {
       return NextResponse.json({ transactions: [] });
