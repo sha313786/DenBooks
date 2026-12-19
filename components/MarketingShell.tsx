@@ -25,7 +25,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-16 gap-4">
           <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
             <img
-              src="/logo.png"
+              src="/navbar-logo.png"
               alt="DenBooks"
               className="h-8 w-8 rounded-lg ring-1 ring-slate-900/10 dark:ring-white/10 object-cover group-hover:scale-105 transition-transform"
             />

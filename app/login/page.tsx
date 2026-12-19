@@ -94,7 +94,7 @@ export default function LoginPage() {
               className="inline-block mx-auto mb-2 group"
             >
               <img
-                src="/logo.png"
+                src="/navbar-logo.png"
                 alt="DenBooks Logo"
                 className="h-12 w-12 rounded-xl border border-slate-200 dark:border-zinc-700 object-cover mx-auto transition"
               />

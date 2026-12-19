@@ -13,7 +13,7 @@ export function LoadingSpinner({ label = "Loading...", fullScreen = false, compa
         <span className="absolute inset-0 rounded-full border-2 border-slate-200 dark:border-zinc-800" />
         <span className="absolute inset-0 rounded-full border-2 border-transparent border-t-indigo-600 dark:border-t-indigo-400 animate-spin" />
         <img
-          src="/logo.png"
+          src="/navbar-logo.png"
           alt="DenBooks"
           className="h-6 w-6 rounded-md object-cover"
         />

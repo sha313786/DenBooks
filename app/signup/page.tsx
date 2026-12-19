@@ -231,7 +231,7 @@ export default function SignupPage() {
           <div className="text-center">
             <Link href="/" className="inline-flex items-center gap-2.5 mb-2 group">
               <img
-                src="/logo.png"
+                src="/navbar-logo.png"
                 alt="DenBooks Logo"
                 className="h-10 w-10 rounded-lg border border-slate-200 dark:border-zinc-700 object-cover"
               />

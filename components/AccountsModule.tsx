@@ -385,14 +385,21 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   useEffect(() => {
     loadData();
+    let lastFocusRefresh = Date.now();
     const refreshWallets = () => {
       getPortalWallets().then(setWallets).catch(() => {});
     };
+    const handleFocus = () => {
+      // Throttle focus refreshes (30s cooldown) to protect Supabase Free Tier quota
+      if (Date.now() - lastFocusRefresh < 30_000) return;
+      lastFocusRefresh = Date.now();
+      refreshWallets();
+    };
     window.addEventListener("denbooks:wallets-changed", refreshWallets);
-    window.addEventListener("focus", refreshWallets);
+    window.addEventListener("focus", handleFocus);
     return () => {
       window.removeEventListener("denbooks:wallets-changed", refreshWallets);
-      window.removeEventListener("focus", refreshWallets);
+      window.removeEventListener("focus", handleFocus);
     };
   }, [loadData]);
 
