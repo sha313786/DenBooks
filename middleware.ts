@@ -13,9 +13,7 @@ export async function middleware(request: NextRequest) {
     pathname === "/staff/login";
 
   const isAdminRoute =
-    pathname.startsWith("/admin") &&
-    !pathname.startsWith("/admin/login") &&
-    !pathname.startsWith("/admin/super");
+    pathname.startsWith("/admin") && !pathname.startsWith("/admin/login");
   const isDashboardRoute = pathname.startsWith("/dashboard");
   const isStaffRoute = pathname.startsWith("/staff") && !pathname.startsWith("/staff/login");
 
