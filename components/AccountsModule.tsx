@@ -1831,11 +1831,22 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
       .filter(Boolean)
       .join("\n");
 
+    const rawDigits = String(centerProfile.phone || "").replace(/\D/g, "");
+    const waPhone =
+      rawDigits.length === 10
+        ? `91${rawDigits}`
+        : rawDigits.length === 11 && rawDigits.startsWith("0")
+        ? `91${rawDigits.slice(1)}`
+        : rawDigits;
+
     try {
       navigator.clipboard?.writeText(msg);
     } catch {}
     if (typeof window !== "undefined") {
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+      const target = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(target, "_blank", "noopener,noreferrer");
     }
   }
 
