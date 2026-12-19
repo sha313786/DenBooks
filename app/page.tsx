@@ -122,13 +122,13 @@ export default function LandingPage() {
                 </div>
 
                 {/* Live Interactive Module Switcher */}
-                <div className="flex shrink-0 items-center gap-1 rounded-lg bg-slate-200/60 dark:bg-zinc-800 p-0.5 text-[11px] font-semibold">
+                <div className="grid w-full sm:w-auto grid-cols-4 sm:flex shrink-0 items-center gap-1 rounded-lg bg-slate-200/60 dark:bg-zinc-800 p-0.5 text-[11px] font-semibold">
                   {(
                     [
-                      { id: "daybook", label: "Daybook", icon: Receipt },
-                      { id: "wallets", label: "Wallets", icon: Landmark },
-                      { id: "pos", label: "Thermal POS", icon: Printer },
-                      { id: "drawer", label: "Staff Drawer", icon: Users },
+                      { id: "daybook", label: "Daybook", shortLabel: "Daybook", icon: Receipt },
+                      { id: "wallets", label: "Wallets", shortLabel: "Wallets", icon: Landmark },
+                      { id: "pos", label: "Thermal POS", shortLabel: "POS", icon: Printer },
+                      { id: "drawer", label: "Staff Drawer", shortLabel: "Drawer", icon: Users },
                     ] as const
                   ).map((t) => {
                     const Icon = t.icon;
@@ -138,13 +138,16 @@ export default function LandingPage() {
                         key={t.id}
                         type="button"
                         onClick={() => setActiveTab(t.id)}
-                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 transition cursor-pointer ${
+                        aria-label={t.label}
+                        title={t.label}
+                        className={`inline-flex items-center justify-center gap-1 rounded-md px-1.5 sm:px-2.5 py-1.5 sm:py-1 transition cursor-pointer ${
                           active
                             ? "bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-2xs"
                             : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
                         }`}
                       >
-                        <Icon size={12} />
+                        <Icon size={12} className="shrink-0" />
+                        <span className="sm:hidden text-[10px] truncate">{t.shortLabel}</span>
                         <span className="hidden sm:inline">{t.label}</span>
                       </button>
                     );
@@ -153,7 +156,7 @@ export default function LandingPage() {
               </div>
 
               {/* Dynamic Preview Body */}
-              <div className="p-3.5 sm:p-5 space-y-4">
+              <div className="p-3.5 sm:p-5 space-y-4 lg:min-h-[268px]">
                 {activeTab === "daybook" && (
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-2">

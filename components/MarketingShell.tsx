@@ -78,14 +78,14 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Mobile sub-nav */}
-        <div className="flex md:hidden items-center gap-1.5 overflow-x-auto border-t border-slate-100 dark:border-zinc-800 px-4 py-2 no-scrollbar">
+        <div className="flex md:hidden items-center justify-between gap-1 overflow-x-auto border-t border-slate-100 dark:border-zinc-800 px-3 sm:px-4 py-2 no-scrollbar">
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition ${
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
                   active
                     ? "bg-slate-900 dark:bg-white text-white dark:text-zinc-950"
                     : "text-slate-600 dark:text-zinc-300 bg-slate-100 dark:bg-zinc-900"
