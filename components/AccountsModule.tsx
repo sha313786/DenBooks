@@ -2129,8 +2129,12 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
               isDark={isDark}
             />
             <KpiCard
-              label="Net Profit"
-              value={Math.abs(summary.netShopProfit).toFixed(0)}
+              label={summary.netShopProfit >= 0 ? "Net Profit" : "Net Loss"}
+              value={
+                summary.netShopProfit < 0
+                  ? `-${Math.abs(summary.netShopProfit).toFixed(0)}`
+                  : summary.netShopProfit.toFixed(0)
+              }
               icon={summary.netShopProfit >= 0 ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
               color={summary.netShopProfit >= 0 ? "teal" : "red"}
               sublabel={`After ₹${summary.totalExpense.toFixed(0)} exp`}
