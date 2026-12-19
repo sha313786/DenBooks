@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase";
 
-export type SubscriptionPlan = "trial" | "single" | "pro" | "multi" | "monthly" | "yearly";
+export type SubscriptionPlan = "free" | "trial" | "single" | "pro" | "multi" | "monthly" | "yearly";
 export type SubscriptionStatus = "trial" | "active" | "expired" | "suspended";
 
 export interface PlanDefinition {
@@ -81,7 +81,27 @@ export interface PlanLimits {
   planName: string;
 }
 
+export function isOnFreePlan(sub?: { plan?: SubscriptionPlan; status?: SubscriptionStatus; is_locked?: boolean; subscription_expires_at?: string } | null): boolean {
+  if (!sub) return false;
+  if (sub.is_locked || sub.status === "suspended") return false;
+  if (sub.plan === "free" || sub.status === "expired") return true;
+  if (sub.status === "trial" && sub.subscription_expires_at && getDaysRemaining(sub.subscription_expires_at) <= 0) {
+    return true;
+  }
+  return false;
+}
+
 export function getPlanLimits(plan: SubscriptionPlan): PlanLimits {
+  if (plan === "free") {
+    return {
+      maxStaff: 1,
+      canMultiStaff: false,
+      canShiftHandover: false,
+      canExportExcel: false,
+      canQueueTokens: false,
+      planName: "Free Basic Plan",
+    };
+  }
   if (plan === "single") {
     return {
       maxStaff: 1,

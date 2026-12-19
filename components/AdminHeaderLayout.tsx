@@ -236,6 +236,14 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
             const resolvedDaysLeft = getDaysRemaining(resolvedExpiry);
             setTrialDaysLeft(resolvedDaysLeft);
 
+            const rawStatus = isLockedInDb
+              ? "suspended"
+              : dbTenant.status || currentSub.status;
+            const autoDowngradedToFree =
+              !isLockedInDb &&
+              rawStatus !== "active" &&
+              (rawStatus === "expired" || resolvedDaysLeft <= 0);
+
             const syncedSub: TenantSubscription = {
               ...currentSub,
               id: dbTenant.id,
@@ -243,13 +251,17 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
               owner_name: resolvedOwner,
               owner_phone: resolvedPhone,
               state: resolvedState,
-              plan: (dbTenant.plan as SubscriptionPlan) || currentSub.plan,
+              plan: autoDowngradedToFree
+                ? "free"
+                : (dbTenant.plan as SubscriptionPlan) || currentSub.plan,
               trial_ends_at: dbTenant.trial_ends_at || currentSub.trial_ends_at,
               subscription_expires_at: resolvedExpiry,
               is_locked: isLockedInDb,
               status: isLockedInDb
                 ? "suspended"
-                : dbTenant.status || currentSub.status,
+                : autoDowngradedToFree
+                ? "expired"
+                : rawStatus,
               lock_reason: isLockedInDb
                 ? dbTenant.lock_reason || "Center temporarily suspended by Super Admin."
                 : undefined,
@@ -846,18 +858,25 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
             <Link
               href="/dashboard/subscription"
               className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition shadow-sm ${
-                subState.is_locked || subState.status === "expired"
+                subState.is_locked || subState.status === "suspended"
                   ? "border-rose-500/50 bg-rose-500/15 text-rose-300 animate-pulse hover:bg-rose-500/25"
+                  : subState.plan === "free" || subState.status === "expired"
+                  ? "border-indigo-500/40 bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25"
                   : subState.status === "trial"
                   ? "border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20"
                   : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
               }`}
               title="Click to view subscription & license management"
             >
-              {subState.is_locked || subState.status === "expired" ? (
+              {subState.is_locked || subState.status === "suspended" ? (
                 <>
                   <Lock size={12} />
-                  <span>Renew Now</span>
+                  <span>Suspended</span>
+                </>
+              ) : subState.plan === "free" || subState.status === "expired" ? (
+                <>
+                  <Zap size={12} />
+                  <span>Free Plan · Upgrade</span>
                 </>
               ) : subState.status === "trial" ? (
                 <>
@@ -1966,8 +1985,8 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
         </div>
       )}
 
-      {/* LOCKOUT PAYWALL GUARD OVERLAY (When Centre Trial / Subscription Expired or Suspended) */}
-      {subState && (subState.is_locked || subState.status === "expired") && (
+      {/* LOCKOUT PAYWALL GUARD OVERLAY (Only when manually suspended/locked by Super Admin) */}
+      {subState && (subState.is_locked || subState.status === "suspended") && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 dark:bg-black/80 p-2 sm:p-4 backdrop-blur-sm font-sans">
           <div className="relative w-full max-w-md rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xl overflow-hidden">
             {/* Top Status Header */}

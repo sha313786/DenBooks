@@ -77,6 +77,7 @@ import {
   resetDaybookTransactions,
 } from "@/lib/services/accounts.service";
 import { getEmployees, Employee } from "@/lib/services/employee.service";
+import { getCurrentTenantSubscription, isOnFreePlan } from "@/lib/services/subscription.service";
 
 export type AccountsSubTab = "daybook" | "counter_pos" | "khata";
 export const VALID_SUBTABS: AccountsSubTab[] = ["daybook", "counter_pos", "khata"];
@@ -357,6 +358,15 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [ledgerWallet, setLedgerWallet] = useState<PortalWallet | null>(null);
   const [ledgerFilter, setLedgerFilter] = useState<"all" | "counter" | "own">("all");
   const [reversingTxId, setReversingTxId] = useState<string | null>(null);
+  const [upgradeFeatureName, setUpgradeFeatureName] = useState<string | null>(null);
+
+  function requireProFeature(featureName: string): boolean {
+    if (isOnFreePlan(getCurrentTenantSubscription())) {
+      setUpgradeFeatureName(featureName);
+      return false;
+    }
+    return true;
+  }
   const [savingTopup, setSavingTopup] = useState(false);
 
   // Settle credit modal/state
@@ -1811,6 +1821,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   // Print Daily Closing Slip
   function handleShareWhatsAppEOD() {
+    if (!requireProFeature("WhatsApp EOD Closing Report")) return;
     const netLabel = summary.netShopProfit >= 0 ? "Net Profit" : "Net Loss";
     const netDisplay =
       summary.netShopProfit < 0
@@ -2166,7 +2177,10 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
               <button
                 type="button"
-                onClick={handleExportCsv}
+                onClick={() => {
+                  if (!requireProFeature("CSV / Excel Daybook Export")) return;
+                  handleExportCsv();
+                }}
                 className="rounded-xl border border-slate-700/80 bg-slate-800/80 p-2 text-slate-300 hover:bg-slate-700 hover:text-white transition"
                 title="Export CSV"
               >
@@ -2348,6 +2362,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                         <button
                           type="button"
                           onClick={() => {
+                            if (!requireProFeature("Wallet Ledger & Top-up History")) return;
                             setLedgerWallet(wallet);
                             setLedgerFilter("all");
                           }}
@@ -4653,6 +4668,60 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                     );
                   })}
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PRO FEATURE UPGRADE NOTIFICATION MODAL */}
+      {upgradeFeatureName && (
+        <div
+          className="fixed inset-0 z-[160] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setUpgradeFeatureName(null);
+          }}
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/25">
+                  <Zap size={17} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Upgrade to Pro Plan
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                    Your 14-day trial ended — Free Basic Plan active
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setUpgradeFeatureName(null)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-zinc-300">
+              <strong className="text-slate-900 dark:text-white">{upgradeFeatureName}</strong> is a Pro feature. You can keep using basic Daybook, Invoices, Expenses, and Cash In Drawer for free — or upgrade to unlock all Pro tools.
+            </p>
+            <div className="flex gap-2 pt-1">
+              <Link
+                href="/dashboard/subscription"
+                onClick={() => setUpgradeFeatureName(null)}
+                className="flex-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 py-2.5 text-center text-xs font-bold !text-white transition"
+              >
+                View Plans &amp; Upgrade
+              </Link>
+              <button
+                type="button"
+                onClick={() => setUpgradeFeatureName(null)}
+                className="rounded-xl border border-slate-300 dark:border-zinc-700 px-3.5 py-2.5 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
+              >
+                Stay Free
+              </button>
             </div>
           </div>
         </div>
