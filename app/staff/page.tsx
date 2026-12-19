@@ -363,6 +363,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
       const filterMyTodayTx = (list: AccountTransaction[]) =>
         list.filter((tx) => {
+          if (tx.reference_id === "OPENING-OVERRIDE") return false;
           if (tx.transaction_date !== today) return false;
           if (!isSupervisorOrOwner && empId && tx.employee_id !== empId) return false;
           return true;

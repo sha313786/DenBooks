@@ -65,6 +65,9 @@ import {
   calculateDaybookSummary,
   getOpeningBalanceOverride,
   setOpeningBalanceOverride,
+  saveCloudOpeningOverride,
+  reversePortalTopup,
+  isOpeningOverrideTx,
   getCounterProducts,
   saveCounterProducts,
   getServiceChargesMaster,
@@ -350,6 +353,10 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [topupAmount, setTopupAmount] = useState("3000");
   const [topupMethod, setTopupMethod] = useState<PaymentMethod>("UPI");
   const [topupSource, setTopupSource] = useState<"own" | "counter">("own");
+  const [cashTakenKind, setCashTakenKind] = useState<"withdraw" | "debt" | "expense">("withdraw");
+  const [ledgerWallet, setLedgerWallet] = useState<PortalWallet | null>(null);
+  const [ledgerFilter, setLedgerFilter] = useState<"all" | "counter" | "own">("all");
+  const [reversingTxId, setReversingTxId] = useState<string | null>(null);
   const [savingTopup, setSavingTopup] = useState(false);
 
   // Settle credit modal/state
@@ -583,6 +590,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   function openOpeningBalanceModal() {
     setOpeningModalTab("withdraw");
+    setCashTakenKind("withdraw");
     setCashTakenAmount("");
     setCashTakenNote("Owner Cash Taken");
     setOpeningOverrideInput(String(summary.openingBalance));
@@ -596,15 +604,34 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
       alert("Please enter a valid non-negative opening balance.");
       return;
     }
-    setOpeningBalanceOverride(selectedDate, num);
-    setOpeningOverrideVal(num);
-    setShowOpeningModal(false);
+    setSavingOpeningAction(true);
+    try {
+      const savedTx = await saveCloudOpeningOverride(selectedDate, num);
+      setOpeningOverrideVal(num);
+      if (savedTx) {
+        setTransactions((prev) => [
+          savedTx,
+          ...prev.filter((t) => !(isOpeningOverrideTx(t) && t.transaction_date === selectedDate)),
+        ]);
+      }
+      setShowOpeningModal(false);
+    } finally {
+      setSavingOpeningAction(false);
+    }
   }
 
-  function handleResetOpeningOverride() {
-    setOpeningBalanceOverride(selectedDate, null);
-    setOpeningOverrideVal(null);
-    setShowOpeningModal(false);
+  async function handleResetOpeningOverride() {
+    setSavingOpeningAction(true);
+    try {
+      await saveCloudOpeningOverride(selectedDate, null);
+      setOpeningOverrideVal(null);
+      setTransactions((prev) =>
+        prev.filter((t) => !(isOpeningOverrideTx(t) && t.transaction_date === selectedDate))
+      );
+      setShowOpeningModal(false);
+    } finally {
+      setSavingOpeningAction(false);
+    }
   }
 
   async function handleRecordCashTaken(e: React.FormEvent) {
@@ -616,16 +643,39 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     }
     setSavingOpeningAction(true);
     try {
+      const category: AccountCategory =
+        cashTakenKind === "debt"
+          ? "Debt Repayment"
+          : cashTakenKind === "withdraw"
+          ? "Owner Withdrawal"
+          : "Other Expense";
+      const referenceId =
+        cashTakenKind === "debt"
+          ? "NONEXP-DEBT"
+          : cashTakenKind === "withdraw"
+          ? "NONEXP-WITHDRAW"
+          : `EXP-${Date.now().toString().slice(-6)}`;
+      const defaultTitle =
+        cashTakenKind === "debt"
+          ? "Debt Repayment"
+          : cashTakenKind === "withdraw"
+          ? "Owner Cash Taken"
+          : "Cash Expense";
+
       const newTx = await createAccountTransaction({
         transaction_date: selectedDate || getTodayDateString(),
         type: "expense",
-        category: "Other Expense",
-        title: cashTakenNote.trim() || "Cash Taken / Withdrawal",
-        description: `Cash withdrawn from drawer / opening balance (₹${amt})`,
+        category,
+        title: cashTakenNote.trim() || defaultTitle,
+        description:
+          cashTakenKind === "expense"
+            ? `Cash expense from drawer (₹${amt})`
+            : `Non-expense cash out from drawer (${category}) — ₹${amt}`,
         amount: amt,
         govt_fee: 0,
         service_charge: 0,
         payment_method: "Cash",
+        reference_id: referenceId,
         is_settled: true,
         employee_id: "emp-owner",
         employee_name: "Admin (Owner)",
@@ -640,9 +690,10 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     }
   }
 
-  // Filtered transactions for daybook
+  // Filtered transactions for daybook (hide internal OPENING-OVERRIDE sync rows)
   const filteredDaybookTx = useMemo(() => {
     return transactions.filter((tx) => {
+      if (isOpeningOverrideTx(tx)) return false;
       if (tx.transaction_date !== selectedDate) return false;
       if (filterType !== "all" && tx.type !== filterType) return false;
       if (filterMethod !== "all") {
@@ -1752,6 +1803,56 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   }
 
   // Print Daily Closing Slip
+  function handleShareWhatsAppEOD() {
+    const netLabel = summary.netShopProfit >= 0 ? "Net Profit" : "Net Loss";
+    const netDisplay =
+      summary.netShopProfit < 0
+        ? `-₹${Math.abs(summary.netShopProfit).toFixed(0)}`
+        : `₹${summary.netShopProfit.toFixed(0)}`;
+    const walletLines = wallets
+      .map((w) => `• ${w.name}: ₹${w.balance.toLocaleString("en-IN")}`)
+      .join("\n");
+    const msg = [
+      `*${centerProfile.name || "DenBooks"} — EOD Closing Report*`,
+      `📅 Date: ${selectedDate}`,
+      ``,
+      `Opening Balance: ₹${summary.openingBalance.toFixed(0)}`,
+      `Total Sales: ₹${summary.totalIncome.toFixed(0)}`,
+      `UPI Received: ₹${summary.upiReceived.toFixed(0)}`,
+      `Credit / Khata Due: ₹${summary.creditDue.toFixed(0)}`,
+      `Govt / Online Fees: ₹${summary.totalGovtFees.toFixed(0)}`,
+      `Shop Revenue: ₹${summary.realShopRevenue.toFixed(0)}`,
+      `Operating Expenses: ₹${summary.totalExpense.toFixed(0)}`,
+      ``,
+      `*Cash In Drawer: ₹${summary.cashInHand.toFixed(0)}*`,
+      `*${netLabel}: ${netDisplay}*`,
+      walletLines ? `\n*Wallet Balances:*\n${walletLines}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    try {
+      navigator.clipboard?.writeText(msg);
+    } catch {}
+    if (typeof window !== "undefined") {
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+    }
+  }
+
+  async function handleReverseTopup(tx: AccountTransaction) {
+    if (!confirm(`Reverse this ₹${tx.amount} top-up from ${tx.wallet_name || "wallet"}?`)) return;
+    setReversingTxId(tx.id);
+    try {
+      await reversePortalTopup(tx.id, tx.wallet_name || ledgerWallet?.id || "", Number(tx.amount) || 0);
+      await loadData();
+    } catch (err) {
+      console.error(err);
+      alert("Failed to reverse top-up.");
+    } finally {
+      setReversingTxId(null);
+    }
+  }
+
   function handlePrintDaybook() {
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
@@ -2028,6 +2129,16 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
               <button
                 type="button"
+                onClick={handleShareWhatsAppEOD}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-600 dark:text-emerald-300 hover:bg-emerald-500/20 transition"
+                title="Share End-of-Day Closing Report on WhatsApp"
+              >
+                <MessageCircle size={14} />
+                <span className="hidden sm:inline">EOD</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handlePrintDaybook}
                 className="rounded-xl border border-slate-700/80 bg-slate-800/80 p-2 text-slate-300 hover:bg-slate-700 hover:text-white transition"
                 title="Print Daily Daybook Slip"
@@ -2202,19 +2313,33 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                       </span>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800/70 flex items-center justify-between">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setTargetWallet(wallet);
-                          setShowTopupModal(true);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition"
-                        title="Deposit / Top Up"
-                      >
-                        <Plus size={11} />
-                        <span>Top Up</span>
-                      </button>
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800/70 flex items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTargetWallet(wallet);
+                            setShowTopupModal(true);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition"
+                          title="Deposit / Top Up"
+                        >
+                          <Plus size={11} />
+                          <span>Top Up</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLedgerWallet(wallet);
+                            setLedgerFilter("all");
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:border-cyan-400/50 transition"
+                          title="View Wallet Top-up Ledger"
+                        >
+                          <Clock3 size={11} />
+                          <span>Ledger</span>
+                        </button>
+                      </div>
                       <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                         Min: ₹{wallet.min_alert_balance}
                       </span>
@@ -3536,6 +3661,29 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
               {openingModalTab === "withdraw" ? (
                 <form onSubmit={handleRecordCashTaken} className="space-y-3">
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {([
+                      { id: "withdraw", label: "Owner Take", note: "Owner Cash Taken" },
+                      { id: "debt", label: "Debt Repay", note: "Debt Repayment" },
+                      { id: "expense", label: "Expense", note: "Shop Cash Expense" },
+                    ] as const).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setCashTakenKind(opt.id);
+                          setCashTakenNote(opt.note);
+                        }}
+                        className={`rounded-lg border py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+                          cashTakenKind === opt.id
+                            ? "border-slate-900 dark:border-zinc-100 bg-slate-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+                            : "border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/60 text-slate-600 dark:text-zinc-300"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                   <div>
                     <label className="block text-[11px] font-medium text-slate-700 dark:text-zinc-300 mb-1">
                       Cash Taken Amount (₹) *
@@ -3557,14 +3705,16 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Owner Cash Taken, Bank Deposit"
+                      placeholder="e.g. Owner Cash Taken, Debt Repayment"
                       value={cashTakenNote}
                       onChange={(e) => setCashTakenNote(e.target.value)}
                       className="w-full rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-xs text-slate-900 dark:text-zinc-100 outline-none focus:border-slate-500"
                     />
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                    Recorded as a Cash expense in Daybook. Deducted from Cash In Drawer and carried forward to tomorrow&apos;s Opening Balance.
+                    {cashTakenKind === "expense"
+                      ? "Recorded as a shop Cash expense. Reduces both Cash In Drawer and Net Profit."
+                      : "Non-expense cash out: deducts from Cash In Drawer and carries to tomorrow's Opening Balance without reducing Net Profit."}
                   </p>
                   <div className="flex justify-end gap-2 pt-1">
                     <button
@@ -4386,6 +4536,106 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* WALLET LEDGER MODAL */}
+      {ledgerWallet && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setLedgerWallet(null);
+          }}
+        >
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 px-5 py-4">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  {ledgerWallet.name} — Wallet Ledger
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                  Live Balance: <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">₹{ledgerWallet.balance.toLocaleString("en-IN")}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLedgerWallet(null)}
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-5 space-y-3">
+              <div className="flex gap-1.5">
+                {(["all", "counter", "own"] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setLedgerFilter(f)}
+                    className={`rounded-lg border px-3 py-1 text-[11px] font-bold transition ${
+                      ledgerFilter === f
+                        ? "border-cyan-500 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300"
+                        : "border-slate-200 dark:border-zinc-700 text-slate-600 dark:text-zinc-400"
+                    }`}
+                  >
+                    {f === "all" ? "All Top-ups" : f === "counter" ? "🏪 Counter Cash" : "👤 Own Cash"}
+                  </button>
+                ))}
+              </div>
+              <div className="max-h-72 overflow-y-auto divide-y divide-slate-200 dark:divide-zinc-800 rounded-xl border border-slate-200 dark:border-zinc-800">
+                {transactions
+                  .filter((tx) => {
+                    if (tx.type !== "portal_topup" || isOpeningOverrideTx(tx)) return false;
+                    const matchName =
+                      (tx.wallet_name || "").toLowerCase() === ledgerWallet.name.toLowerCase() ||
+                      tx.title.toLowerCase().includes(ledgerWallet.name.toLowerCase());
+                    if (!matchName) return false;
+                    if (ledgerFilter === "counter") return tx.reference_id === "TOPUP-COUNTER";
+                    if (ledgerFilter === "own") return tx.reference_id !== "TOPUP-COUNTER";
+                    return true;
+                  })
+                  .map((tx) => {
+                    const isCounter = tx.reference_id === "TOPUP-COUNTER";
+                    return (
+                      <div key={tx.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-semibold text-slate-900 dark:text-white">{tx.title}</span>
+                            <span
+                              className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                                isCounter
+                                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                                  : "bg-sky-500/15 text-sky-700 dark:text-sky-300"
+                              }`}
+                            >
+                              {isCounter ? "Counter Cash" : "Own Cash"}
+                            </span>
+                            <span className="text-[10px] text-slate-400">{tx.payment_method}</span>
+                          </div>
+                          <p className="text-[10px] text-slate-500 dark:text-zinc-400 truncate">
+                            {tx.transaction_date} {tx.description ? `• ${tx.description}` : ""}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                            +₹{tx.amount}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={reversingTxId === tx.id}
+                            onClick={() => handleReverseTopup(tx)}
+                            className="rounded-md border border-red-300 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 px-2 py-1 text-[10px] font-bold text-red-600 dark:text-red-300 hover:bg-red-500/20 disabled:opacity-50"
+                            title="Reverse Top-up"
+                          >
+                            {reversingTxId === tx.id ? "..." : "Reverse"}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            </div>
           </div>
         </div>
       )}

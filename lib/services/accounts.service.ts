@@ -17,8 +17,22 @@ export type AccountCategory =
   | "Portal Wallet Topup"
   | "Hardware & Maintenance"
   | "Staff & Wages"
+  | "Debt Repayment"
+  | "Owner Withdrawal"
   | "Other Income"
   | "Other Expense";
+
+export function isNonExpenseCashOut(tx: { category?: string; reference_id?: string | null }): boolean {
+  return (
+    tx.category === "Debt Repayment" ||
+    tx.category === "Owner Withdrawal" ||
+    Boolean(tx.reference_id && tx.reference_id.startsWith("NONEXP-"))
+  );
+}
+
+export function isOpeningOverrideTx(tx: { reference_id?: string | null }): boolean {
+  return tx.reference_id === "OPENING-OVERRIDE";
+}
 
 export interface CitizenInvoiceItem {
   id: string;
@@ -1121,15 +1135,90 @@ export function setOpeningBalanceOverride(date: string, amount: number | null): 
   } catch {}
 }
 
+export async function saveCloudOpeningOverride(
+  date: string,
+  amount: number | null
+): Promise<AccountTransaction | null> {
+  setOpeningBalanceOverride(date, amount);
+  const tenantId = await resolveCurrentTenantId();
+  loadFromStorage(tenantId);
+  const id = `opening-override-${tenantId || "local"}-${date}`;
+
+  // Remove existing override tx from memory
+  memoryTransactions = memoryTransactions.filter(
+    (t) => !(t.reference_id === "OPENING-OVERRIDE" && t.transaction_date === date)
+  );
+
+  if (amount === null || !Number.isFinite(amount)) {
+    saveToStorage(tenantId);
+    try {
+      let delQuery = supabase
+        .from("account_transactions")
+        .delete()
+        .eq("reference_id", "OPENING-OVERRIDE")
+        .eq("transaction_date", date);
+      if (tenantId) delQuery = delQuery.eq("tenant_id", tenantId);
+      await delQuery;
+    } catch {}
+    notifyWalletsChanged();
+    return null;
+  }
+
+  const safeAmt = Math.max(0, amount);
+  const overrideTx: AccountTransaction = {
+    id,
+    created_at: new Date().toISOString(),
+    transaction_date: date,
+    type: "portal_topup",
+    category: "Portal Wallet Topup",
+    title: "Opening Balance Override",
+    description: `Cloud-synced opening balance override for ${date}`,
+    amount: safeAmt,
+    govt_fee: 0,
+    service_charge: 0,
+    payment_method: "Cash",
+    reference_id: "OPENING-OVERRIDE",
+    is_settled: true,
+  };
+
+  memoryTransactions.unshift(overrideTx);
+  saveToStorage(tenantId);
+
+  try {
+    const upsertRow = tenantId ? { ...overrideTx, tenant_id: tenantId } : overrideTx;
+    await supabase.from("account_transactions").upsert(upsertRow, { onConflict: "id" });
+  } catch {}
+
+  notifyWalletsChanged();
+  return overrideTx;
+}
+
+export async function reversePortalTopup(
+  txId: string,
+  walletNameOrId: string,
+  amount: number
+): Promise<void> {
+  await deleteAccountTransaction(txId);
+  await deductPortalWallet(walletNameOrId, amount);
+  notifyWalletsChanged();
+}
+
 export function calculateDaybookSummary(
   transactions: AccountTransaction[],
   targetDate: string = getTodayDateString(),
   manualOpeningBalance?: number | null
 ): DaybookSummary {
-  // 1. Opening Balance = manual override if set, else cumulative net cash from all dates strictly before targetDate
+  // 1. Opening Balance = explicit override > cloud OPENING-OVERRIDE row > cumulative net cash from strictly prior dates
   let prevCashIn = 0;
   let prevCashOut = 0;
+  let cloudOpeningOverride: number | null = null;
   for (const tx of transactions) {
+    if (isOpeningOverrideTx(tx)) {
+      if (tx.transaction_date === targetDate) {
+        cloudOpeningOverride = Number(tx.amount);
+      }
+      continue;
+    }
     if (!tx.transaction_date || tx.transaction_date >= targetDate) continue;
     if (tx.type === "income") {
       if (tx.payment_split) {
@@ -1144,13 +1233,18 @@ export function calculateDaybookSummary(
     }
   }
   const autoOpening = Math.max(0, prevCashIn - prevCashOut);
-  const openingBalance =
+  const resolvedOverride =
     typeof manualOpeningBalance === "number" && Number.isFinite(manualOpeningBalance)
-      ? Math.max(0, manualOpeningBalance)
-      : autoOpening;
+      ? manualOpeningBalance
+      : cloudOpeningOverride !== null && Number.isFinite(cloudOpeningOverride)
+      ? cloudOpeningOverride
+      : null;
+  const openingBalance = resolvedOverride !== null ? Math.max(0, resolvedOverride) : autoOpening;
 
-  // 2. Target Date transactions
-  const dateTx = transactions.filter((t) => t.transaction_date === targetDate);
+  // 2. Target Date transactions (exclude internal OPENING-OVERRIDE sync rows)
+  const dateTx = transactions.filter(
+    (t) => t.transaction_date === targetDate && !isOpeningOverrideTx(t)
+  );
 
   let totalIncome = 0;
   let totalExpense = 0;
@@ -1198,7 +1292,9 @@ export function calculateDaybookSummary(
         creditDue += tx.amount;
       }
     } else if (tx.type === "expense") {
-      totalExpense += tx.amount;
+      if (!isNonExpenseCashOut(tx)) {
+        totalExpense += tx.amount;
+      }
       if (tx.payment_method === "Cash") {
         cashOut += tx.amount;
       }
