@@ -68,7 +68,24 @@ export async function resolveCurrentTenantId(): Promise<string | null> {
       return cachedTenantId;
     }
 
-    // 2. Fallback: check tenants by id = user.id or owner_email
+    // 2. Check tenants by owner_email first (prevents creating duplicate accounts on login)
+    if (user.email) {
+      const { data: byEmail } = await supabase
+        .from("tenants")
+        .select("id")
+        .ilike("owner_email", user.email.trim())
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+
+      if (byEmail?.id) {
+        cachedUserId = user.id;
+        cachedTenantId = byEmail.id;
+        return cachedTenantId;
+      }
+    }
+
+    // 3. Fallback: check tenants by id = user.id
     const { data: byId } = await supabase
       .from("tenants")
       .select("id")
@@ -81,22 +98,7 @@ export async function resolveCurrentTenantId(): Promise<string | null> {
       return cachedTenantId;
     }
 
-    if (user.email) {
-      const { data: byEmail } = await supabase
-        .from("tenants")
-        .select("id")
-        .eq("owner_email", user.email)
-        .limit(1)
-        .maybeSingle();
-
-      if (byEmail?.id) {
-        cachedUserId = user.id;
-        cachedTenantId = byEmail.id;
-        return cachedTenantId;
-      }
-    }
-
-    // 3. Only insert a default tenant row if NO row exists (never overwrite saved profile!)
+    // 4. Only insert a default tenant row if NO row exists (never overwrite saved profile!)
     try {
       await supabase.from("tenants").upsert(
         {
@@ -104,7 +106,7 @@ export async function resolveCurrentTenantId(): Promise<string | null> {
           name: user.user_metadata?.shop_name || "DenBooks Center",
           shop_name: user.user_metadata?.shop_name || "DenBooks Center",
           owner_name: user.user_metadata?.full_name || "Center Owner",
-          owner_email: user.email || "",
+          owner_email: (user.email || "").trim(),
           owner_phone: user.user_metadata?.phone || "",
         },
         { onConflict: "id", ignoreDuplicates: true }

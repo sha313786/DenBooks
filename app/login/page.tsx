@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { isAdminEmail } from "@/lib/admin-auth";
+import { clearTenantCache } from "@/lib/services/tenant";
 import { triggerGlobalLoader, stopGlobalLoader } from "@/components/GlobalTransitionLoader";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -51,6 +52,9 @@ export default function LoginPage() {
       if (authError) {
         throw authError;
       }
+
+      // Clear any stale cached tenant context from a previous login or staff session
+      clearTenantCache();
 
       if (typeof document !== "undefined") {
         document.cookie = "dd_admin_session=1; path=/; max-age=86400; SameSite=Lax";
