@@ -19,20 +19,42 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { tenantId: requestedTenantId, orderId, utrNumber, amountClaimed, payeeVpa, screenshotUrl } = body;
 
-    // Resolve tenant membership for the authenticated user (never trust raw tenantId alone)
+    // Resolve tenant ownership strictly for the authenticated user (never trust raw tenantId from body)
+    let resolvedTenantId: string | null = null;
     const { data: membership } = await supabase
       .from("tenant_users")
       .select("tenant_id")
       .eq("user_id", user.id)
       .maybeSingle();
 
-    const tenantId = membership?.tenant_id || requestedTenantId;
-    if (!tenantId || (membership?.tenant_id && requestedTenantId && membership.tenant_id !== requestedTenantId)) {
+    if (membership?.tenant_id) {
+      resolvedTenantId = membership.tenant_id;
+    } else if (user.email) {
+      const { data: ownedByEmail } = await supabase
+        .from("tenants")
+        .select("id")
+        .ilike("owner_email", user.email.trim())
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (ownedByEmail?.id) resolvedTenantId = ownedByEmail.id;
+    }
+    if (!resolvedTenantId) {
+      const { data: ownedById } = await supabase
+        .from("tenants")
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (ownedById?.id) resolvedTenantId = ownedById.id;
+    }
+
+    if (!resolvedTenantId || (requestedTenantId && resolvedTenantId !== requestedTenantId)) {
       return NextResponse.json(
         { success: false, message: "Forbidden: tenant mismatch." },
         { status: 403 }
       );
     }
+    const tenantId = resolvedTenantId;
 
     if (!utrNumber) {
       return NextResponse.json(
