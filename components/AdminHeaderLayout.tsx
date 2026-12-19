@@ -931,7 +931,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
 
       {/* COMPREHENSIVE SETTINGS MODAL */}
       {showSettings && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 md:p-6 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-2 sm:p-4 md:p-6 backdrop-blur-sm">
           <div className="relative w-full max-w-4xl rounded-3xl border border-slate-800 bg-[#0c1322] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-800 bg-[#10182b] px-6 py-4 shrink-0">
@@ -1968,7 +1968,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
 
       {/* LOCKOUT PAYWALL GUARD OVERLAY (When Centre Trial / Subscription Expired or Suspended) */}
       {subState && (subState.is_locked || subState.status === "expired") && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 dark:bg-black/80 p-4 backdrop-blur-sm font-sans">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 dark:bg-black/80 p-2 sm:p-4 backdrop-blur-sm font-sans">
           <div className="relative w-full max-w-md rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xl overflow-hidden">
             {/* Top Status Header */}
             <div className="border-b border-slate-200 dark:border-zinc-800 px-6 py-5 flex items-start gap-3.5">

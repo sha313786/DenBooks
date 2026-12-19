@@ -3053,7 +3053,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
       {/* MODAL 0: ADD INVOICE & RECORD TRANSACTION */}
       {showInvoiceModal && (
         <div
-          className="fixed inset-0 z-[150] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[150] flex items-center justify-center overflow-y-auto bg-black/85 p-2 sm:p-4 backdrop-blur-md"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setShowInvoiceModal(false);
           }}
@@ -3620,7 +3620,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
       {/* MODAL: EDIT OPENING BALANCE / RECORD CASH TAKEN */}
       {showOpeningModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 dark:bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 dark:bg-black/80 p-2 sm:p-4 backdrop-blur-sm"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setShowOpeningModal(false);
           }}
@@ -3801,7 +3801,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
       {/* MODAL 1: ADD EXPENSE */}
       {showExpenseModal && (
         <div
-          className="fixed inset-0 z-[130] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[130] flex items-center justify-center overflow-y-auto bg-black/80 p-2 sm:p-4 backdrop-blur-md"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setShowExpenseModal(false);
           }}
@@ -3951,7 +3951,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
       {/* MODAL 2: PORTAL WALLET TOP-UP */}
       {showTopupModal && targetWallet && (
         <div
-          className="fixed inset-0 z-[130] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[130] flex items-center justify-center overflow-y-auto bg-black/80 p-2 sm:p-4 backdrop-blur-md"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setShowTopupModal(false);
           }}
@@ -4108,7 +4108,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
       {/* MODAL 3: CHANGE SERVICE CHARGES & PRICE LIST */}
       {showPricingModal && (
         <div
-          className="fixed inset-0 z-[140] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[140] flex items-center justify-center overflow-y-auto bg-black/85 p-2 sm:p-4 backdrop-blur-md"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setShowPricingModal(false);
           }}
@@ -4554,7 +4554,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
       {/* WALLET LEDGER MODAL */}
       {ledgerWallet && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-2 sm:p-4 backdrop-blur-sm"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setLedgerWallet(null);
           }}
@@ -4654,7 +4654,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
       {/* RESET BALANCES & DAYBOOK MODAL */}
       {showResetModal && (
         <div
-          className="fixed inset-0 z-[150] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-fadeIn"
+          className="fixed inset-0 z-[150] flex items-center justify-center overflow-y-auto bg-black/80 p-2 sm:p-4 backdrop-blur-sm animate-fadeIn"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget && !isResetting) setShowResetModal(false);
           }}

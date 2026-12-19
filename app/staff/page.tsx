@@ -3956,7 +3956,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       {/* 2.5 RECORD SHOP EXPENSE MODAL */}
       {showExpenseModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm animate-fadeIn"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-2 sm:p-4 backdrop-blur-sm animate-fadeIn"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setShowExpenseModal(false);
           }}
@@ -4106,7 +4106,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       {/* 3. ADD INVOICE & BILL MODAL */}
       {showInvoiceModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm animate-fadeIn"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 p-2 sm:p-4 backdrop-blur-sm animate-fadeIn"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setShowInvoiceModal(false);
           }}
@@ -4564,7 +4564,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       {/* 4. NEW SERVICE REQUEST MODAL */}
       {showRequestModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-fadeIn"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-2 sm:p-4 backdrop-blur-sm animate-fadeIn"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setShowRequestModal(false);
           }}
@@ -4936,7 +4936,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       {/* 4. ISSUE QUEUE TOKEN MODAL (FCFS) */}
       {showTokenModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-fadeIn"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-2 sm:p-4 backdrop-blur-sm animate-fadeIn"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setShowTokenModal(false);
           }}
