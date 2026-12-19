@@ -62,10 +62,10 @@ export default function LandingPage() {
 
   return (
     <MarketingShell>
-      <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10 lg:py-14 space-y-10">
+      <section className="mx-auto max-w-6xl px-4 sm:px-6 py-7 sm:py-10 lg:py-14 space-y-8 sm:space-y-10">
         {/* Top Hero + Interactive App Window */}
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-5 space-y-5">
+        <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-5 space-y-4 sm:space-y-5 min-w-0">
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-1 text-xs font-medium text-slate-600 dark:text-zinc-300 shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Built for CSC, Akshaya &amp; Cyber Cafés</span>
@@ -108,21 +108,21 @@ export default function LandingPage() {
           </div>
 
           {/* Interactive Workspace Frame */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 min-w-0">
             <div className="rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-lg shadow-slate-200/50 dark:shadow-black/50 overflow-hidden">
               {/* Window Top Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-950 px-4 py-2.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700" />
-                  <span className="ml-2 text-[11px] font-mono text-slate-500 dark:text-zinc-400">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-950 px-3 sm:px-4 py-2.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-300 dark:bg-slate-700" />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-300 dark:bg-slate-700" />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-300 dark:bg-slate-700" />
+                  <span className="ml-2 text-[11px] font-mono text-slate-500 dark:text-zinc-400 truncate">
                     denbooks.in/dashboard
                   </span>
                 </div>
 
                 {/* Live Interactive Module Switcher */}
-                <div className="flex items-center gap-1 rounded-lg bg-slate-200/60 dark:bg-zinc-800 p-0.5 text-[11px] font-semibold">
+                <div className="flex shrink-0 items-center gap-1 rounded-lg bg-slate-200/60 dark:bg-zinc-800 p-0.5 text-[11px] font-semibold">
                   {(
                     [
                       { id: "daybook", label: "Daybook", icon: Receipt },
@@ -153,7 +153,7 @@ export default function LandingPage() {
               </div>
 
               {/* Dynamic Preview Body */}
-              <div className="p-5 space-y-4">
+              <div className="p-3.5 sm:p-5 space-y-4">
                 {activeTab === "daybook" && (
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -178,32 +178,32 @@ export default function LandingPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/70 p-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/70 p-3 sm:p-3.5">
                         <p className="text-[11px] text-slate-500 dark:text-zinc-400">Collected</p>
-                        <p className="mt-1 font-mono text-xl font-bold tabular-nums text-slate-900 dark:text-white">
+                        <p className="mt-1 font-mono text-lg sm:text-xl font-bold tabular-nums text-slate-900 dark:text-white">
                           ₹{current.total.toLocaleString("en-IN")}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/70 p-3.5">
+                      <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/70 p-3 sm:p-3.5">
                         <p className="text-[11px] text-slate-500 dark:text-zinc-400">Govt Fee</p>
-                        <p className="mt-1 font-mono text-xl font-bold tabular-nums whitespace-nowrap text-amber-600 dark:text-amber-400">
+                        <p className="mt-1 font-mono text-lg sm:text-xl font-bold tabular-nums whitespace-nowrap text-amber-600 dark:text-amber-400">
                           −₹{current.govt.toLocaleString("en-IN")}
                         </p>
                       </div>
-                      <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/50/50 bg-emerald-50/80 dark:bg-emerald-950/25 p-3.5">
+                      <div className="rounded-xl border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/80 dark:bg-emerald-950/25 p-3 sm:p-3.5">
                         <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
                           Shop Profit
                         </p>
-                        <p className="mt-1 font-mono text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
+                        <p className="mt-1 font-mono text-lg sm:text-xl font-bold tabular-nums text-emerald-700 dark:text-emerald-300">
                           ₹{current.profit.toLocaleString("en-IN")}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between rounded-lg bg-slate-50 dark:bg-zinc-800/60 px-3.5 py-2 text-xs text-slate-600 dark:text-zinc-300">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 dark:bg-zinc-800/60 px-3.5 py-2 text-xs text-slate-600 dark:text-zinc-300">
                       <span>Auto-deducted from <strong>{current.wallet}</strong></span>
-                      <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                      <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
                         {Math.round((current.profit / current.total) * 100)}% margin
                       </span>
                     </div>
@@ -211,7 +211,7 @@ export default function LandingPage() {
                 )}
 
                 {activeTab === "wallets" && (
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
                     {[
                       { name: "e-District Portal", bal: 14250, min: 2000, low: false },
                       { name: "CSC Digital Seva", bal: 8400, min: 2000, low: false },
@@ -268,7 +268,7 @@ export default function LandingPage() {
 
                 {activeTab === "drawer" && (
                   <div className="space-y-3">
-                    <div className="grid grid-cols-3 gap-3 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
                       <div className="rounded-xl border border-slate-200 dark:border-zinc-800 p-3">
                         <span className="text-slate-500">Opening Cash</span>
                         <p className="mt-1 font-mono text-base font-bold">₹ 2,000</p>
