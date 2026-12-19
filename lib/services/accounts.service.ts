@@ -911,10 +911,13 @@ export async function getPortalWallets(): Promise<PortalWallet[]> {
 }
 
 // Top-up a portal wallet
+export type TopupSource = "own" | "counter";
+
 export async function topupPortalWallet(
   walletId: string,
   amount: number,
-  paymentMethod: PaymentMethod = "UPI"
+  paymentMethod: PaymentMethod = "UPI",
+  source: TopupSource = "own"
 ): Promise<PortalWallet> {
   const tenantId = await resolveCurrentTenantId();
   loadFromStorage(tenantId);
@@ -925,17 +928,21 @@ export async function topupPortalWallet(
   wallet.last_topup_date = new Date().toISOString();
   wallet.last_topup_amount = amount;
 
-  // Record an expense / portal top-up transaction in the daybook
+  const sourceLabel = source === "counter" ? "Counter Cash" : "Own Cash";
+  const modeLabel = paymentMethod === "Cash" ? "Cash Deposit" : "UPI / Netbanking";
+
+  // Record a portal top-up transaction in the daybook
   await createAccountTransaction({
     transaction_date: getTodayDateString(),
     type: "portal_topup",
     category: "Portal Wallet Topup",
     title: `${wallet.name} Top-up`,
-    description: `Added ₹${amount} advance balance to ${wallet.name}`,
+    description: `Added ₹${amount} balance to ${wallet.name} • Source: ${sourceLabel} • Mode: ${modeLabel}`,
     amount: amount,
     govt_fee: amount,
     service_charge: 0,
     payment_method: paymentMethod,
+    reference_id: source === "counter" ? "TOPUP-COUNTER" : "TOPUP-OWN",
     wallet_name: wallet.name,
     is_settled: true,
   });
@@ -1132,6 +1139,8 @@ export function calculateDaybookSummary(
       }
     } else if (tx.type === "expense" && tx.payment_method === "Cash") {
       prevCashOut += Number(tx.amount) || 0;
+    } else if (tx.type === "portal_topup" && tx.reference_id === "TOPUP-COUNTER") {
+      prevCashOut += Number(tx.amount) || 0;
     }
   }
   const autoOpening = Math.max(0, prevCashIn - prevCashOut);
@@ -1193,6 +1202,8 @@ export function calculateDaybookSummary(
       if (tx.payment_method === "Cash") {
         cashOut += tx.amount;
       }
+    } else if (tx.type === "portal_topup" && tx.reference_id === "TOPUP-COUNTER") {
+      cashOut += Number(tx.amount) || 0;
     }
   }
 

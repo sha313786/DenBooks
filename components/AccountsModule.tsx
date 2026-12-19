@@ -349,6 +349,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   // Form states for Wallet Topup
   const [topupAmount, setTopupAmount] = useState("3000");
   const [topupMethod, setTopupMethod] = useState<PaymentMethod>("UPI");
+  const [topupSource, setTopupSource] = useState<"own" | "counter">("own");
   const [savingTopup, setSavingTopup] = useState(false);
 
   // Settle credit modal/state
@@ -1708,7 +1709,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     }
     setSavingTopup(true);
     try {
-      const updated = await topupPortalWallet(targetWallet.id, amt, topupMethod);
+      const updated = await topupPortalWallet(targetWallet.id, amt, topupMethod, topupSource);
       setWallets((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
       await loadData();
       setShowTopupModal(false);
@@ -3853,7 +3854,37 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
               <div>
                 <label className="block text-xs font-semibold uppercase text-slate-300">
-                  Funding Mode
+                  Funding Source
+                </label>
+                <div className="mt-1 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTopupSource("own")}
+                    className={`rounded-xl border py-2 text-xs font-bold transition ${
+                      topupSource === "own"
+                        ? "border-sky-400 bg-sky-500/20 text-sky-300"
+                        : "border-slate-700 bg-slate-900 text-slate-400"
+                    }`}
+                  >
+                    👤 Own Cash
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTopupSource("counter")}
+                    className={`rounded-xl border py-2 text-xs font-bold transition ${
+                      topupSource === "counter"
+                        ? "border-amber-400 bg-amber-500/20 text-amber-300"
+                        : "border-slate-700 bg-slate-900 text-slate-400"
+                    }`}
+                  >
+                    🏪 Counter Cash
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase text-slate-300">
+                  Transfer Mode
                 </label>
                 <div className="mt-1 grid grid-cols-2 gap-2">
                   <button
@@ -3876,13 +3907,15 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                         : "border-slate-700 bg-slate-900 text-slate-400"
                     }`}
                   >
-                    💵 Cash Out
+                    💵 Cash Deposit
                   </button>
                 </div>
               </div>
 
               <p className="text-[11px] text-slate-400">
-                ℹ Topping up this wallet will record a top-up transaction in your daybook and increment the live portal balance.
+                {topupSource === "counter"
+                  ? "ℹ Counter Cash selected: this amount will be deducted from Cash In Drawer and added to the wallet balance (without counting as an expense)."
+                  : "ℹ Own Cash selected: this will increment the wallet balance without changing your Counter Cash In Drawer."}
               </p>
 
               <div className="pt-2 flex gap-2">
