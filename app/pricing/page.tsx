@@ -139,7 +139,7 @@ export default function PricingPage() {
                   href="/signup"
                   className={`mt-7 block w-full rounded-lg py-2.5 text-center text-xs font-semibold transition ${
                     plan.featured
-                      ? "bg-indigo-600 hover:bg-indigo-700 text-white"
+                      ? "bg-indigo-600 hover:bg-indigo-700 !text-white"
                       : "border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-slate-800 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-700"
                   }`}
                 >

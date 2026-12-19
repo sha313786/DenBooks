@@ -268,7 +268,7 @@ export default function SignupPage() {
                 <input
                   type="text"
                   required
-                  placeholder="E.G. FRIENDS CYBER WORLD & AKSHAYA"
+                  placeholder="E.G. DIGITAL DEN CENTER"
                   value={shopName}
                   onChange={(e) => setShopName(e.target.value.toUpperCase())}
                   className={`w-full rounded-xl border pl-10 pr-4 py-2.5 text-xs uppercase outline-none focus:border-cyan-400 transition ${
@@ -355,7 +355,7 @@ export default function SignupPage() {
               </select>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label
                   className={`text-[11px] font-semibold uppercase tracking-wider block mb-1 ${

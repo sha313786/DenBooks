@@ -276,18 +276,18 @@ export default function DemoSandboxPage() {
       <div className="pointer-events-none absolute left-1/2 top-20 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-cyan-500/10 blur-[130px]" />
 
       {/* HEADER */}
-      <header className="relative z-20 border-b border-slate-800/80 bg-[#070b13]/85 backdrop-blur-md px-4 sm:px-6 py-3.5">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <Link href="/" className="flex items-center gap-3">
+      <header className="relative z-20 border-b border-slate-800/80 bg-[#070b13]/85 backdrop-blur-md px-3 sm:px-6 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+          <Link href="/" className="flex items-center gap-2.5 min-w-0">
             <img
-              src="/logo.png"
+              src="/navbar-logo.png"
               alt="DenBooks Logo"
-              className="h-10 w-10 rounded-xl shadow-lg shadow-cyan-500/25 object-cover"
+              className="h-9 w-9 shrink-0 rounded-xl shadow-lg shadow-cyan-500/25 object-cover"
             />
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-lg font-black tracking-tight text-white">DenBooks</span>
-                <span className="text-[10px] font-bold text-cyan-300 bg-cyan-950/70 border border-cyan-800/60 px-2 py-0.5 rounded-full">
+                <span className="text-base sm:text-lg font-black tracking-tight text-white whitespace-nowrap">DenBooks</span>
+                <span className="hidden sm:inline text-[10px] font-bold text-cyan-300 bg-cyan-950/70 border border-cyan-800/60 px-2 py-0.5 rounded-full whitespace-nowrap">
                   Interactive Sandbox
                 </span>
               </div>
@@ -295,11 +295,11 @@ export default function DemoSandboxPage() {
             </div>
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <ThemeToggle />
             <button
               onClick={handleResetSandbox}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white hover:border-slate-500 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/80 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white hover:border-slate-500 transition whitespace-nowrap"
               title="Reset sandbox data"
             >
               <RotateCcw size={13} />
@@ -307,9 +307,10 @@ export default function DemoSandboxPage() {
             </button>
             <Link
               href="/signup"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-3.5 py-1.5 text-xs font-black text-slate-950 shadow-md shadow-cyan-400/20 hover:brightness-110 transition"
+              className="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-black text-slate-950 shadow-md shadow-cyan-400/20 hover:brightness-110 transition whitespace-nowrap"
             >
-              <span>Get Real Account</span>
+              <span className="sm:hidden">Sign Up</span>
+              <span className="hidden sm:inline">Get Real Account</span>
               <ArrowRight size={13} />
             </Link>
           </div>
@@ -336,29 +337,31 @@ export default function DemoSandboxPage() {
       {/* MAIN SANDBOX INTERFACE */}
       <main className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 py-6 flex-1 w-full">
         {/* Role Switcher Toolbar */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-          <div className="flex items-center gap-2 bg-[#0c1322] p-1.5 rounded-2xl border border-slate-800">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div className="grid w-full sm:w-auto grid-cols-2 sm:flex items-center gap-1.5 bg-[#0c1322] p-1.5 rounded-2xl border border-slate-800">
             <button
               onClick={() => setActiveTab("admin")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition ${
+              className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-black transition whitespace-nowrap ${
                 activeTab === "admin"
                   ? "bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 shadow-md"
                   : "text-slate-400 hover:text-white"
               }`}
             >
-              <LayoutDashboard size={14} />
-              <span>Owner & Admin Suite</span>
+              <LayoutDashboard size={14} className="shrink-0" />
+              <span className="sm:hidden">Owner Suite</span>
+              <span className="hidden sm:inline">Owner & Admin Suite</span>
             </button>
             <button
               onClick={() => setActiveTab("staff")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition ${
+              className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-black transition whitespace-nowrap ${
                 activeTab === "staff"
                   ? "bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 shadow-md"
                   : "text-slate-400 hover:text-white"
               }`}
             >
-              <Users size={14} />
-              <span>Front Desk Counter POS</span>
+              <Users size={14} className="shrink-0" />
+              <span className="sm:hidden">Staff POS</span>
+              <span className="hidden sm:inline">Front Desk Counter POS</span>
             </button>
           </div>
 
@@ -477,16 +480,16 @@ export default function DemoSandboxPage() {
                 </span>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-300">
+              <div className="overflow-x-auto -mx-2 px-2">
+                <table className="w-full min-w-[680px] text-left text-xs text-slate-300">
                   <thead>
-                    <tr className="border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                      <th className="pb-2.5">Time</th>
-                      <th className="pb-2.5">Title & Customer</th>
-                      <th className="pb-2.5">Category</th>
-                      <th className="pb-2.5">Bank / Mode</th>
-                      <th className="pb-2.5 text-right">Total Amount</th>
-                      <th className="pb-2.5 text-right">Shop Net</th>
+                    <tr className="border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                      <th className="pb-2.5 pr-3">Time</th>
+                      <th className="pb-2.5 pr-3">Title & Customer</th>
+                      <th className="pb-2.5 pr-3">Category</th>
+                      <th className="pb-2.5 pr-3">Bank / Mode</th>
+                      <th className="pb-2.5 pr-3 text-right">Total Amount</th>
+                      <th className="pb-2.5 pr-3 text-right">Shop Net</th>
                       <th className="pb-2.5 text-center">Actions</th>
                     </tr>
                   </thead>
