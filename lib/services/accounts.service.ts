@@ -1278,31 +1278,54 @@ export function calculateDaybookSummary(
   targetDate: string = getTodayDateString(),
   manualOpeningBalance?: number | null
 ): DaybookSummary {
-  // 1. Opening Balance = explicit override > cloud OPENING-OVERRIDE row > cumulative net cash from strictly prior dates
-  let prevCashIn = 0;
-  let prevCashOut = 0;
+  // 1. Opening Balance = explicit override > cloud OPENING-OVERRIDE for targetDate > day-by-day closing carry-forward
   let cloudOpeningOverride: number | null = null;
+  const priorOverrides = new Map<string, number>();
+  const priorDailyCash = new Map<string, { cashIn: number; cashOut: number }>();
+
   for (const tx of transactions) {
+    if (!tx.transaction_date) continue;
     if (isOpeningOverrideTx(tx)) {
       if (tx.transaction_date === targetDate) {
         cloudOpeningOverride = Number(tx.amount);
+      } else if (tx.transaction_date < targetDate) {
+        priorOverrides.set(tx.transaction_date, Number(tx.amount));
       }
       continue;
     }
-    if (!tx.transaction_date || tx.transaction_date >= targetDate) continue;
+    if (tx.transaction_date >= targetDate) continue;
+
+    let entry = priorDailyCash.get(tx.transaction_date);
+    if (!entry) {
+      entry = { cashIn: 0, cashOut: 0 };
+      priorDailyCash.set(tx.transaction_date, entry);
+    }
     if (tx.type === "income") {
       if (tx.payment_split) {
-        prevCashIn += Number(tx.payment_split.cash) || 0;
+        entry.cashIn += Number(tx.payment_split.cash) || 0;
       } else if (tx.is_settled && tx.payment_method === "Cash") {
-        prevCashIn += Number(tx.amount) || 0;
+        entry.cashIn += Number(tx.amount) || 0;
       }
     } else if (tx.type === "expense" && tx.payment_method === "Cash") {
-      prevCashOut += Number(tx.amount) || 0;
+      entry.cashOut += Number(tx.amount) || 0;
     } else if (tx.type === "portal_topup" && tx.reference_id === "TOPUP-COUNTER") {
-      prevCashOut += Number(tx.amount) || 0;
+      entry.cashOut += Number(tx.amount) || 0;
     }
   }
-  const autoOpening = Math.max(0, prevCashIn - prevCashOut);
+
+  // Carry forward day by day so a negative day never wipes out later days' cash
+  const priorDates = Array.from(new Set([...priorDailyCash.keys(), ...priorOverrides.keys()])).sort();
+  let runningCash = 0;
+  for (const d of priorDates) {
+    if (priorOverrides.has(d)) {
+      runningCash = Math.max(0, priorOverrides.get(d) || 0);
+    }
+    const dayFlow = priorDailyCash.get(d);
+    if (dayFlow) {
+      runningCash = Math.max(0, runningCash + dayFlow.cashIn - dayFlow.cashOut);
+    }
+  }
+  const autoOpening = Math.max(0, runningCash);
   const resolvedOverride =
     typeof manualOpeningBalance === "number" && Number.isFinite(manualOpeningBalance)
       ? manualOpeningBalance
