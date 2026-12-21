@@ -716,11 +716,15 @@ export async function createAccountTransaction(
         if (json?.transaction) {
           finalTx = json.transaction as AccountTransaction;
         }
+      } else {
+        console.error("Staff transaction API failed:", res.status, await res.text().catch(() => ""));
       }
     } else {
       const insertPayload = tenantId ? { ...newTx, tenant_id: tenantId } : newTx;
       const { data, error } = await supabase.from("account_transactions").insert(insertPayload).select().maybeSingle();
-      if (!error && data) {
+      if (error) {
+        console.error("Supabase transaction insert failed:", error.message);
+      } else if (data) {
         finalTx = data as AccountTransaction;
       }
     }
@@ -996,6 +1000,67 @@ export async function topupPortalWallet(
 
   notifyWalletsChanged();
   return wallet;
+}
+
+export function findBankWallet(list: PortalWallet[]): PortalWallet | undefined {
+  return (
+    list.find((w) => w.name.toLowerCase().trim() === "bank") ||
+    list.find((w) => w.name.toLowerCase().includes("bank")) ||
+    list.find((w) => w.category === "Banking" || w.category === "Banking / AEPS")
+  );
+}
+
+// Automatically credit incoming UPI / Bank deposit amount to the shop's Bank wallet (no extra daybook row)
+export async function creditBankWallet(amount: number): Promise<PortalWallet | null> {
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const tenantId = await resolveCurrentTenantId();
+  loadFromStorage(tenantId);
+
+  let list = memoryWallets;
+  if (list.length === 0) {
+    list = await getPortalWallets();
+  }
+  const bankWallet = findBankWallet(list);
+  if (!bankWallet) return null;
+
+  bankWallet.balance = Number((bankWallet.balance + amount).toFixed(2));
+  bankWallet.last_topup_date = new Date().toISOString();
+  bankWallet.last_topup_amount = amount;
+  saveToStorage(tenantId);
+
+  try {
+    if (
+      typeof window !== "undefined" &&
+      document.cookie.includes("dd_staff_session=") &&
+      window.location.pathname.startsWith("/staff")
+    ) {
+      await fetch("/api/staff/wallets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          walletId: bankWallet.id,
+          balance: bankWallet.balance,
+          last_topup_date: bankWallet.last_topup_date,
+          last_topup_amount: bankWallet.last_topup_amount,
+        }),
+      });
+      notifyWalletsChanged();
+      return bankWallet;
+    }
+    await supabase
+      .from("portal_wallets")
+      .update({
+        balance: bankWallet.balance,
+        last_topup_date: bankWallet.last_topup_date,
+        last_topup_amount: bankWallet.last_topup_amount,
+      })
+      .eq("id", bankWallet.id);
+  } catch (err) {
+    console.warn("creditBankWallet sync warning:", err);
+  }
+
+  notifyWalletsChanged();
+  return bankWallet;
 }
 
 // Deduct balance from a portal wallet (when a govt application is completed)

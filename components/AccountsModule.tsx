@@ -62,6 +62,8 @@ import {
   getPortalWallets,
   topupPortalWallet,
   deductPortalWallet,
+  creditBankWallet,
+  findBankWallet,
   calculateDaybookSummary,
   getOpeningBalanceOverride,
   setOpeningBalanceOverride,
@@ -660,6 +662,19 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     }
     setSavingOpeningAction(true);
     try {
+      const noteText = cashTakenNote.trim();
+      const isDepositReason = /\bdeposit\b/i.test(noteText);
+      const bankWallet = isDepositReason ? findBankWallet(wallets) : undefined;
+
+      // Auto-credit Bank wallet ONLY when reason explicitly says "Deposit"
+      if (isDepositReason && bankWallet && cashTakenKind !== "expense") {
+        const updatedWallet = await topupPortalWallet(bankWallet.id, amt, "Cash", "counter");
+        setWallets((prev) => prev.map((w) => (w.id === updatedWallet.id ? updatedWallet : w)));
+        await loadData();
+        setShowOpeningModal(false);
+        return;
+      }
+
       const category: AccountCategory =
         cashTakenKind === "debt"
           ? "Debt Repayment"
@@ -683,7 +698,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
         transaction_date: selectedDate || getTodayDateString(),
         type: "expense",
         category,
-        title: cashTakenNote.trim() || defaultTitle,
+        title: noteText || defaultTitle,
         description:
           cashTakenKind === "expense"
             ? `Cash expense from drawer (₹${amt})`
@@ -1243,6 +1258,23 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
           );
         } catch (we) {
           console.warn("Wallet deduct notice:", we);
+        }
+      }
+
+      // Automatically credit incoming UPI / Bank Transfer amount to the Bank wallet
+      const incomingUpiAmt = paymentSplitToSave
+        ? Number(paymentSplitToSave.upi) || 0
+        : isSettledToSave && (paymentMethodToSave === "UPI" || paymentMethodToSave === "Bank Transfer")
+        ? invTotalAmount
+        : 0;
+      if (incomingUpiAmt > 0) {
+        try {
+          const updatedBank = await creditBankWallet(incomingUpiAmt);
+          if (updatedBank) {
+            setWallets((prev) => prev.map((w) => (w.id === updatedBank.id ? updatedBank : w)));
+          }
+        } catch (be) {
+          console.warn("Bank UPI credit notice:", be);
         }
       }
 
@@ -3747,7 +3779,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                   <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                     {cashTakenKind === "expense"
                       ? "Recorded as a shop Cash expense. Reduces both Cash In Drawer and Net Profit."
-                      : "Non-expense cash out: deducts from Cash In Drawer and carries to tomorrow's Opening Balance without reducing Net Profit."}
+                      : "Non-expense cash out: deducts from Cash In Drawer without reducing Net Profit. Type \"Deposit\" in Reason to automatically add this amount to your Bank wallet."}
                   </p>
                   <div className="flex justify-end gap-2 pt-1">
                     <button

@@ -72,6 +72,7 @@ import {
   PortalWallet,
   getPortalWallets,
   deductPortalWallet,
+  creditBankWallet,
   CitizenInvoiceItem,
   PaymentSplit,
   getNextInvoiceNumber,
@@ -1189,6 +1190,18 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             console.warn("Wallet deduction failed for", wId, e);
           }
         }
+      }
+
+      // Automatically credit incoming UPI amount to the shop's Bank wallet
+      if (upiVal > 0) {
+        try {
+          await creditBankWallet(upiVal);
+        } catch (be) {
+          console.warn("Bank UPI credit notice:", be);
+        }
+      }
+
+      if ((invMode === "citizen" && savedItems) || upiVal > 0) {
         const updatedWallets = await getPortalWallets();
         setWallets(updatedWallets);
       }
