@@ -42,6 +42,8 @@ import {
 import OwnerMobileSnapshot from "@/components/OwnerMobileSnapshot";
 import { useTheme } from "@/context/ThemeContext";
 import { escapeHtml } from "@/lib/utils";
+import { supabase } from "@/lib/supabase";
+import { resolveCurrentTenantId } from "@/lib/services/tenant";
 import {
   AccountTransaction,
   PortalWallet,
@@ -236,7 +238,8 @@ export function AccountsModule({ initialTab, hideHeaderWidgets = false }: Accoun
   const showMobileSnapshot = subTab === "daybook" && (viewMode === "snapshot" || (viewMode === "auto" && isMobileScreen));
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    const readCachedProfile = () => {
+      if (typeof window === "undefined") return;
       try {
         const stored = localStorage.getItem("denbooks_current_tenant");
         if (stored) {
@@ -250,7 +253,31 @@ export function AccountsModule({ initialTab, hideHeaderWidgets = false }: Accoun
           });
         }
       } catch {}
-    }
+    };
+    readCachedProfile();
+
+    // Also pull live center name & phone directly from Supabase so Khata reminders never show stale numbers
+    (async () => {
+      try {
+        const tid = await resolveCurrentTenantId();
+        if (!tid) return;
+        const { data } = await supabase
+          .from("tenants")
+          .select("shop_name, name, owner_phone, phone, center_code")
+          .eq("id", tid)
+          .maybeSingle();
+        if (data) {
+          const liveName = data.shop_name || data.name || "DenBooks";
+          const rawPhone = data.owner_phone || data.phone || "";
+          const livePhone = rawPhone === "9876543210" ? "" : rawPhone;
+          const liveCode = data.center_code === "KNR059" ? "" : (data.center_code || "");
+          setCenterProfile({ name: liveName, phone: livePhone, centerCode: liveCode });
+        }
+      } catch {}
+    })();
+
+    window.addEventListener("storage", readCachedProfile);
+    return () => window.removeEventListener("storage", readCachedProfile);
   }, []);
 
   // Modals state
