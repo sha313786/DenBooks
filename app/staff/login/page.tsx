@@ -73,12 +73,12 @@ export default function StaffLoginPage() {
     } catch (err: any) {
       stopGlobalLoader();
       const msg: string = err.message || "";
-      if (msg.includes("No active employee")) {
-        setError("Mobile number not recognised. Ask your admin to add you in Employee Management first.");
-      } else if (msg.includes("Incorrect")) {
-        setError("Incorrect PIN. Please try again or contact your admin.");
+      if (msg.includes("Too many failed")) {
+        setError(msg);
+      } else if (msg.includes("currently unavailable")) {
+        setError(msg);
       } else {
-        setError(msg || "Login failed. Please check your credentials.");
+        setError("Invalid credentials. Please verify your mobile number and PIN.");
       }
     } finally {
       setLoading(false);

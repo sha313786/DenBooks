@@ -1,5 +1,49 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { hashPin, verifyPin } from "@/lib/staff-pin";
+import {
+  STAFF_SESSION_COOKIE,
+  getStaffCookieOptions,
+  signStaffSession,
+} from "@/lib/staff-session";
+
+// Simple sliding-window rate limiter (5 failed attempts / 15 min per IP + identifier)
+const MAX_ATTEMPTS = 5;
+const WINDOW_MS = 15 * 60 * 1000;
+const attemptStore = new Map<string, { count: number; resetAt: number }>();
+
+function getClientIp(req: Request): string {
+  const fwd = req.headers.get("x-forwarded-for");
+  if (fwd) return fwd.split(",")[0].trim();
+  return req.headers.get("x-real-ip") || "unknown";
+}
+
+function checkRateLimit(key: string): { allowed: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  const entry = attemptStore.get(key);
+  if (!entry || now > entry.resetAt) {
+    return { allowed: true, retryAfterSec: 0 };
+  }
+  if (entry.count >= MAX_ATTEMPTS) {
+    return { allowed: false, retryAfterSec: Math.ceil((entry.resetAt - now) / 1000) };
+  }
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+function recordFailure(key: string): void {
+  const now = Date.now();
+  const entry = attemptStore.get(key);
+  if (!entry || now > entry.resetAt) {
+    attemptStore.set(key, { count: 1, resetAt: now + WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+}
+
+function clearFailures(key: string): void {
+  attemptStore.delete(key);
+}
 
 function digitsOnly(val: string | null | undefined): string {
   return (val || "").replace(/\D/g, "");
@@ -16,6 +60,8 @@ function phonesMatch(stored: string | null | undefined, inputDigits: string): bo
   return false;
 }
 
+const GENERIC_AUTH_ERROR = "Invalid credentials. Please verify your mobile number and PIN.";
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -29,12 +75,24 @@ export async function POST(req: Request) {
       );
     }
 
+    const rateKey = `${getClientIp(req)}::${identifier.toLowerCase()}`;
+    const ipKey = `ip::${getClientIp(req)}`;
+    const userLimit = checkRateLimit(rateKey);
+    const ipLimit = checkRateLimit(ipKey);
+    if (!userLimit.allowed || !ipLimit.allowed) {
+      const retry = Math.max(userLimit.retryAfterSec, ipLimit.retryAfterSec);
+      return NextResponse.json(
+        { error: "Too many failed login attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(retry) } }
+      );
+    }
+
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
 
     if (!supabaseUrl || !serviceKey) {
       return NextResponse.json(
-        { error: "Server auth config unavailable", fallback: true },
+        { error: "Authentication service temporarily unavailable." },
         { status: 503 }
       );
     }
@@ -50,7 +108,7 @@ export async function POST(req: Request) {
 
     if (error) {
       return NextResponse.json(
-        { error: error.message, fallback: true },
+        { error: "Authentication service error." },
         { status: 500 }
       );
     }
@@ -66,32 +124,50 @@ export async function POST(req: Request) {
         (e.email && e.email.toLowerCase().trim() === cleanInput)
     );
 
-    if (matched.length === 0) {
-      return NextResponse.json(
-        { error: "No active employee account found with this phone number or name." },
-        { status: 404 }
-      );
+    // Check PIN with scrypt / constant-time verification; generic error prevents user enumeration
+    let verified: any = null;
+    let shouldRehash = false;
+    for (const candidate of matched) {
+      const result = verifyPin(pin, candidate.pin);
+      if (result.ok) {
+        verified = candidate;
+        shouldRehash = result.needsRehash;
+        break;
+      }
     }
 
-    const verified = matched.find((e: any) => String(e.pin || "").trim() === pin);
     if (!verified) {
-      return NextResponse.json(
-        { error: "Incorrect 4-digit PIN. Please try again or ask admin." },
-        { status: 401 }
-      );
+      recordFailure(rateKey);
+      recordFailure(ipKey);
+      return NextResponse.json({ error: GENERIC_AUTH_ERROR }, { status: 401 });
+    }
+
+    clearFailures(rateKey);
+
+    // Transparently upgrade legacy plaintext PINs to scrypt hash
+    if (shouldRehash) {
+      try {
+        await adminClient
+          .from("employees")
+          .update({ pin: hashPin(pin) })
+          .eq("id", verified.id)
+          .eq("tenant_id", verified.tenant_id);
+      } catch {}
     }
 
     let tenantProfile: any = undefined;
     if (verified.tenant_id) {
       const { data: t } = await adminClient
         .from("tenants")
-        .select("id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, service_type, logo_url, is_locked, status, lock_reason")
+        .select(
+          "id, shop_name, name, owner_name, owner_phone, phone, address, state, center_code, service_type, logo_url, is_locked, status, lock_reason"
+        )
         .eq("id", verified.tenant_id)
         .maybeSingle();
       if (t) {
         if (t.is_locked || t.status === "suspended") {
           return NextResponse.json(
-            { error: t.lock_reason || "This center has been temporarily locked by Super Admin." },
+            { error: "Access to this center is currently unavailable. Please contact your administrator." },
             { status: 403 }
           );
         }
@@ -109,10 +185,17 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({
+    const sessionToken = crypto.randomBytes(24).toString("base64url");
+    const signedCookie = await signStaffSession({
+      employeeId: verified.id,
+      employeeName: verified.name,
+      role: verified.role || "Staff",
+      token: sessionToken,
+    });
+
+    const response = NextResponse.json({
       employee: {
         id: verified.id,
-        tenant_id: verified.tenant_id || undefined,
         name: verified.name,
         phone: verified.phone || "",
         role: verified.role || "Staff",
@@ -120,10 +203,10 @@ export async function POST(req: Request) {
       },
       tenant: tenantProfile,
     });
-  } catch (err: any) {
-    return NextResponse.json(
-      { error: err?.message || "Staff login failed", fallback: true },
-      { status: 500 }
-    );
+
+    response.cookies.set(STAFF_SESSION_COOKIE, signedCookie, getStaffCookieOptions());
+    return response;
+  } catch {
+    return NextResponse.json({ error: "Staff login failed." }, { status: 500 });
   }
 }

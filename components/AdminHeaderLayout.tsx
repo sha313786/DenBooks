@@ -928,11 +928,10 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
               triggerGlobalLoader("Signing out...");
               try {
                 await supabase.auth.signOut({ scope: "local" });
+                await fetch("/api/staff/logout", { method: "POST" });
               } catch {}
               if (typeof document !== "undefined") {
                 clearTenantCache();
-                document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
-                document.cookie = "dd_staff_session=; path=/; max-age=0; SameSite=Lax";
                 try {
                   localStorage.removeItem("dd_staff_session_v2");
                   localStorage.removeItem("dd_staff_session_v1");
@@ -2321,11 +2320,10 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                     triggerGlobalLoader("Signing out...");
                     try {
                       await supabase.auth.signOut({ scope: "local" });
+                      await fetch("/api/staff/logout", { method: "POST" });
                     } catch {}
                     if (typeof document !== "undefined") {
                       clearTenantCache();
-                      document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
-                      document.cookie = "dd_staff_session=; path=/; max-age=0; SameSite=Lax";
                       window.location.href = "/login";
                     }
                   }}

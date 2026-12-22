@@ -336,9 +336,6 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       try {
         localStorage.removeItem("dd_staff_session_v1");
         localStorage.setItem("dd_staff_session_v2", JSON.stringify(ownerSession));
-        document.cookie = `dd_staff_session=${encodeURIComponent(
-          JSON.stringify(ownerSession)
-        )}; path=/; max-age=86400; SameSite=Lax`;
       } catch {}
       setSession(ownerSession);
       setLoadingSession(false);

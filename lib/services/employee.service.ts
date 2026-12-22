@@ -400,10 +400,6 @@ export async function staffLogin(
 
   if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_KEY_STAFF_SESSION, JSON.stringify(session));
-    // Set cookie for middleware access
-    document.cookie = `dd_staff_session=${encodeURIComponent(
-      JSON.stringify(session)
-    )}; path=/; max-age=86400; SameSite=Lax`;
   }
 
   return session;
@@ -445,8 +441,7 @@ export function staffLogout(): void {
     try {
       localStorage.removeItem(STORAGE_KEY_STAFF_SESSION);
       localStorage.removeItem(STORAGE_KEY_STAFF_SESSION_LEGACY);
-      document.cookie = "dd_staff_session=; path=/; max-age=0; SameSite=Lax";
-      document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
+      fetch("/api/staff/logout", { method: "POST" }).catch(() => {});
     } catch {}
   }
 }

@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase";
-import { getScopedStorageKey, resolveCurrentTenantId } from "@/lib/services/tenant";
+import { getScopedStorageKey, isStaffPortalClient, resolveCurrentTenantId } from "@/lib/services/tenant";
 
 export type TransactionType = "income" | "expense" | "portal_topup";
 export type PaymentMethod = "Cash" | "UPI" | "Bank Transfer";
@@ -538,13 +538,8 @@ export async function getAccountTransactions(filters?: TransactionFilters): Prom
   loadFromStorage(tenantId);
 
   try {
-    if (
-      typeof window !== "undefined" &&
-      document.cookie.includes("dd_staff_session=") &&
-      window.location.pathname.startsWith("/staff")
-    ) {
+    if (isStaffPortalClient()) {
       const params = new URLSearchParams();
-      if (tenantId) params.set("tenantId", tenantId);
       if (filters?.date) params.set("date", filters.date);
       if (filters?.employeeId && filters.employeeId !== "all") params.set("employeeId", filters.employeeId);
       const res = await fetch(`/api/staff/transactions?${params.toString()}`, {
@@ -701,11 +696,7 @@ export async function createAccountTransaction(
   let tenantId: string | null = await resolveCurrentTenantId();
 
   try {
-    if (
-      typeof window !== "undefined" &&
-      document.cookie.includes("dd_staff_session=") &&
-      window.location.pathname.startsWith("/staff")
-    ) {
+    if (isStaffPortalClient()) {
       const res = await fetch("/api/staff/transactions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -795,11 +786,7 @@ export async function updateAccountTransaction(
   };
 
   try {
-    if (
-      typeof window !== "undefined" &&
-      document.cookie.includes("dd_staff_session=") &&
-      window.location.pathname.startsWith("/staff")
-    ) {
+    if (isStaffPortalClient()) {
       await fetch("/api/staff/transactions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -828,11 +815,7 @@ export async function getPortalWallets(): Promise<PortalWallet[]> {
   const tenantId = await resolveCurrentTenantId();
   loadFromStorage(tenantId);
   try {
-    if (
-      typeof window !== "undefined" &&
-      document.cookie.includes("dd_staff_session=") &&
-      window.location.pathname.startsWith("/staff")
-    ) {
+    if (isStaffPortalClient()) {
       const res = await fetch(
         `/api/staff/wallets${tenantId ? `?tenantId=${encodeURIComponent(tenantId)}` : ""}`
       );
@@ -973,11 +956,7 @@ export async function topupPortalWallet(
   saveToStorage(tenantId);
 
   try {
-    if (
-      typeof window !== "undefined" &&
-      document.cookie.includes("dd_staff_session=") &&
-      window.location.pathname.startsWith("/staff")
-    ) {
+    if (isStaffPortalClient()) {
       await fetch("/api/staff/wallets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1029,11 +1008,7 @@ export async function creditBankWallet(amount: number): Promise<PortalWallet | n
   saveToStorage(tenantId);
 
   try {
-    if (
-      typeof window !== "undefined" &&
-      document.cookie.includes("dd_staff_session=") &&
-      window.location.pathname.startsWith("/staff")
-    ) {
+    if (isStaffPortalClient()) {
       await fetch("/api/staff/wallets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1075,11 +1050,7 @@ export async function deductPortalWallet(
     wallet.balance = Math.max(0, wallet.balance - amount);
     saveToStorage(tenantId);
     try {
-      if (
-        typeof window !== "undefined" &&
-        document.cookie.includes("dd_staff_session=") &&
-        window.location.pathname.startsWith("/staff")
-      ) {
+      if (isStaffPortalClient()) {
         await fetch("/api/staff/wallets", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

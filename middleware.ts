@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { isAdminEmail } from "@/lib/admin-auth";
+import { STAFF_SESSION_COOKIE, verifyStaffSession } from "@/lib/staff-session";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -55,17 +56,10 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Validate staff session structure if present
-  let hasValidStaffCookie = false;
-  const rawStaffCookie = request.cookies.get("dd_staff_session")?.value;
-  if (rawStaffCookie) {
-    try {
-      const parsed = JSON.parse(decodeURIComponent(rawStaffCookie));
-      hasValidStaffCookie = Boolean(parsed?.employeeId && parsed?.token);
-    } catch {
-      hasValidStaffCookie = false;
-    }
-  }
+  // Strictly verify HMAC-SHA256 signed HttpOnly staff session cookie server-side
+  const rawStaffCookie = request.cookies.get(STAFF_SESSION_COOKIE)?.value;
+  const verifiedStaffSession = await verifyStaffSession(rawStaffCookie);
+  const hasValidStaffCookie = Boolean(verifiedStaffSession);
 
   // Auto-open dashboard when opening /, /login, /admin/login, or /staff/login while already logged in
   if (isAuthEntryRoute) {

@@ -32,13 +32,19 @@ export function getScopedStorageKey(baseKey: string, explicitTenantId?: string |
   return tid ? `${baseKey}_${tid}` : baseKey;
 }
 
+export function isStaffPortalClient(): boolean {
+  if (typeof window === "undefined") return false;
+  if (!window.location.pathname.startsWith("/staff")) return false;
+  try {
+    return Boolean(localStorage.getItem("dd_staff_session_v2"));
+  } catch {
+    return false;
+  }
+}
+
 export async function resolveCurrentTenantId(): Promise<string | null> {
-  // Fast path: on /staff portal, API routes authenticate securely via dd_staff_session cookie
-  if (
-    typeof window !== "undefined" &&
-    window.location.pathname.startsWith("/staff") &&
-    document.cookie.includes("dd_staff_session=")
-  ) {
+  // Fast path: on /staff portal, API routes authenticate securely via HttpOnly HMAC-signed dd_staff_session cookie
+  if (isStaffPortalClient()) {
     return getCachedTenantId();
   }
 
