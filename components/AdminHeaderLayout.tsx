@@ -88,6 +88,7 @@ import {
   generateUpiUri,
   generateQrCodeImageUrl,
   getSuperAdminConfig,
+  fetchSuperAdminConfig,
   saveSuperAdminConfig,
   getDaysRemaining,
   extendTenantSubscription,
@@ -355,6 +356,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
       return sub;
     });
     setSuperConfig(getSuperAdminConfig());
+    fetchSuperAdminConfig().then(setSuperConfig).catch(() => {});
     const exp = sub.subscription_expires_at || sub.trial_ends_at;
     if (exp) {
       setTrialDaysLeft(getDaysRemaining(exp));

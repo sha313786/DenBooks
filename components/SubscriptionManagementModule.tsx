@@ -45,6 +45,7 @@ import {
   getCurrentTenantSubscription,
   saveTenantSubscription,
   getSuperAdminConfig,
+  fetchSuperAdminConfig,
   saveSuperAdminConfig,
   getDaysRemaining,
   generateUpiUri,
@@ -106,6 +107,7 @@ export default function SubscriptionManagementModule({
     const sub = getCurrentTenantSubscription();
     setSubState(sub);
     setSuperConfig(getSuperAdminConfig());
+    fetchSuperAdminConfig().then(setSuperConfig).catch(() => {});
 
     // Map existing plan to tier
     if (sub.plan === "single") {

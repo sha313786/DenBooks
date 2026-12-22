@@ -265,11 +265,47 @@ export function getSuperAdminConfig(): SuperAdminConfig {
   return DEFAULT_SUPER_CONFIG;
 }
 
+export async function fetchSuperAdminConfig(): Promise<SuperAdminConfig> {
+  const local = getSuperAdminConfig();
+  if (typeof window === "undefined") return local;
+  try {
+    const res = await fetch("/api/platform-config", { cache: "no-store" });
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.config) {
+        const merged: SuperAdminConfig = { ...local, ...json.config };
+        localStorage.setItem(LOCAL_STORAGE_CONFIG_KEY, JSON.stringify(merged));
+        return merged;
+      }
+    }
+  } catch {}
+  return local;
+}
+
 export function saveSuperAdminConfig(cfg: Partial<SuperAdminConfig>): SuperAdminConfig {
   const current = getSuperAdminConfig();
   const updated = { ...current, ...cfg };
   if (typeof window !== "undefined") {
     localStorage.setItem(LOCAL_STORAGE_CONFIG_KEY, JSON.stringify(updated));
+    // Persist globally to Supabase so all users/devices immediately see updated UPI ID & pricing
+    fetch("/api/platform-config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        upi_id: updated.upi_id,
+        payee_name: updated.payee_name,
+        company_name: updated.company_name,
+        company_address: updated.company_address,
+        support_email: updated.support_email,
+        whatsapp_number: updated.whatsapp_number,
+        starter_monthly_price: updated.starter_monthly_price,
+        starter_yearly_price: updated.starter_yearly_price,
+        pro_monthly_price: updated.pro_monthly_price,
+        pro_yearly_price: updated.pro_yearly_price,
+        multi_monthly_price: updated.multi_monthly_price,
+        multi_yearly_price: updated.multi_yearly_price,
+      }),
+    }).catch(() => {});
     try {
       window.dispatchEvent(new Event("storage"));
       window.dispatchEvent(new CustomEvent("denbooks_config_updated", { detail: updated }));
