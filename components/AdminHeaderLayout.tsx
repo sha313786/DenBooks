@@ -69,11 +69,14 @@ import {
 import {
   PortalWallet,
   PaymentMethod,
+  ServiceChargeItem,
   getPortalWallets,
   createPortalWallet,
   updatePortalWallet,
   deletePortalWallet,
   topupPortalWallet,
+  getServiceChargesMaster,
+  saveServiceChargesMaster,
 } from "@/lib/services/accounts.service";
 import {
   TenantSubscription,
@@ -112,7 +115,12 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
 
   // Settings Modal State
   const [showSettings, setShowSettings] = useState(false);
-  const [settingsTab, setSettingsTab] = useState<"profile" | "staff" | "attendance" | "wallets" | "plugins">("profile");
+  const [settingsTab, setSettingsTab] = useState<"profile" | "staff" | "attendance" | "wallets" | "services" | "plugins">("profile");
+  const [servicesList, setServicesList] = useState<ServiceChargeItem[]>([]);
+  const [newSvcName, setNewSvcName] = useState("");
+  const [newSvcCharge, setNewSvcCharge] = useState("");
+  const [newSvcCategory, setNewSvcCategory] = useState("Govt Portals");
+  const [servicesSavedMsg, setServicesSavedMsg] = useState("");
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [plugins, setPlugins] = useState<FrontDeskPlugins>({
     queueTokens: true,
@@ -960,6 +968,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                   {settingsTab === "staff" && <Users size={18} />}
                   {settingsTab === "attendance" && <Clock3 size={18} />}
                   {settingsTab === "wallets" && <Landmark size={18} />}
+                  {settingsTab === "services" && <Receipt size={18} />}
                   {settingsTab === "plugins" && <Zap size={18} />}
                 </div>
                 <div>
@@ -968,6 +977,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                     {settingsTab === "staff" && "Staff & Operator Management"}
                     {settingsTab === "attendance" && "Staff Daily Attendance Register"}
                     {settingsTab === "wallets" && "Bank & Portal Accounts"}
+                    {settingsTab === "services" && "Services & Default Rates"}
                     {settingsTab === "plugins" && "Front Desk Plugins"}
                   </h2>
                   <p className="text-xs text-slate-400">
@@ -975,6 +985,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                     {settingsTab === "staff" && "Manage front desk staff logins, PIN codes, and desk permissions."}
                     {settingsTab === "attendance" && "View operator punch-in/out timestamps, shift hours, and daily attendance."}
                     {settingsTab === "wallets" && "Monitor and configure digital portal balances and bank accounts."}
+                    {settingsTab === "services" && "Edit default service charges, add new services, or remove old ones."}
                     {settingsTab === "plugins" && "Enable or disable modular Front Desk & Staff Portal features."}
                   </p>
                 </div>
@@ -1051,6 +1062,22 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                 <span className="rounded-full bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-[10px] text-slate-300 font-mono">
                   {walletList.length}
                 </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSettingsTab("services");
+                  setServicesList(getServiceChargesMaster());
+                  setServicesSavedMsg("");
+                }}
+                className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition whitespace-nowrap ${
+                  settingsTab === "services"
+                    ? "border-cyan-400 text-cyan-400 bg-cyan-950/20"
+                    : "border-transparent text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                <Receipt size={14} />
+                <span>Services &amp; Rates</span>
               </button>
               <button
                 type="button"
@@ -1901,6 +1928,150 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                       })}
                     </div>
                   )}
+                </div>
+              )}
+
+              {/* TAB: SERVICES & RATES */}
+              {settingsTab === "services" && (
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-slate-800 bg-[#080e1b] p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <h4 className="text-sm font-bold text-white">Add New Service</h4>
+                        <p className="text-xs text-slate-400">Appears automatically in Add Invoice suggestions.</p>
+                      </div>
+                      {servicesSavedMsg && (
+                        <span className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-[11px] font-bold text-emerald-400">
+                          {servicesSavedMsg}
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid gap-2.5 sm:grid-cols-12">
+                      <input
+                        type="text"
+                        placeholder="Service name (e.g. Ration Card Update)"
+                        value={newSvcName}
+                        onChange={(e) => setNewSvcName(e.target.value)}
+                        className="sm:col-span-5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400"
+                      />
+                      <select
+                        value={newSvcCategory}
+                        onChange={(e) => setNewSvcCategory(e.target.value)}
+                        className="sm:col-span-3 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-200 outline-none focus:border-cyan-400"
+                      >
+                        <option value="Govt Portals">Govt Portals</option>
+                        <option value="e-District">e-District</option>
+                        <option value="Transport RTO">Transport RTO</option>
+                        <option value="Utility Bills">Utility Bills</option>
+                        <option value="Citizen Services">Citizen Services</option>
+                        <option value="Office Services">Office Services</option>
+                        <option value="Exam Portals">Exam Portals</option>
+                        <option value="Other">Other</option>
+                      </select>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        placeholder="Charge ₹"
+                        value={newSvcCharge}
+                        onChange={(e) => setNewSvcCharge(e.target.value)}
+                        className="sm:col-span-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-mono font-bold text-cyan-300 outline-none focus:border-cyan-400"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!newSvcName.trim()) return;
+                          const added: ServiceChargeItem = {
+                            id: `sc-${Date.now()}`,
+                            serviceName: newSvcName.trim(),
+                            defaultCharge: parseFloat(newSvcCharge) || 0,
+                            category: newSvcCategory,
+                          };
+                          const updated = [added, ...servicesList];
+                          setServicesList(updated);
+                          saveServiceChargesMaster(updated);
+                          setNewSvcName("");
+                          setNewSvcCharge("");
+                          setServicesSavedMsg("Added & Saved!");
+                          setTimeout(() => setServicesSavedMsg(""), 2500);
+                        }}
+                        className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-xl bg-cyan-500 hover:bg-cyan-400 px-3 py-2 text-xs font-bold text-slate-950 transition cursor-pointer"
+                      >
+                        <Plus size={13} />
+                        <span>Add</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between px-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        Saved Services ({servicesList.length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          saveServiceChargesMaster(servicesList);
+                          setServicesSavedMsg("All rates saved!");
+                          setTimeout(() => setServicesSavedMsg(""), 2500);
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white transition cursor-pointer"
+                      >
+                        <CheckCircle2 size={13} />
+                        <span>Save Changes</span>
+                      </button>
+                    </div>
+                    <div className="divide-y divide-slate-800 rounded-2xl border border-slate-800 bg-[#080e1b] max-h-72 overflow-y-auto">
+                      {servicesList.map((svc, idx) => (
+                        <div key={svc.id} className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 px-3.5 py-2.5">
+                          <div className="min-w-0 flex-1">
+                            <input
+                              type="text"
+                              value={svc.serviceName}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setServicesList((prev) =>
+                                  prev.map((item, i) => (i === idx ? { ...item, serviceName: val } : item))
+                                );
+                              }}
+                              className="w-full rounded-lg border border-transparent hover:border-slate-700 focus:border-cyan-400 bg-transparent px-2 py-1 text-xs font-semibold text-white outline-none"
+                            />
+                            <span className="px-2 text-[10px] text-slate-500">{svc.category}</span>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="relative">
+                              <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">₹</span>
+                              <input
+                                type="number"
+                                min="0"
+                                step="any"
+                                value={svc.defaultCharge}
+                                onChange={(e) => {
+                                  const val = parseFloat(e.target.value) || 0;
+                                  setServicesList((prev) =>
+                                    prev.map((item, i) => (i === idx ? { ...item, defaultCharge: val } : item))
+                                  );
+                                }}
+                                className="w-24 rounded-lg border border-slate-700 bg-slate-900 pl-6 pr-2 py-1 text-xs font-mono font-bold text-cyan-300 text-right outline-none focus:border-cyan-400"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = servicesList.filter((item) => item.id !== svc.id);
+                                setServicesList(updated);
+                                saveServiceChargesMaster(updated);
+                              }}
+                              className="rounded-lg p-1.5 text-slate-500 hover:bg-red-500/15 hover:text-red-400 transition cursor-pointer"
+                              title="Delete service"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
 
