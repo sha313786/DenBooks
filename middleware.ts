@@ -4,8 +4,40 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { isAdminEmail } from "@/lib/admin-auth";
 import { STAFF_SESSION_COOKIE, verifyStaffSession } from "@/lib/staff-session";
 
+function buildCspHeader(nonce: string): string {
+  const isProd = process.env.NODE_ENV === "production";
+  const scriptSrc = isProd
+    ? `'self' 'nonce-${nonce}' 'strict-dynamic'`
+    : `'self' 'nonce-${nonce}' 'unsafe-eval' 'unsafe-inline'`;
+
+  return [
+    "default-src 'self'",
+    `script-src ${scriptSrc}`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://wa.me",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ");
+}
+
+function attachCsp(res: NextResponse, csp: string): NextResponse {
+  // Report-Only first so violations can be audited before switching to enforcement
+  res.headers.set("Content-Security-Policy-Report-Only", csp);
+  return res;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  const nonce = btoa(crypto.randomUUID());
+  const cspHeader = buildCspHeader(nonce);
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy-Report-Only", cspHeader);
 
   const isAuthEntryRoute =
     pathname === "/" ||
@@ -19,10 +51,10 @@ export async function middleware(request: NextRequest) {
   const isStaffRoute = pathname.startsWith("/staff") && !pathname.startsWith("/staff/login");
 
   if (!isAuthEntryRoute && !isAdminRoute && !isDashboardRoute && !isStaffRoute) {
-    return NextResponse.next();
+    return attachCsp(NextResponse.next({ request: { headers: requestHeaders } }), cspHeader);
   }
 
-  let response = NextResponse.next({ request });
+  let response = NextResponse.next({ request: { headers: requestHeaders } });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
@@ -38,7 +70,7 @@ export async function middleware(request: NextRequest) {
         },
         setAll(cookiesToSet: Array<{ name: string; value: string; options: CookieOptions }>) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = NextResponse.next({ request: { headers: requestHeaders } });
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options)
           );
@@ -61,23 +93,22 @@ export async function middleware(request: NextRequest) {
   const verifiedStaffSession = await verifyStaffSession(rawStaffCookie);
   const hasValidStaffCookie = Boolean(verifiedStaffSession);
 
-  // Auto-open dashboard when opening /, /login, /admin/login, or /staff/login while already logged in
   if (isAuthEntryRoute) {
     if (hasVerifiedSupabaseUser) {
       const target = isAdminEmail(verifiedUserEmail) ? "/admin/super" : "/dashboard";
-      return NextResponse.redirect(new URL(target, request.url));
+      return attachCsp(NextResponse.redirect(new URL(target, request.url)), cspHeader);
     }
     if (hasValidStaffCookie && (pathname === "/" || pathname === "/staff/login")) {
-      return NextResponse.redirect(new URL("/staff", request.url));
+      return attachCsp(NextResponse.redirect(new URL("/staff", request.url)), cspHeader);
     }
-    return response;
+    return attachCsp(response, cspHeader);
   }
 
   if (isAdminRoute) {
     if (!hasVerifiedSupabaseUser || !isAdminEmail(verifiedUserEmail)) {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
+      return attachCsp(NextResponse.redirect(new URL("/admin/login", request.url)), cspHeader);
     }
-    return response;
+    return attachCsp(response, cspHeader);
   }
 
   if (isDashboardRoute) {
@@ -85,21 +116,23 @@ export async function middleware(request: NextRequest) {
       (!supabaseUrl || supabaseUrl.includes("placeholder.supabase.co")) &&
       Boolean(request.cookies.get("dd_admin_session"));
     if (!hasVerifiedSupabaseUser && !hasOfflineAdminFallback) {
-      return NextResponse.redirect(new URL("/login", request.url));
+      return attachCsp(NextResponse.redirect(new URL("/login", request.url)), cspHeader);
     }
-    return response;
+    return attachCsp(response, cspHeader);
   }
 
   if (isStaffRoute) {
     if (!hasValidStaffCookie && !hasVerifiedSupabaseUser) {
-      return NextResponse.redirect(new URL("/staff/login", request.url));
+      return attachCsp(NextResponse.redirect(new URL("/staff/login", request.url)), cspHeader);
     }
-    return response;
+    return attachCsp(response, cspHeader);
   }
 
-  return response;
+  return attachCsp(response, cspHeader);
 }
 
 export const config = {
-  matcher: ["/", "/login", "/admin/:path*", "/dashboard/:path*", "/staff/:path*"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
+  ],
 };

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { hashPin, verifyPin } from "@/lib/staff-pin";
 import {
   STAFF_SESSION_COOKIE,
@@ -8,10 +8,13 @@ import {
   signStaffSession,
 } from "@/lib/staff-session";
 
-// Simple sliding-window rate limiter (5 failed attempts / 15 min per IP + identifier)
+// 5 failed attempts / 15 min per IP + identifier (persistent in Supabase login_rate_limits table)
 const MAX_ATTEMPTS = 5;
 const WINDOW_MS = 15 * 60 * 1000;
-const attemptStore = new Map<string, { count: number; resetAt: number }>();
+const GENERIC_AUTH_ERROR = "Invalid credentials. Please verify your mobile number and PIN.";
+
+// Ephemeral fallback ONLY if login_rate_limits table has not been applied yet
+const fallbackStore = new Map<string, { count: number; resetAt: number }>();
 
 function getClientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
@@ -19,30 +22,86 @@ function getClientIp(req: Request): string {
   return req.headers.get("x-real-ip") || "unknown";
 }
 
-function checkRateLimit(key: string): { allowed: boolean; retryAfterSec: number } {
-  const now = Date.now();
-  const entry = attemptStore.get(key);
-  if (!entry || now > entry.resetAt) {
+async function checkPersistentRateLimit(
+  adminClient: SupabaseClient,
+  key: string
+): Promise<{ allowed: boolean; retryAfterSec: number }> {
+  const nowMs = Date.now();
+  try {
+    const { data, error } = await adminClient
+      .from("login_rate_limits")
+      .select("count, reset_at")
+      .eq("key", key)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) return { allowed: true, retryAfterSec: 0 };
+
+    const resetMs = new Date(data.reset_at).getTime();
+    if (nowMs > resetMs) {
+      return { allowed: true, retryAfterSec: 0 };
+    }
+    if (Number(data.count) >= MAX_ATTEMPTS) {
+      return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((resetMs - nowMs) / 1000)) };
+    }
+    return { allowed: true, retryAfterSec: 0 };
+  } catch {
+    const entry = fallbackStore.get(key);
+    if (!entry || nowMs > entry.resetAt) return { allowed: true, retryAfterSec: 0 };
+    if (entry.count >= MAX_ATTEMPTS) {
+      return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - nowMs) / 1000)) };
+    }
     return { allowed: true, retryAfterSec: 0 };
   }
-  if (entry.count >= MAX_ATTEMPTS) {
-    return { allowed: false, retryAfterSec: Math.ceil((entry.resetAt - now) / 1000) };
-  }
-  return { allowed: true, retryAfterSec: 0 };
 }
 
-function recordFailure(key: string): void {
-  const now = Date.now();
-  const entry = attemptStore.get(key);
-  if (!entry || now > entry.resetAt) {
-    attemptStore.set(key, { count: 1, resetAt: now + WINDOW_MS });
-  } else {
-    entry.count += 1;
+async function recordPersistentFailure(
+  adminClient: SupabaseClient,
+  key: string
+): Promise<void> {
+  const nowMs = Date.now();
+  const nextResetIso = new Date(nowMs + WINDOW_MS).toISOString();
+  try {
+    const { data, error } = await adminClient
+      .from("login_rate_limits")
+      .select("count, reset_at")
+      .eq("key", key)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data || nowMs > new Date(data.reset_at).getTime()) {
+      await adminClient.from("login_rate_limits").upsert(
+        { key, count: 1, reset_at: nextResetIso, updated_at: new Date(nowMs).toISOString() },
+        { onConflict: "key" }
+      );
+    } else {
+      await adminClient
+        .from("login_rate_limits")
+        .update({
+          count: Number(data.count) + 1,
+          updated_at: new Date(nowMs).toISOString(),
+        })
+        .eq("key", key);
+    }
+  } catch {
+    const entry = fallbackStore.get(key);
+    if (!entry || nowMs > entry.resetAt) {
+      fallbackStore.set(key, { count: 1, resetAt: nowMs + WINDOW_MS });
+    } else {
+      entry.count += 1;
+    }
   }
 }
 
-function clearFailures(key: string): void {
-  attemptStore.delete(key);
+async function clearPersistentFailures(
+  adminClient: SupabaseClient,
+  key: string
+): Promise<void> {
+  fallbackStore.delete(key);
+  try {
+    await adminClient.from("login_rate_limits").delete().eq("key", key);
+  } catch {}
 }
 
 function digitsOnly(val: string | null | undefined): string {
@@ -60,8 +119,6 @@ function phonesMatch(stored: string | null | undefined, inputDigits: string): bo
   return false;
 }
 
-const GENERIC_AUTH_ERROR = "Invalid credentials. Please verify your mobile number and PIN.";
-
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -72,18 +129,6 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Mobile number/name and PIN are required." },
         { status: 400 }
-      );
-    }
-
-    const rateKey = `${getClientIp(req)}::${identifier.toLowerCase()}`;
-    const ipKey = `ip::${getClientIp(req)}`;
-    const userLimit = checkRateLimit(rateKey);
-    const ipLimit = checkRateLimit(ipKey);
-    if (!userLimit.allowed || !ipLimit.allowed) {
-      const retry = Math.max(userLimit.retryAfterSec, ipLimit.retryAfterSec);
-      return NextResponse.json(
-        { error: "Too many failed login attempts. Please try again later." },
-        { status: 429, headers: { "Retry-After": String(retry) } }
       );
     }
 
@@ -100,6 +145,23 @@ export async function POST(req: Request) {
     const adminClient = createClient(supabaseUrl, serviceKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
+
+    const ip = getClientIp(req);
+    const rateKey = `user::${ip}::${identifier.toLowerCase()}`;
+    const ipKey = `ip::${ip}`;
+
+    const [userLimit, ipLimit] = await Promise.all([
+      checkPersistentRateLimit(adminClient, rateKey),
+      checkPersistentRateLimit(adminClient, ipKey),
+    ]);
+
+    if (!userLimit.allowed || !ipLimit.allowed) {
+      const retry = Math.max(userLimit.retryAfterSec, ipLimit.retryAfterSec);
+      return NextResponse.json(
+        { error: "Too many failed login attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(retry) } }
+      );
+    }
 
     const { data: employees, error } = await adminClient
       .from("employees")
@@ -124,7 +186,6 @@ export async function POST(req: Request) {
         (e.email && e.email.toLowerCase().trim() === cleanInput)
     );
 
-    // Check PIN with scrypt / constant-time verification; generic error prevents user enumeration
     let verified: any = null;
     let shouldRehash = false;
     for (const candidate of matched) {
@@ -137,14 +198,15 @@ export async function POST(req: Request) {
     }
 
     if (!verified) {
-      recordFailure(rateKey);
-      recordFailure(ipKey);
+      await Promise.all([
+        recordPersistentFailure(adminClient, rateKey),
+        recordPersistentFailure(adminClient, ipKey),
+      ]);
       return NextResponse.json({ error: GENERIC_AUTH_ERROR }, { status: 401 });
     }
 
-    clearFailures(rateKey);
+    await clearPersistentFailures(adminClient, rateKey);
 
-    // Transparently upgrade legacy plaintext PINs to scrypt hash
     if (shouldRehash) {
       try {
         await adminClient
