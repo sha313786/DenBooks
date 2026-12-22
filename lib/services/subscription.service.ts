@@ -19,23 +19,23 @@ export const DENBOOKS_PLANS: PlanDefinition[] = [
   {
     id: "single",
     name: "Single Counter",
-    tagline: "Essential daybook & thermal POS for single-operator CSCs & Cyber Cafes.",
+    tagline: "Essential daybook & thermal POS for solo CSCs & Cyber Cafes.",
     monthlyPrice: 199,
     yearlyPrice: 1499,
     yearlyMonthlyEquiv: 125,
     savingsText: "Save 37%",
     features: [
-      "1 Active Staff Counter Operator (Single Terminal)",
-      "Single Counter POS & Daybook",
-      "4 Portal Advance Wallets (CSC, e-District)",
-      "58mm & 80mm Thermal Printer Slips",
-      "Customer Khata (Credit) Tracker",
-      "Pass-Through Govt Fee Isolation",
+      "1 Owner + 1 Staff PIN Login",
+      "Multi-item Billing & Daybook",
+      "Pass-through Govt Fee Isolation",
+      "58mm & 80mm Thermal Receipts",
+      "Customer Khata (Credit Tracker)",
+      "Up to 4 Portal / Bank Wallets",
     ],
   },
   {
     id: "pro",
-    name: "Pro Center Hub",
+    name: "Pro Center",
     tagline: "Full multi-staff power for busy Akshaya, CSC & Xerox centers.",
     monthlyPrice: 349,
     yearlyPrice: 2499,
@@ -43,31 +43,31 @@ export const DENBOOKS_PLANS: PlanDefinition[] = [
     savingsText: "Save 40% / Best Value",
     isPopular: true,
     features: [
-      "Unlimited Staff Counter Logins (PIN secured)",
-      "Shift Cash Drawer Handover Tally (EOD)",
-      "Operator-wise Revenue Attribution & Shift Logs",
-      "Unlimited Portal Wallets & Bank Accounts",
-      "FCFS Queue Token & Call Screen",
-      "1-Click WhatsApp Khata Reminders",
-      "Excel & CSV Daybook Data Export",
-      "Priority WhatsApp Help & Support",
+      "Everything in Single Counter",
+      "Up to 5 Staff PIN Logins",
+      "Unlimited Portal & Bank Wallets",
+      "Wallet Ledger & Reverse History",
+      "Cloud-synced Opening Balance",
+      "Queue Tokens & Front Desk Plugins",
+      "WhatsApp EOD & Khata Reminders",
+      "CSV / Excel Daybook Export",
     ],
   },
   {
     id: "multi",
-    name: "Multi-Branch Network",
+    name: "Multi-Branch",
     tagline: "For entrepreneurs running multiple center locations or kiosks.",
     monthlyPrice: 699,
     yearlyPrice: 4999,
     yearlyMonthlyEquiv: 416,
     savingsText: "Save 40%",
     features: [
-      "Up to 5 Center Locations Included",
-      "Unlimited Staff Across All Locations",
-      "Consolidated Owner Financial Dashboard",
+      "Everything in Pro Center",
+      "Unlimited Staff Operators",
+      "Role-Based Permissions (RBAC)",
       "Custom Center Branding & Receipts",
-      "Dedicated Account Manager",
-      "Branch-to-Branch Cash Transfer Tracking",
+      "Up to 5 Branch Locations",
+      "Priority WhatsApp Onboarding",
     ],
   },
 ];
@@ -112,13 +112,23 @@ export function getPlanLimits(plan: SubscriptionPlan): PlanLimits {
       planName: "Single Counter (Starter)",
     };
   }
+  if (plan === "pro" || plan === "monthly" || plan === "yearly") {
+    return {
+      maxStaff: 5,
+      canMultiStaff: true,
+      canShiftHandover: true,
+      canExportExcel: true,
+      canQueueTokens: true,
+      planName: "Pro Center",
+    };
+  }
   return {
     maxStaff: Infinity,
     canMultiStaff: true,
     canShiftHandover: true,
     canExportExcel: true,
     canQueueTokens: true,
-    planName: plan === "multi" ? "Multi-Branch Network" : plan === "trial" ? "14-Day Free Pro Trial" : "Pro Center Hub",
+    planName: plan === "trial" ? "14-Day Free Pro Trial" : "Multi-Branch",
   };
 }
 

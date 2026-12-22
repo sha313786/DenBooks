@@ -13,10 +13,12 @@ const PLANS = [
     annual: 1499,
     featured: false,
     features: [
-      "1 Owner + 1 Counter Desk",
-      "Fee-isolated Daybook & Khata",
+      "1 Owner + 1 Staff PIN Login",
+      "Multi-item Billing & Daybook",
+      "Pass-through Govt Fee Isolation",
       "58mm & 80mm Thermal Receipts",
-      "4 Portal Advance Wallets",
+      "Customer Khata (Credit Tracker)",
+      "Up to 4 Portal / Bank Wallets",
     ],
   },
   {
@@ -26,10 +28,14 @@ const PLANS = [
     annual: 2499,
     featured: true,
     features: [
+      "Everything in Single Counter",
       "Up to 5 Staff PIN Logins",
-      "Queue Tokens & Shift Drawer",
-      "Unlimited Portal Wallets",
-      "WhatsApp Khata Reminders",
+      "Unlimited Portal & Bank Wallets",
+      "Wallet Ledger & Reverse History",
+      "Cloud-synced Opening Balance",
+      "Queue Tokens & Front Desk Plugins",
+      "WhatsApp EOD & Khata Reminders",
+      "CSV / Excel Daybook Export",
     ],
   },
   {
@@ -39,10 +45,12 @@ const PLANS = [
     annual: 4999,
     featured: false,
     features: [
+      "Everything in Pro Center",
       "Unlimited Staff Operators",
       "Role-Based Permissions (RBAC)",
-      "Consolidated CSV & Audit Logs",
-      "Priority Onboarding Support",
+      "Custom Center Branding & Receipts",
+      "Up to 5 Branch Locations",
+      "Priority WhatsApp Onboarding",
     ],
   },
 ];
