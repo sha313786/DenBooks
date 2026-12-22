@@ -499,12 +499,12 @@ function loadFromStorage(tenantId?: string | null) {
         memoryWallets = mapped;
         localStorage.setItem(walletKey, JSON.stringify(memoryWallets));
       } else {
-        memoryWallets = INITIAL_PORTAL_WALLETS;
-        localStorage.setItem(walletKey, JSON.stringify(memoryWallets));
+        memoryWallets = [];
+        localStorage.setItem(walletKey, JSON.stringify([]));
       }
     } else {
-      memoryWallets = INITIAL_PORTAL_WALLETS;
-      localStorage.setItem(walletKey, JSON.stringify(memoryWallets));
+      memoryWallets = [];
+      localStorage.setItem(walletKey, JSON.stringify([]));
     }
   } catch (e) {
     console.warn("Storage load warning:", e);
@@ -873,32 +873,15 @@ export async function getPortalWallets(): Promise<PortalWallet[]> {
         saveToStorage(tenantId);
         return memoryWallets;
       } else {
-        // Table exists in Supabase but has 0 rows for this tenant - seed tenant-scoped default wallets
-        try {
-          const seededRows = INITIAL_PORTAL_WALLETS.map((w) => ({
-            ...w,
-            id: tenantId ? `${w.id}-${tenantId.slice(0, 8)}` : w.id,
-            ...(tenantId ? { tenant_id: tenantId } : {}),
-          }));
-          await supabase.from("portal_wallets").insert(seededRows);
-          let seededQuery = supabase.from("portal_wallets").select("*").order("name", { ascending: true });
-          if (tenantId) {
-            seededQuery = seededQuery.eq("tenant_id", tenantId);
-          }
-          const { data: seeded } = await seededQuery;
-          if (seeded && seeded.length > 0) {
-            memoryWallets = seeded as PortalWallet[];
-            saveToStorage(tenantId);
-            return memoryWallets;
-          }
-        } catch {}
+        // New shops start with zero default wallets — owners add only the accounts they use
+        memoryWallets = [];
+        saveToStorage(tenantId);
+        return memoryWallets;
       }
     }
     if (error && typeof window !== "undefined") {
       try {
-        const res = await fetch(
-          `/api/staff/wallets${tenantId ? `?tenantId=${encodeURIComponent(tenantId)}` : ""}`
-        );
+        const res = await fetch("/api/staff/wallets", { cache: "no-store" });
         if (res.ok) {
           const json = await res.json();
           if (Array.isArray(json?.wallets) && json.wallets.length > 0) {
