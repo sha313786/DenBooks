@@ -73,6 +73,7 @@ import {
   getPortalWallets,
   deductPortalWallet,
   creditBankWallet,
+  findBankWallet,
   CitizenInvoiceItem,
   PaymentSplit,
   getNextInvoiceNumber,
@@ -1147,6 +1148,16 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       const centerCode = centerProfile.centerCode || "";
       const actualInvNumber = getNextInvoiceNumber(centerCode);
 
+      const parentWalletName = savedItems
+        ? Array.from(
+            new Set(
+              savedItems
+                .filter((it) => it.wallet_name && Number(it.online_payment) > 0)
+                .map((it) => it.wallet_name as string)
+            )
+          ).join(", ")
+        : "";
+
       const newTx = await createAccountTransaction({
         transaction_date: getTodayDateString(),
         type: "income",
@@ -1161,6 +1172,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
         customer_name: invCustomerName.trim() || "Walk-in Customer",
         customer_phone: invCustomerPhone.trim() || undefined,
         is_settled: creditVal <= 0,
+        wallet_name: parentWalletName || undefined,
         employee_id: session?.employeeId || "emp-1",
         employee_name: session?.employeeName || "Counter Staff",
         items: savedItems,
@@ -1263,6 +1275,18 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       });
 
       setTransactions((prev) => [newTx, ...prev]);
+      setAllShopTransactions((prev) => (prev.some((t) => t.id === newTx.id) ? prev : [newTx, ...prev]));
+      // Deduct Bank wallet when staff records an expense paid via UPI / Bank Transfer
+      if (expMethod === "UPI" || expMethod === "Bank Transfer") {
+        const bankW = findBankWallet(wallets);
+        if (bankW) {
+          try {
+            await deductPortalWallet(bankW.id, amt);
+            const updatedWallets = await getPortalWallets();
+            setWallets(updatedWallets);
+          } catch {}
+        }
+      }
       setShowExpenseModal(false);
       setExpTitle("");
       setExpAmount("");

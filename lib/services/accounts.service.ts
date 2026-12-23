@@ -738,14 +738,34 @@ export async function settleTransaction(
   paymentMethod: PaymentMethod = "Cash"
 ): Promise<AccountTransaction> {
   const index = memoryTransactions.findIndex((t) => t.id === id);
+  let updatedSplit: PaymentSplit | null = null;
   if (index >= 0) {
-    memoryTransactions[index].is_settled = true;
-    memoryTransactions[index].payment_method = paymentMethod;
+    const tx = memoryTransactions[index];
+    tx.is_settled = true;
+    tx.payment_method = paymentMethod;
+    // Update payment_split so calculateDaybookSummary counts the settled amount properly instead of keeping it as credit
+    if (tx.payment_split) {
+      const creditAmt = Number(tx.payment_split.credit) || 0;
+      const cashAmt = Number(tx.payment_split.cash) || 0;
+      const upiAmt = Number(tx.payment_split.upi) || 0;
+      updatedSplit =
+        paymentMethod === "Cash"
+          ? { cash: cashAmt + creditAmt, upi: upiAmt, credit: 0 }
+          : { cash: cashAmt, upi: upiAmt + creditAmt, credit: 0 };
+      tx.payment_split = updatedSplit;
+    }
     saveToStorage();
   }
 
   try {
-    await supabase.from("account_transactions").update({ is_settled: true, payment_method: paymentMethod }).eq("id", id);
+    const dbPayload: Record<string, any> = {
+      is_settled: true,
+      payment_method: paymentMethod,
+    };
+    if (updatedSplit) {
+      dbPayload.payment_split = updatedSplit;
+    }
+    await supabase.from("account_transactions").update(dbPayload).eq("id", id);
   } catch {}
 
   return memoryTransactions[index];

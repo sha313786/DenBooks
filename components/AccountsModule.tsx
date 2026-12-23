@@ -1224,6 +1224,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     setSavingInvoice(true);
     try {
       if (editingTxId) {
+        const prevTx = transactions.find((t) => t.id === editingTxId);
         const updatedTx = await updateAccountTransaction(editingTxId, {
           transaction_date: invDate || selectedDate,
           category,
@@ -1239,7 +1240,34 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
           is_settled: isSettledToSave,
           payment_split: paymentSplitToSave,
           items: builtItems,
+          wallet_name: walletName,
         });
+        // Adjust Bank wallet if UPI portion changed on edit
+        const oldUpi = prevTx
+          ? prevTx.payment_split
+            ? Number(prevTx.payment_split.upi) || 0
+            : prevTx.is_settled && (prevTx.payment_method === "UPI" || prevTx.payment_method === "Bank Transfer")
+            ? Number(prevTx.amount) || 0
+            : 0
+          : 0;
+        const newUpi = paymentSplitToSave
+          ? Number(paymentSplitToSave.upi) || 0
+          : isSettledToSave && (paymentMethodToSave === "UPI" || paymentMethodToSave === "Bank Transfer")
+          ? invTotalAmount
+          : 0;
+        const upiDelta = Number((newUpi - oldUpi).toFixed(2));
+        if (upiDelta > 0) {
+          const updatedBank = await creditBankWallet(upiDelta);
+          if (updatedBank) setWallets((prev) => prev.map((w) => (w.id === updatedBank.id ? updatedBank : w)));
+        } else if (upiDelta < 0) {
+          const bankW = findBankWallet(wallets);
+          if (bankW) {
+            await deductPortalWallet(bankW.id, Math.abs(upiDelta));
+            setWallets((prev) =>
+              prev.map((w) => (w.id === bankW.id ? { ...w, balance: Math.max(0, w.balance - Math.abs(upiDelta)) } : w))
+            );
+          }
+        }
         setTransactions((prev) =>
           prev.map((t) => (t.id === editingTxId ? updatedTx : t))
         );
@@ -1741,6 +1769,18 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
         employee_name: "Admin (Owner)",
       });
       setTransactions((prev) => [newTx, ...prev]);
+      // Deduct Bank wallet when expense is paid via UPI / Bank Transfer
+      if (expMethod === "UPI" || expMethod === "Bank Transfer") {
+        const bankW = findBankWallet(wallets);
+        if (bankW) {
+          try {
+            await deductPortalWallet(bankW.id, amt);
+            setWallets((prev) =>
+              prev.map((w) => (w.id === bankW.id ? { ...w, balance: Math.max(0, w.balance - amt) } : w))
+            );
+          } catch {}
+        }
+      }
       setShowExpenseModal(false);
       setExpTitle("");
       setExpAmount("");
@@ -1809,6 +1849,13 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
       });
 
       setTransactions((prev) => [newTx, ...prev]);
+      // Credit Bank wallet when Counter POS sale is paid via UPI / Bank Transfer
+      if (!posIsCredit && (posMethod === "UPI" || posMethod === "Bank Transfer")) {
+        try {
+          const updatedBank = await creditBankWallet(posCartTotal);
+          if (updatedBank) setWallets((prev) => prev.map((w) => (w.id === updatedBank.id ? updatedBank : w)));
+        } catch {}
+      }
       setPosCart([]);
       setCustomItemName("");
       setCustomItemRate("");
@@ -1853,10 +1900,22 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   async function handleSettleCredit(txId: string, method: PaymentMethod) {
     setSettlingId(txId);
     try {
-      await settleTransaction(txId, method);
+      const existing = transactions.find((t) => t.id === txId);
+      const settledAmount = existing?.payment_split
+        ? Number(existing.payment_split.credit) || 0
+        : Number(existing?.amount) || 0;
+      const updated = await settleTransaction(txId, method);
+      if (method === "UPI" || method === "Bank Transfer") {
+        if (settledAmount > 0) {
+          const updatedBank = await creditBankWallet(settledAmount);
+          if (updatedBank) setWallets((prev) => prev.map((w) => (w.id === updatedBank.id ? updatedBank : w)));
+        }
+      }
       setTransactions((prev) =>
         prev.map((t) =>
-          t.id === txId ? { ...t, is_settled: true, payment_method: method } : t
+          t.id === txId
+            ? updated || { ...t, is_settled: true, payment_method: method }
+            : t
         )
       );
     } catch (err) {
@@ -1867,11 +1926,39 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     }
   }
 
-  // Delete transaction
+  // Delete transaction (and revert any associated Bank / portal wallet effect)
   async function handleDeleteTx(id: string) {
     if (!confirm("Are you sure you want to delete this transaction record?")) return;
     try {
+      const tx = transactions.find((t) => t.id === id);
       await deleteAccountTransaction(id);
+      if (tx) {
+        const bankW = findBankWallet(wallets);
+        if (tx.type === "income") {
+          const upiAmt = tx.payment_split
+            ? Number(tx.payment_split.upi) || 0
+            : tx.is_settled && (tx.payment_method === "UPI" || tx.payment_method === "Bank Transfer")
+            ? Number(tx.amount) || 0
+            : 0;
+          if (upiAmt > 0 && bankW) {
+            await deductPortalWallet(bankW.id, upiAmt);
+          }
+          if (tx.wallet_name && (Number(tx.govt_fee) || 0) > 0) {
+            const w = wallets.find((wal) => wal.name === tx.wallet_name);
+            if (w && w.id === bankW?.id) {
+              await creditBankWallet(Number(tx.govt_fee) || 0);
+            }
+          }
+        } else if (tx.type === "expense" && (tx.payment_method === "UPI" || tx.payment_method === "Bank Transfer")) {
+          if (bankW) {
+            await creditBankWallet(Number(tx.amount) || 0);
+          }
+        } else if (tx.type === "portal_topup" && tx.wallet_name) {
+          await deductPortalWallet(tx.wallet_name, Number(tx.amount) || 0);
+        }
+        const refreshedWallets = await getPortalWallets();
+        setWallets(refreshedWallets);
+      }
       setTransactions((prev) => prev.filter((t) => t.id !== id));
     } catch (err) {
       console.error(err);
