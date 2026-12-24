@@ -768,13 +768,39 @@ export async function deleteTenantSubscription(tenantId: string): Promise<boolea
   }
 
   try {
-    await supabase.from("tenants").delete().eq("id", tenantId);
-  } catch {}
+    const res = await fetch(`/api/admin/tenants?id=${encodeURIComponent(tenantId)}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      await supabase.from("tenants").delete().eq("id", tenantId);
+    }
+  } catch {
+    try {
+      await supabase.from("tenants").delete().eq("id", tenantId);
+    } catch {}
+  }
 
   return true;
 }
 
 export async function getAllTenantsSubscription(): Promise<TenantSubscription[]> {
+  // Prefer authoritative Super Admin API (service_role, bypasses RLS & avoids stale localStorage)
+  if (typeof window !== "undefined") {
+    try {
+      const res = await fetch("/api/admin/tenants", { cache: "no-store" });
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json?.tenants)) {
+          const remoteTenants = json.tenants as TenantSubscription[];
+          try {
+            localStorage.setItem(LOCAL_STORAGE_ALL_TENANTS_KEY, JSON.stringify(remoteTenants));
+          } catch {}
+          return remoteTenants;
+        }
+      }
+    } catch {}
+  }
+
   const localList = purgeAllSampleTenants();
 
   try {
@@ -797,13 +823,14 @@ export async function getAllTenantsSubscription(): Promise<TenantSubscription[]>
           !SAMPLE_IDS.has(t.id) &&
           !SAMPLE_NAMES.has(t.shop_name) &&
           t.shop_name &&
-          t.shop_name.trim().length > 0 &&
-          t.owner_phone !== "9876543210"
+          t.shop_name.trim().length > 0
       );
-      const mergedMap = new Map<string, TenantSubscription>();
-      localList.forEach((t) => mergedMap.set(t.id, t));
-      validRemote.forEach((t) => mergedMap.set(t.id, t));
-      return Array.from(mergedMap.values());
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(LOCAL_STORAGE_ALL_TENANTS_KEY, JSON.stringify(validRemote));
+        } catch {}
+      }
+      return validRemote;
     }
   } catch {}
 
@@ -863,17 +890,44 @@ export async function extendTenantSubscription(
   }
 
   try {
-    await supabase.from("tenants").upsert({
-      id: target.id,
-      shop_name: target.shop_name,
-      plan: target.plan,
-      status: target.status,
-      subscription_expires_at: target.subscription_expires_at,
-      is_locked: false,
-      lock_reason: null,
-      updated_at: new Date().toISOString(),
+    const res = await fetch("/api/admin/tenants", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: target.id,
+        plan: target.plan,
+        status: target.status,
+        subscription_expires_at: target.subscription_expires_at,
+        is_locked: false,
+        lock_reason: null,
+      }),
     });
-  } catch {}
+    if (!res.ok) {
+      await supabase.from("tenants").upsert({
+        id: target.id,
+        shop_name: target.shop_name,
+        plan: target.plan,
+        status: target.status,
+        subscription_expires_at: target.subscription_expires_at,
+        is_locked: false,
+        lock_reason: null,
+        updated_at: new Date().toISOString(),
+      });
+    }
+  } catch {
+    try {
+      await supabase.from("tenants").upsert({
+        id: target.id,
+        shop_name: target.shop_name,
+        plan: target.plan,
+        status: target.status,
+        subscription_expires_at: target.subscription_expires_at,
+        is_locked: false,
+        lock_reason: null,
+        updated_at: new Date().toISOString(),
+      });
+    } catch {}
+  }
 
   return target;
 }
@@ -913,12 +967,32 @@ export async function toggleTenantLock(
   }
 
   try {
-    await supabase.from("tenants").update({
-      is_locked: target.is_locked,
-      status: target.status,
-      lock_reason: target.lock_reason,
-    }).eq("id", target.id);
-  } catch {}
+    const res = await fetch("/api/admin/tenants", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: target.id,
+        is_locked: target.is_locked,
+        status: target.status,
+        lock_reason: target.lock_reason ?? null,
+      }),
+    });
+    if (!res.ok) {
+      await supabase.from("tenants").update({
+        is_locked: target.is_locked,
+        status: target.status,
+        lock_reason: target.lock_reason,
+      }).eq("id", target.id);
+    }
+  } catch {
+    try {
+      await supabase.from("tenants").update({
+        is_locked: target.is_locked,
+        status: target.status,
+        lock_reason: target.lock_reason,
+      }).eq("id", target.id);
+    } catch {}
+  }
 
   return target;
 }
@@ -974,18 +1048,46 @@ export async function revokeTenantPlan(
   }
 
   try {
-    await supabase
-      .from("tenants")
-      .update({
+    const res = await fetch("/api/admin/tenants", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: target.id,
         plan: target.plan,
         status: target.status,
         subscription_expires_at: target.subscription_expires_at,
         is_locked: target.is_locked,
         lock_reason: target.lock_reason || null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", target.id);
-  } catch {}
+      }),
+    });
+    if (!res.ok) {
+      await supabase
+        .from("tenants")
+        .update({
+          plan: target.plan,
+          status: target.status,
+          subscription_expires_at: target.subscription_expires_at,
+          is_locked: target.is_locked,
+          lock_reason: target.lock_reason || null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", target.id);
+    }
+  } catch {
+    try {
+      await supabase
+        .from("tenants")
+        .update({
+          plan: target.plan,
+          status: target.status,
+          subscription_expires_at: target.subscription_expires_at,
+          is_locked: target.is_locked,
+          lock_reason: target.lock_reason || null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", target.id);
+    } catch {}
+  }
 
   return target;
 }
