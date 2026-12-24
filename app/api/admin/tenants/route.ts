@@ -116,8 +116,25 @@ export async function PATCH(req: Request) {
     const allowed: Record<string, any> = {
       updated_at: new Date().toISOString(),
     };
-    if (typeof body.plan === "string") allowed.plan = body.plan;
-    if (typeof body.status === "string") allowed.status = body.status;
+    if (typeof body.plan === "string") {
+      allowed.plan = body.plan;
+      allowed.subscription_plan = body.plan;
+      allowed.subscription_tier = body.plan;
+    }
+    if (typeof body.status === "string") {
+      allowed.status = body.status;
+      const st = body.status.toLowerCase();
+      allowed.subscription_status =
+        st === "active"
+          ? "ACTIVE"
+          : st === "trial"
+          ? "TRIAL_ACTIVE"
+          : st === "suspended"
+          ? "SUSPENDED"
+          : st === "expired"
+          ? "EXPIRED"
+          : body.status.toUpperCase();
+    }
     if (typeof body.subscription_expires_at === "string") {
       allowed.subscription_expires_at = body.subscription_expires_at;
     }

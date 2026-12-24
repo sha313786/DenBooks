@@ -192,7 +192,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
         if (stored) {
           const parsed = JSON.parse(stored);
           const cleanCenterCode = parsed.centerCode === "KNR059" ? "" : (parsed.centerCode || "");
-          const cleanPhone = parsed.phone === "9876543210" ? "" : (parsed.phone || "");
+          const cleanPhone = parsed.phone || "";
           setCenterProfile({
             name: parsed.name || "DenBooks Counter Desk",
             phone: cleanPhone,

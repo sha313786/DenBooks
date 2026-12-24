@@ -77,7 +77,7 @@ export async function POST(req: Request) {
     }
 
     // 2. Check if UTR was already submitted by ANY user (Deduplication Check)
-    const { data: existingUtr, error: checkError } = await supabase
+    const { data: existingUtr } = await supabase
       .from("upi_verifications")
       .select("id, verification_status, submitted_at")
       .eq("utr_number", utrClean)
@@ -95,7 +95,39 @@ export async function POST(req: Request) {
       );
     }
 
-    // 3. Insert into upi_verifications table with grace_access_granted = true
+    // 2b. Prevent repeated grace-period abuse per tenant
+    const { data: pendingSubmission } = await supabase
+      .from("upi_verifications")
+      .select("id")
+      .eq("tenant_id", tenantId)
+      .eq("verification_status", "PENDING_REVIEW")
+      .limit(1)
+      .maybeSingle();
+
+    if (pendingSubmission) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "You already have a payment proof pending review. Please wait for verification before submitting another UTR.",
+        },
+        { status: 409 }
+      );
+    }
+
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: recentGrace } = await supabase
+      .from("upi_verifications")
+      .select("id")
+      .eq("tenant_id", tenantId)
+      .eq("grace_access_granted", true)
+      .gte("submitted_at", thirtyDaysAgo)
+      .limit(1)
+      .maybeSingle();
+
+    const grantGraceAccess = !recentGrace;
+
+    // 3. Insert into upi_verifications table (grant grace only if not recently used)
     const { data: insertedRecord, error: insertError } = await supabase
       .from("upi_verifications")
       .insert({
@@ -105,7 +137,7 @@ export async function POST(req: Request) {
         amount_claimed: Number(amountClaimed) || 0,
         payee_vpa: payeeVpa || "srbtrollersyt@ybl",
         screenshot_url: screenshotUrl || null,
-        grace_access_granted: true,
+        grace_access_granted: grantGraceAccess,
         verification_status: "PENDING_REVIEW",
       })
       .select("id, submitted_at")
@@ -124,20 +156,28 @@ export async function POST(req: Request) {
       throw insertError;
     }
 
-    // 4. Grant temporary 24-Hour Grace Access so legitimate users aren't blocked
-    const graceExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-    await supabase
-      .from("tenants")
-      .update({
-        subscription_status: "GRACE_PERIOD",
-        subscription_expires_at: graceExpiry,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", tenantId);
+    // 4. Grant temporary 24-Hour Grace Access only if eligible
+    if (grantGraceAccess) {
+      const graceExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      await supabase
+        .from("tenants")
+        .update({
+          status: "active",
+          subscription_status: "GRACE_PERIOD",
+          subscription_expires_at: graceExpiry,
+          is_locked: false,
+          lock_reason: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", tenantId);
+    }
 
     return NextResponse.json({
       success: true,
-      message: "UTR submitted successfully. Temporary 24-hour access granted while payment is verified.",
+      graceAccessGranted: grantGraceAccess,
+      message: grantGraceAccess
+        ? "UTR submitted successfully. Temporary 24-hour access granted while payment is verified."
+        : "UTR submitted for manual verification. A temporary grace pass was already used within the last 30 days, so access will activate once approved.",
       verificationId: insertedRecord?.id,
     });
   } catch (err: any) {

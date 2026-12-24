@@ -407,7 +407,6 @@ export function getCurrentTenantSubscription(): TenantSubscription {
     saveTenantSubscription(subState);
   } else {
     // Purge any legacy dummy values from previous runs
-    if (subState.owner_phone === "9876543210") subState.owner_phone = "";
     if (subState.shop_name === "Apex Digital Seva Center") subState.shop_name = "";
     if (subState.owner_name === "CSC Operator") subState.owner_name = "";
     // Sync any name/phone updates
@@ -723,8 +722,7 @@ export function purgeAllSampleTenants(): TenantSubscription[] {
           !SAMPLE_IDS.has(t.id) &&
           !SAMPLE_NAMES.has(t.shop_name) &&
           t.shop_name &&
-          t.shop_name.trim().length > 0 &&
-          t.owner_phone !== "9876543210"
+          t.shop_name.trim().length > 0
       );
     }
   } catch {}
@@ -734,8 +732,7 @@ export function purgeAllSampleTenants(): TenantSubscription[] {
   if (
     current &&
     current.shop_name &&
-    !SAMPLE_NAMES.has(current.shop_name) &&
-    current.owner_phone !== "9876543210"
+    !SAMPLE_NAMES.has(current.shop_name)
   ) {
     if (!cleanList.some((t) => t.id === current.id || t.shop_name === current.shop_name)) {
       cleanList.unshift(current);

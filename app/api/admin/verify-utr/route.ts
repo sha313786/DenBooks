@@ -115,13 +115,18 @@ export async function POST(req: Request) {
           .eq("id", verification.order_id);
       }
 
-      // Activate full subscription for tenant
+      // Activate full subscription for tenant (keep legacy & canonical columns synced)
       await supabase
         .from("tenants")
         .update({
+          plan: tier,
+          status: "active",
+          subscription_plan: tier,
           subscription_tier: tier,
           subscription_status: "ACTIVE",
           subscription_expires_at: newExpiry,
+          is_locked: false,
+          lock_reason: null,
           updated_at: now.toISOString(),
         })
         .eq("id", tenantId);
@@ -149,6 +154,7 @@ export async function POST(req: Request) {
       await supabase
         .from("tenants")
         .update({
+          status: "expired",
           subscription_status: "EXPIRED",
           subscription_expires_at: now,
           updated_at: now,
