@@ -684,12 +684,12 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
   const isCreditActive = allocatedCredit > 0;
 
   function handleAddInvoiceItem(serviceName = "", defaultCharge = 0, onlinePayment = 0) {
-    const defaultWallet = wallets.length > 0 ? wallets[0] : null;
+    const bankWallet = onlinePayment > 0 ? findBankWallet(wallets) : undefined;
     const newItem: CitizenInvoiceItem = {
       id: `it-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       service_name: serviceName,
-      wallet_id: defaultWallet?.id || "",
-      wallet_name: defaultWallet?.name || "",
+      wallet_id: bankWallet?.id || "",
+      wallet_name: bankWallet?.name || "",
       online_payment: onlinePayment,
       charges: defaultCharge,
       total: onlinePayment + defaultCharge,
@@ -716,6 +716,19 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
         if (updates.wallet_id !== undefined) {
           const w = wallets.find((wal) => wal.id === updates.wallet_id);
           updated.wallet_name = w ? w.name : "";
+        }
+        if (updates.online_payment !== undefined) {
+          const feeNum = Number(updates.online_payment) || 0;
+          if (feeNum > 0 && !updated.wallet_id) {
+            const bankW = findBankWallet(wallets);
+            if (bankW) {
+              updated.wallet_id = bankW.id;
+              updated.wallet_name = bankW.name;
+            }
+          } else if (feeNum <= 0) {
+            updated.wallet_id = "";
+            updated.wallet_name = "";
+          }
         }
         const op = Number(updated.online_payment) || 0;
         const ch = Number(updated.charges) || 0;
@@ -783,13 +796,12 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
     setInvPaymentMethod("Cash");
     setInvIsCredit(false);
     setInvNotes("");
-    const defaultWallet = wallets.length > 0 ? wallets[0] : null;
     setInvItems([
       {
         id: `it-${Date.now()}-1`,
         service_name: "",
-        wallet_id: defaultWallet?.id || "",
-        wallet_name: defaultWallet?.name || "",
+        wallet_id: "",
+        wallet_name: "",
         online_payment: 0,
         charges: 0,
         total: 0,
@@ -802,7 +814,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
     setInvServiceName("");
     setInvServiceCharge("");
     setInvGovtFee("0");
-    setInvWalletId(defaultWallet?.id || "");
+    setInvWalletId("");
     setInvCart([]);
     setInvCustomItem("");
     setInvCustomRate("");

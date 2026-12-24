@@ -3342,7 +3342,17 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                             step="any"
                             placeholder="0"
                             value={invGovtFee}
-                            onChange={(e) => setInvGovtFee(e.target.value)}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setInvGovtFee(val);
+                              const num = parseFloat(val) || 0;
+                              if (num > 0 && !invWalletId) {
+                                const bankW = findBankWallet(wallets);
+                                if (bankW) setInvWalletId(bankW.id);
+                              } else if (num <= 0) {
+                                setInvWalletId("");
+                              }
+                            }}
                             className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 text-xs font-mono font-bold text-slate-900 dark:text-slate-200 outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
                           />
                           <span className="text-[10px] text-slate-500 mt-1 block">Optional portal fee</span>
