@@ -296,14 +296,14 @@ export async function staffLogin(
       const json = await res.json().catch(() => ({}));
       if (res.ok && json?.employee) {
         const emp = json.employee;
-        if (emp.tenant_id && typeof window !== "undefined") {
+        const tenantData = json?.tenant;
+        if (tenantData?.id && typeof window !== "undefined") {
           try {
             const existingRaw = localStorage.getItem("denbooks_current_tenant");
             const existing = existingRaw ? JSON.parse(existingRaw) : {};
-            const tenantData = json?.tenant || {};
             localStorage.setItem(
               "denbooks_current_tenant",
-              JSON.stringify({ ...existing, ...tenantData, id: emp.tenant_id })
+              JSON.stringify({ ...existing, ...tenantData, id: tenantData.id })
             );
           } catch {}
         }
@@ -313,32 +313,19 @@ export async function staffLogin(
           name: emp.name,
           phone: emp.phone || "",
           role,
-          pin: cleanPin,
+          pin: "",
           isActive: true,
           joinedDate: new Date().toISOString().split("T")[0],
           permissions: emp.permissions || getRolePermissions(role),
         };
-      } else if ((res.status === 401 || res.status === 404) && !json?.fallback) {
-        // Only hard-fail if not found in localStorage either (handles offline/local-only staff)
-        const localOnly = loadFromStorage().find(
-          (e) =>
-            e.isActive &&
-            (e.phone.toLowerCase().trim() === cleanInput ||
-              (inputDigits.length >= 10 &&
-                e.phone.replace(/\D/g, "").slice(-10) === inputDigits.slice(-10)) ||
-              e.name.toLowerCase().trim() === cleanInput ||
-              (e.email && e.email.toLowerCase().trim() === cleanInput))
-        );
-        if (!localOnly) {
-          throw new Error(json?.error || "Staff login failed.");
-        }
-        if (localOnly.pin !== cleanPin) {
-          throw new Error("Incorrect 4-digit PIN. Please try again or ask admin.");
-        }
-        found = localOnly;
+      } else if (res.status === 429 || res.status === 403 || res.status === 401 || res.status === 404) {
+        throw new Error(json?.error || "Invalid credentials. Please verify your mobile number and PIN.");
       }
     } catch (apiErr: any) {
       if (
+        apiErr?.message?.includes("Invalid credentials") ||
+        apiErr?.message?.includes("Too many failed") ||
+        apiErr?.message?.includes("currently unavailable") ||
         apiErr?.message?.includes("No active employee") ||
         apiErr?.message?.includes("Incorrect")
       ) {
