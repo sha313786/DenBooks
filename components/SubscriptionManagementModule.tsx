@@ -535,11 +535,11 @@ export default function SubscriptionManagementModule({
               setSelectedInvoiceSubmission(null);
               setShowInvoiceModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/50 px-3 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition shadow-2xs cursor-pointer whitespace-nowrap"
+            className="keep-gradient inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] px-3.5 py-2 text-xs font-bold text-white keep-white hover:brightness-110 transition shadow-[0_6px_16px_rgba(79,70,229,0.28)] cursor-pointer whitespace-nowrap"
             title="View & Download official subscription tax invoice / receipt"
           >
-            <FileText size={14} />
-            <span>Tax Invoice</span>
+            <FileText size={14} className="text-white keep-white" />
+            <span className="text-white keep-white">Tax Invoice</span>
           </button>
 
           {!embedded && (
@@ -597,14 +597,14 @@ export default function SubscriptionManagementModule({
             </h3>
 
             {/* Billing Cycle Switcher Pill */}
-            <div className="inline-flex items-center rounded-xl border border-slate-800 bg-[#0c1424] p-1 gap-1 shadow-inner shrink-0">
+            <div className="inline-flex items-center rounded-full border border-slate-200 dark:border-indigo-900/60 bg-white dark:bg-[#111736] p-1 gap-1 shadow-xs shrink-0">
               <button
                 type="button"
                 onClick={() => setBillingCycle("monthly")}
-                className={`rounded-lg px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                className={`keep-gradient rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                   billingCycle === "monthly"
-                    ? "bg-cyan-400 text-slate-950 font-black shadow-xs"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] text-white keep-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
                 }`}
               >
                 Monthly Billing
@@ -612,23 +612,23 @@ export default function SubscriptionManagementModule({
               <button
                 type="button"
                 onClick={() => setBillingCycle("annual")}
-                className={`rounded-lg px-3 py-1 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                className={`keep-gradient rounded-full px-3.5 py-1.5 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                   billingCycle === "annual"
-                    ? "bg-cyan-400 text-slate-950 font-black shadow-xs"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] text-white keep-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
                 }`}
               >
-                <span>Annual Billing</span>
-                <span className="rounded-full text-[9px] px-1.5 py-0.2 font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  Save up to 52%
+                <span className={billingCycle === "annual" ? "text-white keep-white" : ""}>Annual Billing</span>
+                <span className="rounded-full text-[9.5px] px-2 py-0.5 font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/25 dark:text-emerald-200">
+                  Save up to 40%
                 </span>
               </button>
             </div>
           </div>
 
           {/* 3 Compact Side-by-Side Official Plan Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            {activePlans.map((plan) => {
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {activePlans.map((plan, idx) => {
               const isSelected = selectedTier === plan.id;
               const isCurrent = subState.plan === plan.id;
               const priceDisplay =
@@ -638,63 +638,77 @@ export default function SubscriptionManagementModule({
                   ? "Billed monthly • Cancel anytime"
                   : `₹${plan.yearlyPrice.toLocaleString()} billed annually (${plan.savingsText})`;
 
+              const cardStyle =
+                idx === 0
+                  ? isSelected
+                    ? "keep-gradient bg-gradient-to-b from-[#eff6ff] to-[#e0f2fe] border-blue-500 ring-2 ring-blue-500/30 dark:from-[#102347] dark:to-[#0d1930] dark:border-blue-400"
+                    : "keep-gradient bg-gradient-to-b from-white to-[#f0f7ff] border-blue-200/80 hover:border-blue-400 dark:from-[#111736] dark:to-[#0f1d3a] dark:border-indigo-900/60"
+                  : idx === 1
+                  ? isSelected
+                    ? "keep-gradient bg-gradient-to-b from-[#ecfdf5] to-[#d1fae5] border-emerald-500 ring-2 ring-emerald-500/30 dark:from-[#0f2d28] dark:to-[#0b201d] dark:border-emerald-400"
+                    : "keep-gradient bg-gradient-to-b from-white to-[#f0fdf7] border-emerald-200/80 hover:border-emerald-400 dark:from-[#111736] dark:to-[#0d2422] dark:border-indigo-900/60"
+                  : isSelected
+                  ? "keep-gradient bg-gradient-to-b from-[#f5f3ff] to-[#ede9fe] border-violet-500 ring-2 ring-violet-500/30 dark:from-[#1f1645] dark:to-[#161033] dark:border-violet-400"
+                  : "keep-gradient bg-gradient-to-b from-white to-[#f7f4ff] border-violet-200/80 hover:border-violet-400 dark:from-[#111736] dark:to-[#181336] dark:border-indigo-900/60";
+
+              const checkColor =
+                idx === 0
+                  ? "text-blue-600 dark:text-sky-400"
+                  : idx === 1
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-violet-600 dark:text-violet-400";
+
               return (
                 <div
                   key={plan.id}
                   onClick={() => setSelectedTier(plan.id)}
-                  className={`rounded-2xl p-3.5 border transition-all cursor-pointer flex flex-col justify-between relative ${
-                    isSelected
-                      ? plan.isPopular
-                        ? "border-cyan-400 bg-gradient-to-b from-[#112138] to-[#0c1524] ring-1 ring-cyan-400 shadow-md shadow-cyan-950/40"
-                        : "border-cyan-400 bg-cyan-950/20 ring-1 ring-cyan-400 shadow-md shadow-cyan-950/30"
-                      : "border-slate-800 bg-[#0d1424] hover:border-slate-700"
-                  }`}
+                  className={`rounded-2xl p-4 border transition-all cursor-pointer flex flex-col justify-between relative shadow-sm hover:-translate-y-0.5 ${cardStyle}`}
                 >
                   {/* Top Popular Pill */}
                   {plan.isPopular && (
-                    <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-cyan-400 px-2.5 py-0.5 text-[8.5px] font-black uppercase tracking-wider text-slate-950 shadow-xs">
-                      {billingCycle === "annual" ? "Most Popular • Save 52%" : "Most Popular"}
+                    <div className="keep-gradient absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] px-3 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white keep-white shadow-sm">
+                      {billingCycle === "annual" ? "Most Popular • Save 40%" : "Most Popular"}
                     </div>
                   )}
 
                   <div>
                     <div className="flex items-center justify-between gap-1 mb-1.5 pt-0.5">
-                      <span className="text-xs font-black text-white">{plan.name}</span>
+                      <span className="text-sm font-extrabold text-slate-950 dark:text-white">{plan.name}</span>
                       {isCurrent ? (
-                        <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-1.5 py-0.2 text-[8.5px] font-black text-emerald-300 flex items-center gap-0.5 shrink-0">
+                        <span className="rounded-full bg-emerald-100 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/40 px-2 py-0.5 text-[9px] font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-0.5 shrink-0">
                           <Check size={9} /> Active
                         </span>
                       ) : isSelected ? (
-                        <span className="rounded-full bg-cyan-500/20 border border-cyan-500/40 px-1.5 py-0.2 text-[8.5px] font-black text-cyan-300 flex items-center gap-0.5 shrink-0">
+                        <span className="rounded-full bg-indigo-100 dark:bg-indigo-500/25 border border-indigo-300 dark:border-indigo-500/40 px-2 py-0.5 text-[9px] font-bold text-indigo-800 dark:text-indigo-200 flex items-center gap-0.5 shrink-0">
                           Selected
                         </span>
                       ) : null}
                     </div>
 
-                    <p className="text-[10px] text-slate-400 leading-snug line-clamp-2 mb-2 min-h-[28px]">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug line-clamp-2 mb-2.5 min-h-[30px]">
                       {plan.tagline}
                     </p>
 
                     <div className="flex items-baseline gap-1 my-1">
-                      <span className="font-mono text-xl font-black text-emerald-400">
+                      <span className="font-mono text-2xl font-extrabold text-slate-950 dark:text-white">
                         {priceDisplay}
                       </span>
-                      <span className="text-[10px] text-slate-400">/ mo</span>
+                      <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">/ mo</span>
                     </div>
 
-                    <p className="text-[9.5px] text-cyan-400 font-semibold mb-2.5 leading-tight">
+                    <p className="inline-block rounded-full bg-emerald-100/90 dark:bg-emerald-500/20 px-2.5 py-0.5 text-[10px] text-emerald-800 dark:text-emerald-300 font-bold mb-3 leading-tight">
                       {cycleNote}
                     </p>
 
-                    <ul className="space-y-1 text-[10px] text-slate-300 border-t border-slate-800/80 pt-2">
-                      {plan.features.slice(0, 4).map((f, idx) => (
-                        <li key={idx} className="flex items-start gap-1">
-                          <CheckCircle2 size={11} className="text-cyan-400 shrink-0 mt-0.5" />
-                          <span className="leading-tight text-slate-300">{f}</span>
+                    <ul className="space-y-1.5 text-[11px] text-slate-700 dark:text-slate-300 border-t border-slate-900/10 dark:border-white/10 pt-2.5">
+                      {plan.features.slice(0, 4).map((f, fIdx) => (
+                        <li key={fIdx} className="flex items-start gap-1.5">
+                          <CheckCircle2 size={12} className={`${checkColor} shrink-0 mt-0.5`} />
+                          <span className="leading-tight">{f}</span>
                         </li>
                       ))}
                       {plan.features.length > 4 && (
-                        <li className="text-[9px] text-slate-500 pl-4">
+                        <li className="text-[10px] text-slate-500 dark:text-slate-400 pl-4.5">
                           + {plan.features.length - 4} more features
                         </li>
                       )}
@@ -708,13 +722,15 @@ export default function SubscriptionManagementModule({
                       e.stopPropagation();
                       setSelectedTier(plan.id);
                     }}
-                    className={`mt-3 w-full rounded-xl py-1.5 text-[11px] font-black transition flex items-center justify-center gap-1 cursor-pointer ${
+                    className={`keep-gradient mt-4 w-full rounded-full py-2 text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer ${
                       isSelected
-                        ? "bg-cyan-400 text-slate-950 shadow-sm"
-                        : "bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white"
+                        ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] text-white keep-white shadow-[0_6px_16px_rgba(79,70,229,0.3)]"
+                        : "border border-slate-300/80 dark:border-indigo-800 bg-white dark:bg-indigo-950/60 text-slate-800 dark:text-slate-200 hover:border-indigo-400"
                     }`}
                   >
-                    {isCurrent ? "Active Plan" : isSelected ? "Selected Plan" : "Choose Plan"}
+                    <span className={isSelected ? "text-white keep-white" : ""}>
+                      {isCurrent ? "Active Plan" : isSelected ? "Selected Plan" : "Choose Plan"}
+                    </span>
                   </button>
                 </div>
               );
@@ -722,15 +738,15 @@ export default function SubscriptionManagementModule({
           </div>
 
           {/* Selected Plan Details Banner */}
-          <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 px-3.5 py-2 flex items-center justify-between text-xs text-slate-300">
+          <div className="rounded-2xl border border-indigo-200/80 dark:border-indigo-800/60 bg-white dark:bg-[#111736] px-4 py-2.5 flex items-center justify-between text-xs text-slate-700 dark:text-slate-300 shadow-2xs">
             <div className="flex items-center gap-2">
-              <Sparkles size={14} className="text-cyan-400 shrink-0" />
+              <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>
-                Selected: <strong className="text-white">{currentPlanDef.name}</strong> (
+                Selected: <strong className="text-slate-950 dark:text-white">{currentPlanDef.name}</strong> (
                 {billingCycle === "annual" ? "Annual Billing" : "Monthly Billing"})
               </span>
             </div>
-            <span className="font-mono font-bold text-emerald-400">
+            <span className="font-mono font-extrabold text-emerald-700 dark:text-emerald-400">
               Payable: ₹{payableAmount.toLocaleString()}
             </span>
           </div>
@@ -749,60 +765,65 @@ export default function SubscriptionManagementModule({
           </div>
 
           {/* Razorpay Standard Checkout Card */}
-          <div className="rounded-2xl border border-cyan-500/40 bg-gradient-to-br from-[#0e1c33] to-[#0b1322] p-3.5 shadow-md space-y-2.5">
+          <div className="rounded-2xl border border-slate-200/90 dark:border-indigo-800/60 bg-white dark:bg-[#111736] p-4 shadow-[0_12px_34px_rgba(37,43,104,0.08)] space-y-3.5">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">
-                  <ShieldCheck size={16} />
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-300">
+                  <ShieldCheck size={18} />
                 </div>
                 <div>
-                  <p className="text-xs font-black text-white">Pay with Razorpay</p>
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-sm font-extrabold text-slate-950 dark:text-white">Pay with Razorpay</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     UPI, Cards, NetBanking • Instant auto-activation
                   </p>
                 </div>
               </div>
-              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[9px] font-bold text-emerald-300 whitespace-nowrap">
+              <span className="rounded-full bg-emerald-100 dark:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 whitespace-nowrap">
                 Instant
               </span>
             </div>
 
-            {/* Transparent Amount & Razorpay Fee/GST Breakdown */}
+            {/* Transparent Amount & Razorpay Fee/GST Breakdown — crisp white on deep navy */}
             {(() => {
               const totalPaise = Math.round(payableAmount * 100);
               const gatewayFeePaise = Math.round(totalPaise * 0.02);
               const feeGstPaise = Math.round(gatewayFeePaise * 0.18);
               const basePlanPaise = totalPaise - gatewayFeePaise - feeGstPaise;
               return (
-                <div className="rounded-xl border border-slate-800/80 bg-[#070d18] px-3 py-2.5 space-y-1.5 text-[11px]">
-                  <div className="flex items-center justify-between text-slate-300">
-                    <span>
+                <div
+                  className="keep-gradient keep-white rounded-2xl px-4 py-3.5 space-y-2 text-xs shadow-inner"
+                  style={{
+                    background: "linear-gradient(145deg, #0d1440 0%, #151f59 100%)",
+                  }}
+                >
+                  <div className="flex items-center justify-between text-indigo-100 keep-white">
+                    <span className="text-indigo-100 keep-white">
                       {currentPlanDef.name} ({billingCycle === "annual" ? "1 Year" : "30 Days"})
                     </span>
-                    <span className="font-mono font-semibold text-white">
+                    <span className="font-mono font-semibold text-white keep-white">
                       ₹{(basePlanPaise / 100).toFixed(2)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-slate-400">
-                    <span>Razorpay Gateway Fee (2%)</span>
-                    <span className="font-mono">
+                  <div className="flex items-center justify-between text-indigo-200/85 keep-white">
+                    <span className="text-indigo-200/85 keep-white">Razorpay Gateway Fee (2%)</span>
+                    <span className="font-mono text-indigo-100 keep-white">
                       ₹{(gatewayFeePaise / 100).toFixed(2)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-slate-400">
-                    <span>GST on Gateway Fee (18%)</span>
-                    <span className="font-mono">
+                  <div className="flex items-center justify-between text-indigo-200/85 keep-white">
+                    <span className="text-indigo-200/85 keep-white">GST on Gateway Fee (18%)</span>
+                    <span className="font-mono text-indigo-100 keep-white">
                       ₹{(feeGstPaise / 100).toFixed(2)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between border-t border-slate-800 pt-1.5 text-xs font-black">
-                    <span className="text-slate-200">
+                  <div className="flex items-center justify-between border-t border-white/15 pt-2.5 text-sm font-extrabold">
+                    <span className="text-white keep-white">
                       Total Payable{" "}
-                      <span className="text-[10px] font-semibold text-slate-400">
+                      <span className="text-[11px] font-medium text-indigo-200/80 keep-white">
                         (Incl. Fee &amp; GST)
                       </span>
                     </span>
-                    <span className="font-mono text-emerald-400">
+                    <span className="font-mono text-emerald-400 keep-white" style={{ color: "#34d399" }}>
                       ₹{(totalPaise / 100).toFixed(2)}
                     </span>
                   </div>
@@ -814,32 +835,32 @@ export default function SubscriptionManagementModule({
               type="button"
               onClick={handleRazorpayPayment}
               disabled={razorpayLoading}
-              className="w-full rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 py-2.5 text-xs font-black text-slate-950 shadow-md hover:brightness-110 active:scale-[0.99] transition disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
+              className="keep-gradient w-full rounded-full bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] py-3 text-sm font-bold text-white keep-white shadow-[0_10px_24px_rgba(79,70,229,0.32)] hover:brightness-110 active:scale-[0.99] transition disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
             >
               {razorpayLoading ? (
                 <>
-                  <RefreshCw size={14} className="animate-spin" />
-                  <span>Opening Razorpay Checkout...</span>
+                  <RefreshCw size={15} className="animate-spin text-white keep-white" />
+                  <span className="text-white keep-white">Opening Razorpay Checkout...</span>
                 </>
               ) : (
                 <>
-                  <CreditCard size={14} />
-                  <span>
-                    Pay ₹{payableAmount.toLocaleString()} Now ({billingCycle === "annual" ? "1 Year" : "30 Days"})
+                  <Lock size={15} className="text-white keep-white" />
+                  <span className="text-white keep-white">
+                    Pay ₹{payableAmount.toLocaleString()} Now ({billingCycle === "annual" ? "1 Year" : "30 Days"}) &rarr;
                   </span>
                 </>
               )}
             </button>
 
-            <div className="flex items-center justify-between pt-1 text-[10px] text-slate-400">
+            <div className="flex items-center justify-between pt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
               <span>Secured by Razorpay • Instant plan activation</span>
               <a
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-semibold transition"
+                className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 hover:underline font-semibold transition"
               >
-                <MessageSquare size={11} />
+                <MessageSquare size={12} />
                 <span>Support</span>
               </a>
             </div>
