@@ -7,8 +7,8 @@ import { STAFF_SESSION_COOKIE, verifyStaffSession } from "@/lib/staff-session";
 function buildCspHeader(nonce: string): string {
   const isProd = process.env.NODE_ENV === "production";
   const scriptSrc = isProd
-    ? `'self' 'nonce-${nonce}' 'strict-dynamic'`
-    : `'self' 'nonce-${nonce}' 'unsafe-eval' 'unsafe-inline'`;
+    ? `'self' 'nonce-${nonce}' 'strict-dynamic' https://checkout.razorpay.com`
+    : `'self' 'nonce-${nonce}' 'unsafe-eval' 'unsafe-inline' https://checkout.razorpay.com`;
 
   return [
     "default-src 'self'",
@@ -16,7 +16,8 @@ function buildCspHeader(nonce: string): string {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://wa.me",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://wa.me https://api.razorpay.com https://lumberjack.razorpay.com https://checkout.razorpay.com",
+    "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

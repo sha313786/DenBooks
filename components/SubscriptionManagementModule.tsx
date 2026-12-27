@@ -103,6 +103,11 @@ export default function SubscriptionManagementModule({
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [selectedInvoiceSubmission, setSelectedInvoiceSubmission] = useState<PaymentSubmission | null>(null);
 
+  // Razorpay Standard Checkout state
+  const [razorpayLoading, setRazorpayLoading] = useState(false);
+  const [razorpayError, setRazorpayError] = useState("");
+  const [razorpaySuccess, setRazorpaySuccess] = useState("");
+
   function loadData() {
     const sub = getCurrentTenantSubscription();
     setSubState(sub);
@@ -238,6 +243,161 @@ export default function SubscriptionManagementModule({
   // Instant switch disabled on client — must be verified by Super Admin or via UPI UTR
   async function handleInstantSwitchWithPin() {
     setInstantPinError("Direct PIN activation is disabled for security. Please submit your UPI UTR for verification.");
+  }
+
+  // Load Razorpay Standard Checkout script dynamically
+  function loadRazorpayScript(): Promise<boolean> {
+    return new Promise((resolve) => {
+      if (typeof window === "undefined") return resolve(false);
+      if ((window as any).Razorpay) return resolve(true);
+      const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+      if (existing) {
+        existing.addEventListener("load", () => resolve(true));
+        existing.addEventListener("error", () => resolve(false));
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  }
+
+  // Razorpay Standard Checkout flow
+  async function handleRazorpayPayment() {
+    setRazorpayError("");
+    setRazorpaySuccess("");
+
+    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+    if (!keyId) {
+      setRazorpayError("Razorpay Key ID is not configured. Please check environment variables.");
+      return;
+    }
+
+    const amountPaise = Math.round(payableAmount * 100);
+    if (amountPaise < 100) {
+      setRazorpayError("Invalid payable amount. Minimum payment is ₹1.");
+      return;
+    }
+
+    setRazorpayLoading(true);
+    try {
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded || !(window as any).Razorpay) {
+        throw new Error("Failed to load Razorpay Checkout. Please check your internet connection.");
+      }
+
+      // STEP 1: Create Order on Backend
+      const orderRes = await fetch("/api/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: amountPaise,
+          currency: "INR",
+          receipt: `db_${selectedTier}_${Date.now()}`.slice(0, 40),
+          plan: selectedTier,
+          billingCycle,
+          tenantId: subState?.id,
+        }),
+      });
+
+      const orderData = await orderRes.json().catch(() => ({}));
+      if (!orderRes.ok || !orderData?.order_id) {
+        throw new Error(orderData?.error || "Could not create payment order.");
+      }
+
+      // STEP 2: Open Razorpay Checkout Modal
+      const options = {
+        key: keyId,
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
+        name: superConfig.company_name || "DenBooks",
+        description: `${currentPlanDef.name} (${billingCycle === "annual" ? "Annual" : "Monthly"})`,
+        order_id: orderData.order_id,
+        prefill: {
+          name: ownerName || subState?.owner_name || "",
+          email: subState?.owner_email || "",
+          contact: phone || subState?.owner_phone || "",
+        },
+        notes: {
+          plan: selectedTier,
+          billing_cycle: billingCycle,
+          shop_name: shopName || subState?.shop_name || "",
+        },
+        theme: {
+          color: "#06b6d4",
+        },
+        modal: {
+          ondismiss: () => {
+            setRazorpayLoading(false);
+            setRazorpayError("Payment cancelled. No amount was deducted.");
+          },
+        },
+        handler: async (response: {
+          razorpay_payment_id: string;
+          razorpay_order_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            // STEP 3: Verify Signature on Backend
+            const verifyRes = await fetch("/api/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature,
+                plan: selectedTier,
+                billingCycle,
+                amount: payableAmount,
+              }),
+            });
+
+            const verifyData = await verifyRes.json().catch(() => ({}));
+            if (!verifyRes.ok || !verifyData?.success) {
+              throw new Error(verifyData?.error || "Payment signature verification failed.");
+            }
+
+            if (verifyData?.tenant) {
+              saveTenantSubscription(verifyData.tenant as TenantSubscription);
+              setSubState(verifyData.tenant as TenantSubscription);
+              onPlanChanged?.(verifyData.tenant as TenantSubscription);
+            } else if (subState) {
+              const updated = await extendTenantSubscription(subState.id, validityDays, selectedTier);
+              setSubState(updated);
+              onPlanChanged?.(updated);
+            }
+
+            setRazorpaySuccess(
+              verifyData?.message ||
+                `Payment successful! ${currentPlanDef.name} activated for +${validityDays} days.`
+            );
+            setRazorpayError("");
+            loadHistory();
+          } catch (verifyErr: any) {
+            setRazorpayError(
+              verifyErr?.message || "Payment verification failed. Contact support with your payment ID."
+            );
+          } finally {
+            setRazorpayLoading(false);
+          }
+        },
+      };
+
+      const rzp = new (window as any).Razorpay(options);
+      rzp.on("payment.failed", (resp: any) => {
+        setRazorpayLoading(false);
+        const reason =
+          resp?.error?.description || resp?.error?.reason || "Payment failed. Please try again.";
+        setRazorpayError(`Payment failed: ${reason}`);
+      });
+      rzp.open();
+    } catch (err: any) {
+      setRazorpayLoading(false);
+      setRazorpayError(err?.message || "Unable to initiate Razorpay payment.");
+    }
   }
 
   // Manual UTR Submission
@@ -393,7 +553,31 @@ export default function SubscriptionManagementModule({
         </div>
       </div>
 
-      {/* Success Notification Alert */}
+      {/* Success / Error Notification Alerts */}
+      {razorpaySuccess && (
+        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-300 animate-fadeIn">
+          <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />
+          <span className="font-semibold">{razorpaySuccess}</span>
+        </div>
+      )}
+
+      {razorpayError && (
+        <div className="flex items-center justify-between gap-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300 animate-fadeIn">
+          <div className="flex items-center gap-2">
+            <AlertCircle size={16} className="shrink-0 text-rose-400" />
+            <span className="font-semibold">{razorpayError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRazorpayError("")}
+            className="text-rose-300 hover:text-white cursor-pointer"
+            aria-label="Dismiss payment error"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
       {utrSuccessMsg && (
         <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-300 animate-fadeIn">
           <CheckCircle2 size={16} className="shrink-0 text-emerald-400" />
@@ -552,16 +736,63 @@ export default function SubscriptionManagementModule({
           </div>
         </div>
 
-        {/* RIGHT COLUMN (5 COLS): Direct UPI QR & UTR Submission Station */}
+        {/* RIGHT COLUMN (5 COLS): Razorpay Instant Checkout + Direct UPI QR & UTR */}
         <div className="xl:col-span-5 space-y-3">
           <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
             <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-              <QrCode size={14} className="text-cyan-400" />
-              <span>2. UPI Payment & Activation:</span>
+              <Zap size={14} className="text-cyan-400" />
+              <span>2. Instant Online Payment:</span>
             </h3>
             <span className="font-mono text-xs font-black text-emerald-400">
               ₹{payableAmount.toLocaleString()}
             </span>
+          </div>
+
+          {/* Razorpay Standard Checkout Card */}
+          <div className="rounded-2xl border border-cyan-500/40 bg-gradient-to-br from-[#0e1c33] to-[#0b1322] p-3.5 shadow-md space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">
+                  <ShieldCheck size={16} />
+                </div>
+                <div>
+                  <p className="text-xs font-black text-white">Pay with Razorpay</p>
+                  <p className="text-[10px] text-slate-400">
+                    UPI, Cards, NetBanking • Instant auto-activation
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[9px] font-bold text-emerald-300 whitespace-nowrap">
+                Instant
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleRazorpayPayment}
+              disabled={razorpayLoading}
+              className="w-full rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 py-2.5 text-xs font-black text-slate-950 shadow-md hover:brightness-110 active:scale-[0.99] transition disabled:opacity-60 cursor-pointer flex items-center justify-center gap-2"
+            >
+              {razorpayLoading ? (
+                <>
+                  <RefreshCw size={14} className="animate-spin" />
+                  <span>Opening Razorpay Checkout...</span>
+                </>
+              ) : (
+                <>
+                  <CreditCard size={14} />
+                  <span>
+                    Pay ₹{payableAmount.toLocaleString()} Now ({billingCycle === "annual" ? "1 Year" : "30 Days"})
+                  </span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 text-[10px] text-slate-500 uppercase tracking-wider px-1">
+            <span className="flex-1 h-px bg-slate-800" />
+            <span>Or Pay Manually via Direct UPI (0% Fee)</span>
+            <span className="flex-1 h-px bg-slate-800" />
           </div>
 
           {/* Direct UPI Box */}
