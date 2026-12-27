@@ -184,6 +184,9 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
   // Staff Attendance State
   const [todayAttendance, setTodayAttendance] = useState<StaffAttendanceRecord | null>(null);
   const [attendanceRecords, setAttendanceRecords] = useState<StaffAttendanceRecord[]>([]);
+  const [attendanceLoaded, setAttendanceLoaded] = useState(false);
+  const [clockingIn, setClockingIn] = useState(false);
+  const [clockInError, setClockInError] = useState("");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -391,8 +394,10 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
         ? Promise.all([
             getTodayAttendanceRecord(empId, today).then(setTodayAttendance),
             getDailyAttendance(today).then(setAttendanceRecords),
-          ]).catch((attErr) => console.warn("Attendance load error:", attErr))
-        : Promise.resolve();
+          ])
+            .catch((attErr) => console.warn("Attendance load error:", attErr))
+            .finally(() => setAttendanceLoaded(true))
+        : Promise.resolve().then(() => setAttendanceLoaded(true));
 
       await Promise.all([txTask, reqTask, walletTask, tokenTask, attTask]);
     } catch (e) {
@@ -447,14 +452,19 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
   async function handlePunchIn() {
     if (!session) return;
+    setClockingIn(true);
+    setClockInError("");
     try {
       const rec = await punchInStaff(session.employeeId, session.employeeName, session.role);
       setTodayAttendance(rec);
       const today = getTodayDateString();
       const dailyAtt = await getDailyAttendance(today);
       setAttendanceRecords(dailyAtt);
-    } catch (e) {
+    } catch (e: any) {
       console.error("Punch in error:", e);
+      setClockInError(e?.message || "Unable to clock in right now. Please try again.");
+    } finally {
+      setClockingIn(false);
     }
   }
 
@@ -5234,6 +5244,84 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
           </div>
         </div>
       )}
+
+      {/* Mandatory Clock-In Gate Modal for Staff */}
+      {session &&
+        attendanceLoaded &&
+        session.employeeId !== "emp-admin-owner" &&
+        normalizeRole(session.role) !== "Business Owner" &&
+        !todayAttendance?.punch_in && (
+          <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[#090d16]/75 backdrop-blur-md p-4">
+            <div className="w-full max-w-md rounded-3xl border border-white/80 dark:border-indigo-800/70 bg-white dark:bg-[#111736] p-6 sm:p-8 shadow-2xl text-center space-y-5">
+              <div
+                className="keep-gradient keep-white mx-auto flex h-16 w-16 items-center justify-center rounded-2xl shadow-lg shadow-indigo-500/30"
+                style={{ background: "linear-gradient(135deg, #5b3ff5 0%, #3b82f6 100%)", color: "#ffffff" }}
+              >
+                <UserCheck size={30} />
+              </div>
+
+              <div className="space-y-1.5">
+                <h2 className="text-xl font-extrabold tracking-tight text-slate-950 dark:text-white">
+                  Clock In Required
+                </h2>
+                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  Hi <span className="font-bold text-slate-900 dark:text-white">{session.employeeName}</span> ({session.role}), please clock in to start your shift at{" "}
+                  <span className="font-bold text-[#4f46e5] dark:text-indigo-300">{centerProfile.name}</span> before accessing the counter desk.
+                </p>
+              </div>
+
+              <div className="flex items-center justify-center gap-2 rounded-xl border border-indigo-100 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/50 px-3 py-2 text-xs font-semibold text-[#4f46e5] dark:text-indigo-200">
+                <Calendar size={14} />
+                <span>
+                  {new Date().toLocaleDateString("en-IN", {
+                    weekday: "short",
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </span>
+              </div>
+
+              {clockInError && (
+                <div className="flex items-center justify-center gap-2 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-2.5 text-xs text-rose-700 dark:text-rose-300">
+                  <AlertCircle size={14} className="shrink-0" />
+                  <span>{clockInError}</span>
+                </div>
+              )}
+
+              <div className="space-y-2.5 pt-1">
+                <button
+                  type="button"
+                  disabled={clockingIn}
+                  onClick={handlePunchIn}
+                  className="keep-gradient keep-white w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-extrabold shadow-lg shadow-indigo-500/25 hover:brightness-110 transition disabled:opacity-60 cursor-pointer"
+                  style={{ background: "linear-gradient(135deg, #5b3ff5 0%, #3b82f6 100%)", color: "#ffffff" }}
+                >
+                  {clockingIn ? (
+                    <>
+                      <RefreshCw size={16} className="animate-spin" />
+                      <span>Clocking In...</span>
+                    </>
+                  ) : (
+                    <>
+                      <UserCheck size={16} />
+                      <span>Clock In &amp; Start Shift</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-indigo-800/60 bg-slate-50 dark:bg-indigo-950/40 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-indigo-900/50 transition cursor-pointer"
+                >
+                  <LogOut size={13} />
+                  <span>Switch Account / Logout</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
     </div>
   );
 }
