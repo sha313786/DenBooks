@@ -116,6 +116,8 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
 
   // Settings Modal State
   const [showSettings, setShowSettings] = useState(false);
+  const [showSupportModal, setShowSupportModal] = useState(false);
+  const [copiedSupportEmail, setCopiedSupportEmail] = useState(false);
   const [settingsTab, setSettingsTab] = useState<"profile" | "staff" | "attendance" | "wallets" | "services" | "plugins">("profile");
   const [servicesList, setServicesList] = useState<ServiceChargeItem[]>([]);
   const [newSvcName, setNewSvcName] = useState("");
@@ -870,13 +872,14 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
               <Settings size={16} className="shrink-0 text-indigo-200 keep-white" />
               <span className="text-white keep-white">Settings</span>
             </button>
-            <Link
-              href="/faq"
-              className="flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13px] font-medium text-indigo-100/80 keep-white hover:bg-white/10 hover:text-white transition"
+            <button
+              type="button"
+              onClick={() => setShowSupportModal(true)}
+              className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13px] font-medium text-indigo-100/80 keep-white hover:bg-white/10 hover:text-white transition cursor-pointer"
             >
               <MessageSquare size={16} className="shrink-0 text-indigo-200 keep-white" />
               <span className="text-white keep-white">Help &amp; Support</span>
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -2413,6 +2416,120 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                   <span>Sign Out</span>
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* HELP & SUPPORT MODAL (Contact Options Inside Dashboard) */}
+      {showSupportModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          onClick={() => setShowSupportModal(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-indigo-900/60 bg-white dark:bg-[#111736] p-6 shadow-2xl space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="keep-gradient flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5b3ff5] to-[#2f6bff] text-white keep-white shadow-md">
+                  <MessageSquare size={18} className="text-white keep-white" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-950 dark:text-white">
+                    Help &amp; Support
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Reach the DenBooks team directly
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSupportModal(false)}
+                className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-indigo-950 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
+                aria-label="Close support modal"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {/* WhatsApp Contact */}
+              <a
+                href={
+                  superConfig.whatsapp_number
+                    ? `https://wa.me/${superConfig.whatsapp_number.replace(/\D/g, "")}?text=${encodeURIComponent(
+                        `Hello DenBooks Support, I need help with my center (${shopName || "My Center"}).`
+                      )}`
+                    : `https://wa.me/?text=${encodeURIComponent(
+                        `Hello DenBooks Support, I need help with my center (${shopName || "My Center"}).`
+                      )}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 px-4 py-3.5 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white keep-white">
+                    <Phone size={16} className="text-white keep-white" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold">WhatsApp Support</p>
+                    <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                      {superConfig.whatsapp_number || "Chat with our team"}
+                    </p>
+                  </div>
+                </div>
+                <ExternalLink size={15} className="shrink-0 text-emerald-700 dark:text-emerald-300" />
+              </a>
+
+              {/* Email Contact */}
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 px-4 py-3.5">
+                <a
+                  href={`mailto:${superConfig.support_email || "support@denbooks.in"}?subject=${encodeURIComponent(
+                    `DenBooks Support — ${shopName || "Center"}`
+                  )}`}
+                  className="flex items-center gap-3 min-w-0"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white keep-white">
+                    <MessageSquare size={16} className="text-white keep-white" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white">Email Support</p>
+                    <p className="text-xs text-indigo-700 dark:text-indigo-300 truncate">
+                      {superConfig.support_email || "support@denbooks.in"}
+                    </p>
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(superConfig.support_email || "support@denbooks.in");
+                    setCopiedSupportEmail(true);
+                    setTimeout(() => setCopiedSupportEmail(false), 2000);
+                  }}
+                  className="shrink-0 rounded-lg border border-indigo-200 dark:border-indigo-700 bg-white dark:bg-indigo-950 px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-200 hover:bg-indigo-100 transition cursor-pointer"
+                >
+                  {copiedSupportEmail ? "Copied!" : "Copy"}
+                </button>
+              </div>
+
+              {/* Setup Guide / FAQ (opens in new tab) */}
+              <a
+                href="/faq"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between rounded-2xl border border-slate-200 dark:border-indigo-900/60 bg-slate-50 dark:bg-indigo-950/30 px-4 py-3 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-300 transition"
+              >
+                <span>Open Setup Guide &amp; FAQ</span>
+                <ExternalLink size={14} className="text-slate-400" />
+              </a>
+            </div>
+
+            <div className="rounded-xl bg-slate-50 dark:bg-indigo-950/50 border border-slate-200/80 dark:border-indigo-900/50 px-3.5 py-2.5 text-[11px] text-slate-600 dark:text-slate-300">
+              Center: <strong className="text-slate-900 dark:text-white">{shopName || "DenBooks"}</strong>
+              {phone && <> · Ph: <span className="font-mono">{phone}</span></>}
             </div>
           </div>
         </div>

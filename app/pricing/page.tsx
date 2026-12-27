@@ -12,6 +12,8 @@ const PLANS = [
     monthly: 199,
     annual: 1499,
     featured: false,
+    cardTint: "from-white to-[#f0f7ff] border-blue-200/90 dark:from-[#111736] dark:to-[#0f1d3a] dark:border-indigo-900/60",
+    checkColor: "text-blue-600 dark:text-sky-400",
     features: [
       "1 Owner + 1 Staff PIN Login",
       "Multi-item Billing & Daybook",
@@ -27,6 +29,8 @@ const PLANS = [
     monthly: 349,
     annual: 2499,
     featured: true,
+    cardTint: "from-[#ecfdf5] to-[#dcfce7] border-emerald-400 ring-2 ring-emerald-500/20 dark:from-[#0f2d28] dark:to-[#0b201d] dark:border-emerald-400",
+    checkColor: "text-emerald-600 dark:text-emerald-400",
     features: [
       "Everything in Single Counter",
       "Up to 5 Staff PIN Logins",
@@ -44,6 +48,8 @@ const PLANS = [
     monthly: 699,
     annual: 4999,
     featured: false,
+    cardTint: "from-white to-[#f5f3ff] border-violet-200/90 dark:from-[#111736] dark:to-[#181336] dark:border-indigo-900/60",
+    checkColor: "text-violet-600 dark:text-violet-400",
     features: [
       "Everything in Pro Center",
       "Unlimited Staff Operators",
@@ -60,83 +66,80 @@ export default function PricingPage() {
 
   return (
     <MarketingShell>
-      <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 lg:py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 pb-8">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+      <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10 lg:py-14">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 pb-8">
+          <div className="space-y-2.5">
+            <span className="inline-flex items-center rounded-full border border-indigo-200 dark:border-indigo-700/60 bg-white dark:bg-indigo-950/60 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#5b3ff5] dark:text-indigo-300 shadow-2xs">
               Pricing Plans
-            </p>
-            <h1 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white">
               Simple, Transparent Pricing
             </h1>
-            <p className="mt-2 text-sm text-slate-600 dark:text-zinc-400">
-              Every plan starts with a 14-day free trial. Direct UPI payments carry 0% gateway markup.
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+              Every plan starts with a 14-day free trial. Activate instantly via Razorpay (UPI, Cards, NetBanking).
             </p>
           </div>
 
-          <div className="inline-flex rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1 self-start">
+          <div className="inline-flex rounded-full border border-slate-200 dark:border-indigo-800/70 bg-white dark:bg-[#111736] p-1 self-start shadow-xs">
             <button
               type="button"
               onClick={() => setBillingCycle("monthly")}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              className={`keep-gradient rounded-full px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
                 billingCycle === "monthly"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 dark:text-zinc-400"
+                  ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] text-white keep-white shadow-sm"
+                  : "text-slate-600 dark:text-slate-300"
               }`}
             >
-              Monthly
+              <span className={billingCycle === "monthly" ? "text-white keep-white" : ""}>Monthly</span>
             </button>
             <button
               type="button"
               onClick={() => setBillingCycle("annual")}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              className={`keep-gradient rounded-full px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
                 billingCycle === "annual"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-600 dark:text-zinc-400"
+                  ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] text-white keep-white shadow-sm"
+                  : "text-slate-600 dark:text-slate-300"
               }`}
             >
-              Annual (Save ~37%)
+              <span className={billingCycle === "annual" ? "text-white keep-white" : ""}>Annual (Save up to 40%)</span>
             </button>
           </div>
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-6 lg:grid-cols-3">
           {PLANS.map((plan) => {
             const price = billingCycle === "monthly" ? plan.monthly : plan.annual;
             const period = billingCycle === "monthly" ? "/month" : "/year";
             return (
               <div
                 key={plan.name}
-                className={`rounded-xl border p-6 flex flex-col justify-between bg-white dark:bg-zinc-900 shadow-2xs ${
-                  plan.featured
-                    ? "border-indigo-600 dark:border-indigo-500 ring-1 ring-indigo-600/20"
-                    : "border-slate-200 dark:border-zinc-800"
-                }`}
+                className={`keep-gradient relative rounded-3xl border bg-gradient-to-b ${plan.cardTint} p-6 flex flex-col justify-between shadow-[0_12px_34px_rgba(37,43,104,0.08)] dark:shadow-[0_12px_34px_rgba(0,0,0,0.35)] hover:-translate-y-0.5 transition`}
               >
+                {plan.featured && (
+                  <span className="keep-gradient absolute -top-3 left-6 rounded-full bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white keep-white shadow-sm">
+                    Most Popular
+                  </span>
+                )}
                 <div>
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                      {plan.name}
-                    </h2>
-                    {plan.featured && (
-                      <span className="rounded-md bg-indigo-50 dark:bg-zinc-800 border border-indigo-200 dark:border-zinc-700 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
-                        Most Popular
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">{plan.desc}</p>
+                  <h2 className="text-lg font-extrabold text-slate-950 dark:text-white">
+                    {plan.name}
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{plan.desc}</p>
 
                   <div className="mt-5 flex items-baseline gap-1">
-                    <span className="font-mono text-3xl font-bold text-slate-900 dark:text-white">
+                    <span className="font-mono text-3xl font-extrabold text-slate-950 dark:text-white">
                       ₹{price.toLocaleString("en-IN")}
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-zinc-400">{period}</span>
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{period}</span>
                   </div>
+                  <p className="mt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    Incl. gateway fee &amp; GST
+                  </p>
 
-                  <ul className="mt-6 space-y-2.5 text-xs text-slate-700 dark:text-zinc-300">
+                  <ul className="mt-6 space-y-2.5 text-xs text-slate-700 dark:text-slate-200 font-medium border-t border-slate-900/10 dark:border-white/10 pt-5">
                     {plan.features.map((f) => (
                       <li key={f} className="flex items-center gap-2">
-                        <Check size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <Check size={14} className={`${plan.checkColor} shrink-0`} />
                         <span>{f}</span>
                       </li>
                     ))}
@@ -145,25 +148,27 @@ export default function PricingPage() {
 
                 <Link
                   href="/signup"
-                  className={`mt-7 block w-full rounded-lg py-2.5 text-center text-xs font-semibold transition ${
+                  className={`keep-gradient mt-7 block w-full rounded-full py-2.5 text-center text-xs font-bold transition ${
                     plan.featured
-                      ? "bg-indigo-600 hover:bg-indigo-700 !text-white"
-                      : "border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 text-slate-800 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-700"
+                      ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] text-white keep-white shadow-[0_8px_20px_rgba(79,70,229,0.28)] hover:brightness-110"
+                      : "border border-slate-300 dark:border-indigo-700 bg-white dark:bg-indigo-950/60 text-slate-900 dark:text-white hover:border-indigo-400"
                   }`}
                 >
-                  Start 14-Day Free Trial
+                  <span className={plan.featured ? "text-white keep-white" : ""}>
+                    Start 14-Day Free Trial
+                  </span>
                 </Link>
               </div>
             );
           })}
         </div>
 
-        <div className="mt-10 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 flex items-center gap-3 text-xs text-slate-600 dark:text-zinc-300">
+        <div className="mt-10 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-white dark:bg-[#111736] p-5 flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300 shadow-sm">
           <ShieldCheck size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>
             Already have a center account?{" "}
-            <Link href="/subscription" className="font-semibold text-indigo-600 dark:text-indigo-400 underline">
-              Renew or submit UTR here
+            <Link href="/dashboard/subscription" className="font-bold text-[#5b3ff5] dark:text-indigo-300 underline">
+              Renew or upgrade instantly with Razorpay
             </Link>
             .
           </span>
