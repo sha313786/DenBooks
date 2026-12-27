@@ -2240,10 +2240,343 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
   }
 
   return (
-    <div className="min-h-screen bg-[#f2f4fc] dark:bg-[#0b1026] text-slate-900 dark:text-slate-100 flex flex-col font-sans">
-      {/* 1. Counter Top Navigation Bar */}
+    <div className="min-h-screen bg-[#f2f4fc] dark:bg-[#0b1026] text-slate-900 dark:text-slate-100 flex font-sans">
+      {/* ===== DESKTOP DEEP NAVY SIDEBAR (Matches Admin Dashboard) ===== */}
+      <aside
+        className="keep-gradient keep-white hidden lg:flex w-60 shrink-0 flex-col justify-between sticky top-0 h-screen px-4 py-5 text-white overflow-y-auto border-r border-indigo-950/60"
+        style={{
+          background: "linear-gradient(180deg, #0d1440 0%, #11194f 60%, #182369 100%)",
+        }}
+      >
+        <div className="space-y-6">
+          {/* Center Brand */}
+          <Link href="/staff" className="flex flex-col items-center text-center gap-2 pt-1 group">
+            <img
+              src="/navbar-logo.png"
+              alt="DenBooks Logo"
+              className="h-12 w-12 rounded-2xl object-cover ring-2 ring-white/20 shadow-lg group-hover:scale-105 transition"
+            />
+            <div>
+              <p className="keep-white text-sm font-extrabold tracking-wide uppercase" style={{ color: "#ffffff" }}>
+                {centerProfile.name && centerProfile.name !== "DenBooks Counter Desk"
+                  ? centerProfile.name
+                  : "DenBooks Front Desk"}
+              </p>
+              <p className="keep-white text-[11px] font-medium mt-0.5" style={{ color: "rgba(199, 210, 254, 0.85)" }}>
+                Staff Counter Desk
+                {centerProfile.centerCode ? ` · ${centerProfile.centerCode}` : ""}
+              </p>
+            </div>
+            {todayAttendance && todayAttendance.punch_in && !todayAttendance.punch_out ? (
+              <span className="keep-gradient keep-white rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-0.5 text-[10px] font-bold" style={{ color: "#6ee7b7" }}>
+                🟢 Active Shift
+              </span>
+            ) : todayAttendance && todayAttendance.punch_out ? (
+              <span className="keep-gradient keep-white rounded-full bg-white/10 border border-white/20 px-2.5 py-0.5 text-[10px] font-bold" style={{ color: "#e2e8f0" }}>
+                🏁 Shift Ended
+              </span>
+            ) : (
+              <span className="keep-gradient keep-white rounded-full bg-amber-500/20 border border-amber-400/40 px-2.5 py-0.5 text-[10px] font-bold" style={{ color: "#fde68a" }}>
+                ⏳ Not Clocked In
+              </span>
+            )}
+          </Link>
+
+          {/* Primary Sidebar Nav */}
+          <nav className="space-y-1.5">
+            {plugins.queueTokens && (
+              <Link
+                href="/staff/tokens"
+                className={`keep-gradient keep-white flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] font-semibold transition ${
+                  activeTab === "tokens"
+                    ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] shadow-[0_8px_20px_rgba(79,70,229,0.4)]"
+                    : "hover:bg-white/10"
+                }`}
+                style={{ color: activeTab === "tokens" ? "#ffffff" : "rgba(224, 231, 255, 0.88)" }}
+              >
+                <span className="flex items-center gap-3">
+                  <Ticket size={16} className="shrink-0" />
+                  <span>Queue Tokens</span>
+                </span>
+                {queueStats.waitingCount > 0 && (
+                  <span className="keep-gradient keep-white rounded-full bg-pink-500 px-1.5 py-0.5 text-[10px] font-black" style={{ color: "#ffffff" }}>
+                    {queueStats.waitingCount}
+                  </span>
+                )}
+              </Link>
+            )}
+
+            {plugins.receptionIntake && (
+              <Link
+                href="/staff/reception"
+                className={`keep-gradient keep-white flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold transition ${
+                  activeTab === "reception"
+                    ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] shadow-[0_8px_20px_rgba(79,70,229,0.4)]"
+                    : "hover:bg-white/10"
+                }`}
+                style={{ color: activeTab === "reception" ? "#ffffff" : "rgba(224, 231, 255, 0.88)" }}
+              >
+                <Sparkles size={16} className="shrink-0" />
+                <span>Reception Intake</span>
+              </Link>
+            )}
+
+            <Link
+              href="/staff/invoices"
+              className={`keep-gradient keep-white flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] font-semibold transition ${
+                activeTab === "invoices"
+                  ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] shadow-[0_8px_20px_rgba(79,70,229,0.4)]"
+                  : "hover:bg-white/10"
+              }`}
+              style={{ color: activeTab === "invoices" ? "#ffffff" : "rgba(224, 231, 255, 0.88)" }}
+            >
+              <span className="flex items-center gap-3">
+                <Receipt size={16} className="shrink-0" />
+                <span>Invoices &amp; Bills</span>
+              </span>
+              <span className="keep-gradient keep-white rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-bold" style={{ color: "#ffffff" }}>
+                {transactions.length}
+              </span>
+            </Link>
+
+            {plugins.citizenRequests && (
+              <Link
+                href="/staff/requests"
+                className={`keep-gradient keep-white flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] font-semibold transition ${
+                  activeTab === "requests"
+                    ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] shadow-[0_8px_20px_rgba(79,70,229,0.4)]"
+                    : "hover:bg-white/10"
+                }`}
+                style={{ color: activeTab === "requests" ? "#ffffff" : "rgba(224, 231, 255, 0.88)" }}
+              >
+                <span className="flex items-center gap-3">
+                  <FileText size={16} className="shrink-0" />
+                  <span>Citizen Requests</span>
+                </span>
+                <span className="keep-gradient keep-white rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-bold" style={{ color: "#ffffff" }}>
+                  {requests.length}
+                </span>
+              </Link>
+            )}
+
+            <Link
+              href="/staff/khata"
+              className={`keep-gradient keep-white flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] font-semibold transition ${
+                activeTab === "khata"
+                  ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] shadow-[0_8px_20px_rgba(79,70,229,0.4)]"
+                  : "hover:bg-white/10"
+              }`}
+              style={{ color: activeTab === "khata" ? "#ffffff" : "rgba(224, 231, 255, 0.88)" }}
+            >
+              <span className="flex items-center gap-3">
+                <Clock size={16} className="shrink-0" />
+                <span>Customer Khata</span>
+              </span>
+              {khataList.length > 0 && (
+                <span className="keep-gradient keep-white rounded-full bg-amber-400/25 border border-amber-300/40 px-1.5 py-0.5 text-[10px] font-bold" style={{ color: "#fde68a" }}>
+                  {khataList.length}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              href="/staff/drawer"
+              className={`keep-gradient keep-white flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold transition ${
+                activeTab === "drawer"
+                  ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] shadow-[0_8px_20px_rgba(79,70,229,0.4)]"
+                  : "hover:bg-white/10"
+              }`}
+              style={{ color: activeTab === "drawer" ? "#ffffff" : "rgba(224, 231, 255, 0.88)" }}
+            >
+              <Banknote size={16} className="shrink-0" />
+              <span>Shift Drawer</span>
+            </Link>
+
+            <Link
+              href="/staff/attendance"
+              className={`keep-gradient keep-white flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] font-semibold transition ${
+                activeTab === "attendance"
+                  ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] shadow-[0_8px_20px_rgba(79,70,229,0.4)]"
+                  : "hover:bg-white/10"
+              }`}
+              style={{ color: activeTab === "attendance" ? "#ffffff" : "rgba(224, 231, 255, 0.88)" }}
+            >
+              <span className="flex items-center gap-3">
+                <UserCheck size={16} className="shrink-0" />
+                <span>Attendance</span>
+              </span>
+              {todayAttendance && (
+                <span className="keep-gradient keep-white rounded-full bg-emerald-500/25 border border-emerald-400/40 px-1.5 py-0.5 text-[10px] font-bold" style={{ color: "#6ee7b7" }}>
+                  {todayAttendance.punch_out ? "Done" : "In"}
+                </span>
+              )}
+            </Link>
+          </nav>
+
+          {/* Secondary Actions */}
+          {(normalizeRole(session?.role ?? "") === "Business Owner" || session?.employeeId === "emp-admin-owner") && (
+            <div className="pt-4 border-t border-white/10 space-y-1.5">
+              <Link
+                href="/dashboard"
+                className="keep-gradient keep-white w-full flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13px] font-semibold hover:bg-white/10 transition"
+                style={{ color: "#c7d2fe" }}
+              >
+                <span>&larr; Admin Suite</span>
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Bottom Operator Card */}
+        <div className="mt-6 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-sm p-3.5 space-y-3">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="keep-gradient keep-white flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-bold text-xs"
+              style={{ background: "linear-gradient(135deg, #6d4aff 0%, #3b82f6 100%)", color: "#ffffff" }}
+            >
+              {session?.employeeName.charAt(0) || "S"}
+            </div>
+            <div className="min-w-0 text-left">
+              <div className="keep-white text-xs font-bold leading-tight truncate" style={{ color: "#ffffff" }}>
+                {session?.employeeName}
+              </div>
+              <div className="keep-white text-[10px] font-medium leading-tight truncate" style={{ color: "#c7d2fe" }}>
+                {session?.role}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            {todayAttendance && todayAttendance.punch_in && !todayAttendance.punch_out ? (
+              <button
+                type="button"
+                onClick={handlePunchOut}
+                className="keep-gradient keep-white w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 py-1.5 text-[11px] font-bold transition cursor-pointer"
+                style={{ color: "#6ee7b7" }}
+              >
+                <Clock3 size={12} />
+                <span>In: {todayAttendance.punch_in} · Clock Out</span>
+              </button>
+            ) : !todayAttendance?.punch_out ? (
+              <button
+                type="button"
+                onClick={handlePunchIn}
+                className="keep-gradient keep-white w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 py-1.5 text-[11px] font-bold transition cursor-pointer"
+                style={{ color: "#6ee7b7" }}
+              >
+                <UserCheck size={12} />
+                <span>Clock In</span>
+              </button>
+            ) : (
+              <div className="keep-white text-center text-[10px] font-medium py-1" style={{ color: "rgba(226, 232, 240, 0.8)" }}>
+                🏁 Shift Done ({todayAttendance.punch_in} – {todayAttendance.punch_out})
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="keep-gradient keep-white w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-500/20 hover:bg-rose-500/30 py-1.5 text-[11px] font-bold transition cursor-pointer"
+              style={{ color: "#fecdd3" }}
+            >
+              <LogOut size={12} />
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* ===== RIGHT COLUMN: HEADER + MAIN CONTENT ===== */}
+      <div className="flex-1 min-w-0 flex flex-col">
+      {/* Desktop Slim Utility Bar (No Horizontal Tabs) */}
+      <div className="hidden lg:flex items-center justify-between gap-3 border-b border-slate-200/80 dark:border-indigo-900/50 bg-white/95 dark:bg-[#111736]/95 backdrop-blur-md px-6 py-2.5 sticky top-0 z-40 shadow-[0_2px_12px_rgba(37,43,104,0.05)]">
+        <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+          <span className="capitalize">
+            {activeTab === "tokens"
+              ? "Queue Tokens"
+              : activeTab === "reception"
+              ? "Reception Intake"
+              : activeTab === "invoices"
+              ? "Invoices & Bills"
+              : activeTab === "requests"
+              ? "Citizen Requests"
+              : activeTab === "khata"
+              ? "Customer Khata"
+              : activeTab === "drawer"
+              ? "Shift Drawer"
+              : "Attendance"}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {plugins.queueTokens && isReceptionistOrAdmin && (activeTab === "tokens" || activeTab === "reception") && (
+            <button
+              type="button"
+              onClick={() => {
+                setTokCustName("");
+                setTokCustPhone("");
+                setTokService("Aadhaar / Citizen Services");
+                setTokPriority("Normal");
+                setTokCounter("Counter 1");
+                setTokNotes("");
+                setShowTokenModal(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-pink-300 dark:border-pink-500/30 bg-pink-50 dark:bg-pink-500/10 px-3 py-1.5 text-xs font-bold text-pink-700 dark:text-pink-300 hover:bg-pink-100 dark:hover:bg-pink-500/20 transition shadow-sm"
+            >
+              <Ticket size={13} />
+              <span>Issue Token</span>
+            </button>
+          )}
+
+          {plugins.citizenRequests && isReceptionistOrAdmin && (activeTab === "requests" || activeTab === "reception") && (
+            <button
+              type="button"
+              onClick={() => setShowRequestModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-indigo-800/70 bg-slate-50 dark:bg-indigo-950/60 px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-indigo-900/60 transition shadow-sm"
+            >
+              <Plus size={13} />
+              <span>New Request</span>
+            </button>
+          )}
+
+          {(!session?.permissions || session?.permissions.canRecordExpense !== false) &&
+            (activeTab === "invoices" || activeTab === "drawer") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setExpTitle("");
+                  setExpAmount("");
+                  setExpDesc("");
+                  setExpCategory("Paper & Stationery");
+                  setExpMethod("Cash");
+                  setShowExpenseModal(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 dark:border-red-500/40 bg-rose-50 dark:bg-red-500/10 px-3 py-1.5 text-xs font-bold text-rose-700 dark:text-red-300 hover:bg-rose-100 dark:hover:bg-red-500/20 transition shadow-sm"
+              >
+                <ArrowDownRight size={13} />
+                <span>Add Expense</span>
+              </button>
+            )}
+
+          {(activeTab === "invoices" || activeTab === "khata") && (
+            <button
+              type="button"
+              onClick={openInvoiceModalDialog}
+              className="keep-gradient keep-white inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-extrabold hover:brightness-110 transition shadow-md shadow-indigo-500/25"
+              style={{ background: "linear-gradient(135deg, #5b3ff5 0%, #3b82f6 100%)", color: "#ffffff" }}
+            >
+              <Receipt size={14} />
+              <span>Add Invoice</span>
+            </button>
+          )}
+
+          <ThemeToggle />
+        </div>
+      </div>
+
+      {/* 1. Mobile-Only Top Navigation Bar */}
       <header
-        className="keep-gradient keep-white sticky top-0 z-40 border-b border-indigo-900/40 px-4 md:px-6 py-2.5 shadow-md shadow-indigo-950/15"
+        className="lg:hidden keep-gradient keep-white sticky top-0 z-40 border-b border-indigo-900/40 px-4 md:px-6 py-2.5 shadow-md shadow-indigo-950/15"
         style={{ background: "linear-gradient(135deg, #0d1440 0%, #182369 100%)" }}
       >
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
@@ -2361,8 +2694,8 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
       {/* 2. Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-4">
-        {/* Modern Segmented Front Desk Navigation Bar */}
-        <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-2.5 shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
+        {/* Mobile-Only Segmented Front Desk Navigation Bar (Desktop uses Left Sidebar) */}
+        <div className="lg:hidden flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-2.5 shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
           {/* Module Tabs */}
           <div className="flex flex-wrap items-center gap-1 p-0.5 rounded-xl bg-[#f4f6fc] dark:bg-[#0b1026]/80 border border-slate-200/70 dark:border-indigo-900/50">
             {plugins.queueTokens && (
@@ -4031,6 +4364,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
           </div>
         )}
       </main>
+      </div>
 
       {/* 2.5 RECORD SHOP EXPENSE MODAL */}
       {showExpenseModal && (
