@@ -78,6 +78,7 @@ export async function POST(req: Request) {
         order_id: order.id,
         amount: order.amount,
         currency: order.currency,
+        key_id: keyId,
       },
       { status: 200, headers: NO_STORE }
     );

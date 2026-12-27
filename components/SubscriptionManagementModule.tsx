@@ -270,11 +270,7 @@ export default function SubscriptionManagementModule({
     setRazorpayError("");
     setRazorpaySuccess("");
 
-    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
-    if (!keyId) {
-      setRazorpayError("Razorpay Key ID is not configured. Please check environment variables.");
-      return;
-    }
+    const fallbackKeyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
 
     const amountPaise = Math.round(payableAmount * 100);
     if (amountPaise < 100) {
@@ -308,9 +304,13 @@ export default function SubscriptionManagementModule({
         throw new Error(orderData?.error || "Could not create payment order.");
       }
 
-      // STEP 2: Open Razorpay Checkout Modal
+      // STEP 2: Open Razorpay Checkout Modal (prefer server key_id so modal always matches order mode)
+      const activeKeyId = orderData.key_id || fallbackKeyId;
+      if (!activeKeyId) {
+        throw new Error("Razorpay Key ID is not configured on the server.");
+      }
       const options = {
-        key: keyId,
+        key: activeKeyId,
         amount: orderData.amount,
         currency: orderData.currency || "INR",
         name: superConfig.company_name || "DenBooks",
