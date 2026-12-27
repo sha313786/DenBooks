@@ -768,34 +768,42 @@ export default function SubscriptionManagementModule({
             </div>
 
             {/* Transparent Amount & Razorpay Fee/GST Breakdown */}
-            <div className="rounded-xl border border-slate-800/80 bg-[#070d18] px-3 py-2.5 space-y-1.5 text-[11px]">
-              <div className="flex items-center justify-between text-slate-300">
-                <span>
-                  {currentPlanDef.name} ({billingCycle === "annual" ? "1 Year" : "30 Days"})
-                </span>
-                <span className="font-mono font-semibold text-white">
-                  ₹{payableAmount.toFixed(2)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-slate-400">
-                <span>Razorpay Gateway Fee (2% • Incl.)</span>
-                <span className="font-mono">
-                  ₹{(payableAmount * 0.02).toFixed(2)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-slate-400">
-                <span>GST on Gateway Fee (18% • Incl.)</span>
-                <span className="font-mono">
-                  ₹{(payableAmount * 0.02 * 0.18).toFixed(2)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between border-t border-slate-800 pt-1.5 text-xs font-black">
-                <span className="text-slate-200">Total Payable</span>
-                <span className="font-mono text-emerald-400">
-                  ₹{payableAmount.toFixed(2)}
-                </span>
-              </div>
-            </div>
+            {(() => {
+              const totalPaise = Math.round(payableAmount * 100);
+              const gatewayFeePaise = Math.round(totalPaise * 0.02);
+              const feeGstPaise = Math.round(gatewayFeePaise * 0.18);
+              const basePlanPaise = totalPaise - gatewayFeePaise - feeGstPaise;
+              return (
+                <div className="rounded-xl border border-slate-800/80 bg-[#070d18] px-3 py-2.5 space-y-1.5 text-[11px]">
+                  <div className="flex items-center justify-between text-slate-300">
+                    <span>
+                      {currentPlanDef.name} ({billingCycle === "annual" ? "1 Year" : "30 Days"})
+                    </span>
+                    <span className="font-mono font-semibold text-white">
+                      ₹{(basePlanPaise / 100).toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-slate-400">
+                    <span>Razorpay Gateway Fee (2%)</span>
+                    <span className="font-mono">
+                      ₹{(gatewayFeePaise / 100).toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-slate-400">
+                    <span>GST on Gateway Fee (18%)</span>
+                    <span className="font-mono">
+                      ₹{(feeGstPaise / 100).toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-slate-800 pt-1.5 text-xs font-black">
+                    <span className="text-slate-200">Total Payable</span>
+                    <span className="font-mono text-emerald-400">
+                      ₹{(totalPaise / 100).toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
 
             <button
               type="button"
