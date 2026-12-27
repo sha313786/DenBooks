@@ -344,11 +344,6 @@ export default function SuperAdminPage() {
   function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
     const cleanUpi = configUpiId.trim();
-    if (!validateUpiFormat(cleanUpi)) {
-      setUpiValidationError("UPI ID must follow username@bank or merchant@upi format (e.g. yourname@ybl or shop@okaxis).");
-      notify("Please enter a valid official receiving UPI ID format.");
-      return;
-    }
     setUpiValidationError("");
 
     const starterMo = Number(configStarterMonthly) || 199;
@@ -1069,143 +1064,40 @@ export default function SuperAdminPage() {
           const testQrImg = generateQrCodeImageUrl(testUpiUri, 220);
 
           return (
-            <div className="max-w-2xl mx-auto rounded-3xl border border-slate-800 bg-[#0c1424] p-6 shadow-xl space-y-6">
+            <div className="max-w-2xl mx-auto rounded-3xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-6 shadow-[0_12px_32px_rgba(37,43,104,0.08)] space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-bold text-white flex items-center gap-2">
-                    <Sliders size={18} className="text-cyan-400" />
-                    <span>Super Admin UPI & Pricing Configuration</span>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <Sliders size={18} className="text-[#5b3ff5] dark:text-indigo-400" />
+                    <span>Plans &amp; Gateway Configuration</span>
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Configure your official UPI ID for QR code generation and manage prices charged to centers.
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Manage subscription pricing, invoice entity details, and your automated Razorpay payment gateway.
                   </p>
                 </div>
 
-                {/* Test QR Toggle Button */}
-                <button
-                  type="button"
-                  onClick={() => setShowTestQr(!showTestQr)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                    showTestQr
-                      ? "bg-cyan-400 text-slate-950 border-cyan-400 font-black shadow-md shadow-cyan-400/20"
-                      : "bg-slate-900 border-slate-700 text-cyan-300 hover:border-cyan-400 hover:bg-slate-800"
-                  }`}
-                >
-                  <QrCode size={14} />
-                  <span>{showTestQr ? "Close Test QR" : "Test UPI QR"}</span>
-                </button>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 dark:border-emerald-700/50 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
+                  <CheckCircle2 size={14} />
+                  <span>Razorpay Live Ready</span>
+                </span>
               </div>
 
-              {/* Inline Test QR Modal / Preview Card */}
-              {showTestQr && (
-                <div className="rounded-2xl border border-cyan-500/40 bg-slate-950 p-4 shadow-xl space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                      <span className="text-xs font-bold text-white">Live Phone Scanner Test</span>
-                    </div>
-                    <span className="text-[10px] text-cyan-400 font-mono font-bold">
-                      Scan to verify payee name on your phone
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row items-center gap-4">
-                    <div className="bg-white p-2.5 rounded-xl shadow-lg shrink-0">
-                      <img
-                        src={testQrImg}
-                        alt="Test UPI QR"
-                        className="h-32 w-32 object-contain"
-                      />
-                    </div>
-                    <div className="space-y-2 text-xs flex-1 w-full text-left">
-                      <div>
-                        <p className="text-[10px] text-slate-400 uppercase font-semibold">Testing Target:</p>
-                        <p className="font-mono text-cyan-300 font-bold">{configUpiId || "denbooks@upi"}</p>
-                        <p className="text-slate-300 font-semibold">{configPayee || "DenBooks"}</p>
-                      </div>
-
-                      <div>
-                        <p className="text-[10px] text-slate-400 uppercase font-semibold mb-1">Select Test Amount:</p>
-                        <div className="flex gap-2">
-                          {[1, 199, 2499].map((amt) => (
-                            <button
-                              key={amt}
-                              type="button"
-                              onClick={() => setTestAmount(amt)}
-                              className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold border transition cursor-pointer ${
-                                testQrAmount === amt
-                                  ? "bg-cyan-500/20 text-cyan-300 border-cyan-400"
-                                  : "bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200"
-                              }`}
-                            >
-                              ₹{amt}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <p className="text-[10px] text-slate-500 leading-relaxed">
-                        Open Google Pay, PhonePe, or Paytm on your phone, scan this QR, and check what registered name appears on the payment screen.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
               <form onSubmit={handleSaveSettings} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-semibold text-slate-300 block mb-1.5">
-                      Official UPI ID (GPay / PhonePe / BHIM) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={configUpiId}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setConfigUpiId(val);
-                        if (val.trim() && !validateUpiFormat(val)) {
-                          setUpiValidationError("Format must be name@bank (missing @ or bank handle)");
-                        } else {
-                          setUpiValidationError("");
-                        }
-                      }}
-                      placeholder="e.g. srbtrollersyt@ybl or merchant@upi"
-                      className={`w-full rounded-xl border px-3.5 py-2.5 text-xs text-cyan-300 font-mono font-bold focus:border-cyan-400 outline-none ${
-                        upiValidationError ? "border-rose-500 bg-rose-950/20" : "border-slate-700 bg-slate-900"
-                      }`}
-                    />
-                    {upiValidationError ? (
-                      <p className="text-[10px] text-rose-400 font-semibold mt-1 flex items-center gap-1">
-                        <AlertTriangle size={10} /> {upiValidationError}
-                      </p>
-                    ) : (
-                      <p className="text-[10px] text-slate-500 mt-1">Where center owners transfer subscription fees</p>
-                    )}
+                {/* Razorpay Gateway Info Card */}
+                <div className="rounded-2xl border border-indigo-200/80 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 p-4 text-xs text-slate-700 dark:text-slate-200 flex items-start gap-3">
+                  <div
+                    className="keep-gradient keep-white flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-sm"
+                    style={{ background: "linear-gradient(135deg, #5b3ff5 0%, #3b82f6 100%)", color: "#ffffff" }}
+                  >
+                    <CreditCard size={17} />
                   </div>
-
-                  <div>
-                    <label className="text-xs font-semibold text-slate-300 block mb-1.5">
-                      Official Payee Name (Shown in UPI apps) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={configPayee}
-                      onChange={(e) => setConfigPayee(e.target.value)}
-                      placeholder="e.g. DenBooks"
-                      className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs text-white focus:border-cyan-400 outline-none"
-                    />
-                    <p className="text-[10px] text-slate-500 mt-1">Displayed as the transaction receiver name</p>
-                  </div>
-                </div>
-
-                {/* Bank / VPA Name Match Warning Notice */}
-                <div className="rounded-xl border border-amber-300 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-950/30 p-3 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-2.5 shadow-2xs">
-                  <AlertTriangle size={15} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <div className="leading-relaxed">
-                    <strong className="text-amber-950 dark:text-amber-300 font-bold">Bank / VPA Name Match Tip:</strong> Ensure your Payee Name (e.g. <strong>{configPayee || "DenBooks"}</strong>) matches or closely aligns with the legal account name registered to <strong>{configUpiId || "your UPI ID"}</strong>. When users scan and pay with GPay or PhonePe, the bank's registered legal account name will be displayed.
+                  <div className="space-y-1 leading-relaxed">
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      Razorpay Standard Checkout Enabled
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                      Subscription payments (UPI QR / Intent, Cards, NetBanking) are processed directly through Razorpay and auto-activated via HMAC-SHA256 verification. API keys (<code className="font-mono text-[10px] bg-white/80 dark:bg-indigo-900/60 px-1.5 py-0.5 rounded">RAZORPAY_KEY_ID</code> &amp; <code className="font-mono text-[10px] bg-white/80 dark:bg-indigo-900/60 px-1.5 py-0.5 rounded">RAZORPAY_KEY_SECRET</code>) are managed securely in Vercel Environment Variables.
+                    </p>
                   </div>
                 </div>
 
