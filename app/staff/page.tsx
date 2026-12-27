@@ -2214,13 +2214,14 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
   if (loadingSession) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#070b13] text-slate-300 gap-3 px-4">
-        <RefreshCw size={28} className="animate-spin text-cyan-400" />
-        <span className="text-sm font-semibold tracking-wide">Loading counter session...</span>
-        <p className="text-xs text-slate-500">Connecting to {centerProfile.name}</p>
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#f2f4fc] dark:bg-[#0b1026] text-slate-600 dark:text-slate-300 gap-3 px-4">
+        <RefreshCw size={28} className="animate-spin text-[#5b3ff5]" />
+        <span className="text-sm font-semibold tracking-wide text-slate-900 dark:text-white">Loading counter session...</span>
+        <p className="text-xs text-slate-500 dark:text-slate-400">Connecting to {centerProfile.name}</p>
         <a
           href="/staff/login"
-          className="mt-3 rounded-xl border border-slate-700 bg-slate-850 px-4 py-2 text-xs font-semibold text-cyan-400 hover:border-cyan-400 hover:text-cyan-300 transition"
+          className="keep-gradient keep-white mt-3 rounded-xl px-4 py-2 text-xs font-bold shadow-md shadow-indigo-500/20 hover:brightness-110 transition"
+          style={{ background: "linear-gradient(135deg, #5b3ff5 0%, #3b82f6 100%)", color: "#ffffff" }}
         >
           Go to Staff Login &rarr;
         </a>
@@ -2229,40 +2230,43 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
   }
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#f2f4fc] dark:bg-[#0b1026] text-slate-900 dark:text-slate-100 flex flex-col font-sans">
       {/* 1. Counter Top Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0e1526]/90 backdrop-blur-md px-4 md:px-6 py-2.5 shadow-sm">
+      <header
+        className="keep-gradient keep-white sticky top-0 z-40 border-b border-indigo-900/40 px-4 md:px-6 py-2.5 shadow-md shadow-indigo-950/15"
+        style={{ background: "linear-gradient(135deg, #0d1440 0%, #182369 100%)" }}
+      >
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link href="/staff" className="flex h-9 w-9 shrink-0 items-center justify-center group">
               <img
                 src="/navbar-logo.png"
                 alt="DenBooks Logo"
-                className="h-9 w-9 rounded-xl shadow-md shadow-cyan-500/20 object-cover group-hover:scale-105 transition"
+                className="h-9 w-9 rounded-xl ring-2 ring-white/20 shadow-md object-cover group-hover:scale-105 transition"
               />
             </Link>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-black text-sm tracking-tight text-white">
+                <span className="keep-white font-black text-sm tracking-tight" style={{ color: "#ffffff" }}>
                   {centerProfile.name && centerProfile.name !== "DenBooks Counter Desk"
                     ? centerProfile.name
                     : "DenBooks Front Desk"}
                 </span>
                 {todayAttendance && todayAttendance.punch_in && !todayAttendance.punch_out ? (
-                  <span className="rounded-full bg-teal-950/70 text-teal-300 border border-teal-800/60 px-2 py-0.5 text-[10px] font-bold">
+                  <span className="keep-gradient keep-white rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 text-[10px] font-bold" style={{ color: "#6ee7b7" }}>
                     🟢 Active Shift
                   </span>
                 ) : todayAttendance && todayAttendance.punch_out ? (
-                  <span className="rounded-full bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 text-[10px] font-bold">
+                  <span className="keep-gradient keep-white rounded-full bg-white/10 border border-white/20 px-2 py-0.5 text-[10px] font-bold" style={{ color: "#e2e8f0" }}>
                     🏁 Shift Ended
                   </span>
                 ) : (
-                  <span className="rounded-full bg-amber-950/70 text-amber-300 border border-amber-800/60 px-2 py-0.5 text-[10px] font-bold">
+                  <span className="keep-gradient keep-white rounded-full bg-amber-500/20 border border-amber-400/40 px-2 py-0.5 text-[10px] font-bold" style={{ color: "#fde68a" }}>
                     ⏳ Not Clocked In
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-400 font-medium">Citizen Services • Counter Billing • Xerox & Applications</p>
+              <p className="keep-white text-[11px] font-medium" style={{ color: "rgba(224, 231, 255, 0.78)" }}>Citizen Services • Counter Billing • Xerox & Applications</p>
             </div>
           </div>
 
@@ -2270,7 +2274,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
           <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-2.5">
             {/* Center Code Badge */}
             {centerProfile.centerCode ? (
-              <span className="hidden md:inline-flex items-center gap-1 rounded-xl bg-slate-900 border border-slate-750 px-2.5 py-1 text-xs font-mono font-bold text-cyan-300" title="Center Audit Code">
+              <span className="keep-gradient keep-white hidden md:inline-flex items-center gap-1 rounded-xl bg-white/10 border border-white/20 px-2.5 py-1 text-xs font-mono font-bold" style={{ color: "#c7d2fe" }} title="Center Audit Code">
                 🏢 {centerProfile.centerCode}
               </span>
             ) : null}
@@ -2278,26 +2282,28 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             {/* Attendance Punch In / Punch Out Widget (hidden on Attendance tab where dedicated banner exists) */}
             {activeTab !== "attendance" && (
               todayAttendance && todayAttendance.punch_in && !todayAttendance.punch_out ? (
-                <div className="flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1">
-                  <span className="text-[11px] font-bold text-emerald-300">🟢 In: {todayAttendance.punch_in}</span>
+                <div className="keep-gradient flex items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1">
+                  <span className="keep-white text-[11px] font-bold" style={{ color: "#6ee7b7" }}>🟢 In: {todayAttendance.punch_in}</span>
                   <button
                     type="button"
                     onClick={handlePunchOut}
-                    className="rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-200 transition"
+                    className="keep-gradient keep-white rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 px-2 py-0.5 text-[10px] font-bold transition"
+                    style={{ color: "#ecfdf5" }}
                     title="Punch out from shift"
                   >
                     Clock Out
                   </button>
                 </div>
               ) : todayAttendance && todayAttendance.punch_out ? (
-                <div className="flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-800/60 px-2.5 py-1 text-[11px] text-slate-400 font-medium">
+                <div className="keep-gradient keep-white flex items-center gap-1 rounded-xl border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-medium" style={{ color: "#e2e8f0" }}>
                   <span>🏁 Shift Done ({todayAttendance.punch_in} - {todayAttendance.punch_out})</span>
                 </div>
               ) : (
                 <button
                   type="button"
                   onClick={handlePunchIn}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1 text-xs font-bold text-emerald-300 transition shadow-sm"
+                  className="keep-gradient keep-white inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/20 hover:bg-emerald-500/30 px-2.5 py-1 text-xs font-bold transition shadow-sm"
+                  style={{ color: "#6ee7b7" }}
                   title="Punch in to record shift attendance"
                 >
                   <UserCheck size={13} />
@@ -2310,19 +2316,20 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             {(normalizeRole(session?.role ?? "") === "Business Owner" || session?.employeeId === "emp-admin-owner") && (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition shadow-sm whitespace-nowrap"
+                className="keep-gradient keep-white inline-flex items-center gap-1.5 rounded-xl border border-indigo-300/40 bg-white/10 hover:bg-white/20 px-3 py-1.5 text-xs font-bold transition shadow-sm whitespace-nowrap"
+                style={{ color: "#e0e7ff" }}
               >
                 <span>&larr; Admin Suite</span>
               </Link>
             )}
 
-            <div className="flex items-center gap-2.5 rounded-xl border border-slate-800 bg-[#121b2f] px-3 py-1.5">
-              <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-500/20 font-bold text-cyan-300 text-xs">
+            <div className="keep-gradient flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5">
+              <div className="keep-gradient keep-white flex h-6 w-6 items-center justify-center rounded-lg font-bold text-xs" style={{ background: "linear-gradient(135deg, #6d4aff 0%, #3b82f6 100%)", color: "#ffffff" }}>
                 {session?.employeeName.charAt(0) || "S"}
               </div>
               <div className="text-left">
-                <div className="text-xs font-bold text-white leading-tight">{session?.employeeName}</div>
-                <div className="text-[10px] text-cyan-400 font-medium leading-tight">{session?.role}</div>
+                <div className="keep-white text-xs font-bold leading-tight" style={{ color: "#ffffff" }}>{session?.employeeName}</div>
+                <div className="keep-white text-[10px] font-medium leading-tight" style={{ color: "#c7d2fe" }}>{session?.role}</div>
               </div>
             </div>
 
@@ -2331,7 +2338,8 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1 rounded-xl border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs font-bold text-red-300 hover:bg-red-500/20 transition shadow-sm whitespace-nowrap"
+              className="keep-gradient keep-white inline-flex items-center gap-1 rounded-xl border border-rose-400/40 bg-rose-500/20 hover:bg-rose-500/30 px-2.5 py-1.5 text-xs font-bold transition shadow-sm whitespace-nowrap"
+              style={{ color: "#fecdd3" }}
               title="Logout and end current shift"
             >
               <LogOut size={13} />
@@ -2344,9 +2352,9 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       {/* 2. Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-4">
         {/* Modern Segmented Front Desk Navigation Bar */}
-        <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#0e1526] p-2.5 shadow-md">
+        <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-2.5 shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
           {/* Module Tabs */}
-          <div className="flex flex-wrap items-center gap-1 p-0.5 rounded-xl bg-slate-100 dark:bg-[#090d16]/70 border border-slate-200 dark:border-slate-800/60">
+          <div className="flex flex-wrap items-center gap-1 p-0.5 rounded-xl bg-[#f4f6fc] dark:bg-[#0b1026]/80 border border-slate-200/70 dark:border-indigo-900/50">
             {plugins.queueTokens && (
               <Link
                 href="/staff/tokens"
@@ -2382,15 +2390,16 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
             <Link
               href="/staff/invoices"
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
                 activeTab === "invoices"
-                  ? "bg-cyan-500 text-slate-950 font-bold shadow-sm"
+                  ? "keep-gradient keep-white font-bold shadow-sm shadow-indigo-500/25"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/40"
               }`}
+              style={activeTab === "invoices" ? { background: "linear-gradient(135deg, #5b3ff5 0%, #3b82f6 100%)", color: "#ffffff" } : undefined}
             >
-              <Receipt size={13} className={activeTab === "invoices" ? "text-slate-950" : "text-slate-500"} />
+              <Receipt size={13} className={activeTab === "invoices" ? "keep-white" : "text-slate-500"} style={activeTab === "invoices" ? { color: "#ffffff" } : undefined} />
               <span>Invoices & Bills</span>
-              <span className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${activeTab === "invoices" ? "bg-slate-950 text-cyan-300" : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-400"}`}>
+              <span className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${activeTab === "invoices" ? "bg-white/25 keep-white" : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-400"}`} style={activeTab === "invoices" ? { color: "#ffffff" } : undefined}>
                 {transactions.length}
               </span>
             </Link>
@@ -2398,15 +2407,16 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             {plugins.citizenRequests && (
               <Link
                 href="/staff/requests"
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
                   activeTab === "requests"
-                    ? "bg-cyan-500 text-slate-950 font-bold shadow-sm"
+                    ? "keep-gradient keep-white font-bold shadow-sm shadow-indigo-500/25"
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800/40"
                 }`}
+                style={activeTab === "requests" ? { background: "linear-gradient(135deg, #5b3ff5 0%, #3b82f6 100%)", color: "#ffffff" } : undefined}
               >
-                <FileText size={13} className={activeTab === "requests" ? "text-slate-950" : "text-slate-500"} />
+                <FileText size={13} className={activeTab === "requests" ? "keep-white" : "text-slate-500"} style={activeTab === "requests" ? { color: "#ffffff" } : undefined} />
                 <span>Citizen Requests</span>
-                <span className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${activeTab === "requests" ? "bg-slate-950 text-cyan-300" : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-400"}`}>
+                <span className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${activeTab === "requests" ? "bg-white/25 keep-white" : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-400"}`} style={activeTab === "requests" ? { color: "#ffffff" } : undefined}>
                   {requests.length}
                 </span>
               </Link>
@@ -2517,7 +2527,8 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                 <button
                   type="button"
                   onClick={openInvoiceModalDialog}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 px-3.5 py-1.5 text-xs font-black text-slate-950 hover:brightness-110 transition shadow-md shadow-cyan-400/20"
+                  className="keep-gradient keep-white inline-flex items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-extrabold hover:brightness-110 transition shadow-md shadow-indigo-500/25"
+                  style={{ background: "linear-gradient(135deg, #5b3ff5 0%, #3b82f6 100%)", color: "#ffffff" }}
                 >
                   <Receipt size={14} />
                   <span>Add Invoice</span>
@@ -2531,17 +2542,17 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
         {activeTab === "invoices" && !hideShiftWidgets && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
             {/* Left: 4 Portal Wallets (5 cols) */}
-            <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1322] p-3.5 shadow-md flex flex-col justify-between">
-              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80 pb-2 mb-2.5">
+            <div className="lg:col-span-5 rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-3.5 shadow-[0_8px_24px_rgba(37,43,104,0.06)] flex flex-col justify-between">
+              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-indigo-900/40 pb-2 mb-2.5">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-50 dark:bg-cyan-400/10 text-cyan-600 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-400/20">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-[#5b3ff5] dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/30">
                     <Landmark size={13} />
                   </div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                     Bank & Portal Accounts
                   </span>
                 </div>
-                <span className="font-mono text-xs font-black text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-800/60 px-2 py-0.5 rounded-md">
+                <span className="font-mono text-xs font-black text-[#4f46e5] dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800/60 px-2 py-0.5 rounded-md">
                   Total: ₹{wallets.reduce((s, w) => s + w.balance, 0).toLocaleString("en-IN")}
                 </span>
               </div>
@@ -2578,15 +2589,15 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             </div>
 
             {/* Right: 4 Shift Financial KPI Cards + Operator Badge (7 cols) */}
-            <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1322] p-3.5 shadow-md flex flex-col justify-between">
+            <div className="lg:col-span-7 rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-3.5 shadow-[0_8px_24px_rgba(37,43,104,0.06)] flex flex-col justify-between">
               {/* Operator info strip */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800/80 pb-2 mb-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-indigo-900/40 pb-2 mb-2.5">
                 <div className="flex items-center gap-2">
                   <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                    Shift Operator: <span className="text-cyan-700 dark:text-cyan-300">{session?.employeeName}</span> ({session?.role})
+                    Shift Operator: <span className="text-[#4f46e5] dark:text-indigo-300">{session?.employeeName}</span> ({session?.role})
                   </span>
-                  <span className="rounded bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-800/50 px-1.5 py-0.2 text-[9.5px] font-bold">
+                  <span className="rounded bg-indigo-50 dark:bg-indigo-950 text-[#4f46e5] dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/50 px-1.5 py-0.2 text-[9.5px] font-bold">
                     Isolated Drawer
                   </span>
                 </div>
@@ -2729,7 +2740,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
               </div>
 
               {/* Card 3: Total Issued Today */}
-              <div className="rounded-2xl border border-slate-800 bg-[#0c1322] p-4 shadow-sm">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-4 shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Issued Today</span>
                   <Ticket size={16} className="text-teal-400" />
@@ -2797,7 +2808,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             </div>
 
             {/* 4. Live Queue Table */}
-            <div className="overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0c1322] shadow-xl shadow-black/20">
+            <div className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-300">
                   <thead className="border-b border-slate-800 bg-slate-900/60 text-[11px] uppercase tracking-wider text-slate-400">
@@ -3018,7 +3029,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             </div>
 
             {/* Reception Form Card */}
-            <div className="rounded-2xl border border-slate-800 bg-[#0e1526] p-5 sm:p-6 shadow-md space-y-5">
+            <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-5 sm:p-6 shadow-[0_8px_24px_rgba(37,43,104,0.06)] space-y-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="text-xs font-bold text-slate-200 block mb-1">
@@ -3206,7 +3217,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
               </button>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0c1322] shadow-xl shadow-black/20">
+            <div className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-300">
                   <thead className="border-b border-slate-800 bg-slate-900/60 text-[11px] uppercase tracking-wider text-slate-400">
@@ -3378,7 +3389,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             </div>
 
             {/* Search & Status Filter Bar */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#0c1322] p-3 rounded-2xl border border-slate-800">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white dark:bg-[#111736] p-3 rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
                 <div className="relative flex-1 max-w-md">
                   <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -3446,14 +3457,14 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             {/* Request Cards Grid */}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filteredRequests.length === 0 ? (
-                <div className="col-span-full rounded-2xl border border-slate-800 bg-[#0c1322] p-10 text-center text-slate-400 text-xs">
+                <div className="col-span-full rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-10 text-center text-slate-500 dark:text-slate-400 text-xs">
                   No matching service requests found.
                 </div>
               ) : (
                 filteredRequests.map((req) => (
                   <div
                     key={req.id}
-                    className="rounded-2xl border border-slate-800 bg-[#0c1322] p-4 flex flex-col justify-between hover:border-slate-700/80 transition shadow-sm space-y-3"
+                    className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-4 flex flex-col justify-between hover:border-indigo-300 dark:hover:border-indigo-700/80 transition shadow-[0_8px_24px_rgba(37,43,104,0.06)] space-y-3"
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between">
@@ -3564,7 +3575,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-slate-800/80 bg-[#0c1322]">
+            <div className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-300">
                   <thead className="border-b border-slate-800 bg-slate-900/60 text-[11px] uppercase tracking-wider text-slate-400">
@@ -3715,7 +3726,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             {/* Main 2-Column Side-by-Side Layout */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               {/* Left Column: Shift Drawer Reconciliation & Breakdown (7 cols) */}
-              <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1322] p-5 md:p-6 space-y-4 shadow-xl">
+              <div className="lg:col-span-7 rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-5 md:p-6 space-y-4 shadow-[0_12px_32px_rgba(37,43,104,0.08)]">
                 <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-50 dark:bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-500/20">
@@ -3792,7 +3803,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
               </div>
 
               {/* Right Column: Bank & Portal Accounts Standing (5 cols) */}
-              <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1322] p-5 md:p-6 space-y-4 shadow-xl">
+              <div className="lg:col-span-5 rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-5 md:p-6 space-y-4 shadow-[0_12px_32px_rgba(37,43,104,0.08)]">
                 <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-50 dark:bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-500/20">
@@ -3908,7 +3919,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
             {/* Attendance Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div className="rounded-2xl border border-slate-800 bg-[#0e1526] p-4 shadow-sm">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-4 shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
                 <span className="text-[11px] font-bold uppercase text-slate-400">Total Staff Punched In</span>
                 <p className="mt-1 font-mono text-2xl font-black text-emerald-400">
                   {attendanceRecords.filter((r) => r.punch_in && !r.punch_out).length}
@@ -3916,7 +3927,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                 <p className="text-[10px] text-slate-400 mt-0.5">Currently on active duty</p>
               </div>
 
-              <div className="rounded-2xl border border-slate-800 bg-[#0e1526] p-4 shadow-sm">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-4 shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
                 <span className="text-[11px] font-bold uppercase text-slate-400">Completed Shifts</span>
                 <p className="mt-1 font-mono text-2xl font-black text-cyan-400">
                   {attendanceRecords.filter((r) => r.punch_out).length}
@@ -3924,7 +3935,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                 <p className="text-[10px] text-slate-400 mt-0.5">Punched out successfully</p>
               </div>
 
-              <div className="rounded-2xl border border-slate-800 bg-[#0e1526] p-4 shadow-sm">
+              <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-4 shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
                 <span className="text-[11px] font-bold uppercase text-slate-400">Today's Date</span>
                 <p className="mt-1 font-mono text-xl font-black text-slate-200">
                   {getTodayDateString()}
@@ -3934,7 +3945,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             </div>
 
             {/* Today's Staff Register Table */}
-            <div className="rounded-2xl border border-slate-800 bg-[#0e1526] overflow-hidden shadow-md">
+            <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] overflow-hidden shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
               <div className="border-b border-slate-800 bg-[#121b2f] px-5 py-3.5 flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-white">Today's Branch Attendance Records</h3>
@@ -4169,7 +4180,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             if (e.target === e.currentTarget) setShowInvoiceModal(false);
           }}
         >
-          <div className="relative w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl border border-slate-700/80 bg-[#0e1526] shadow-2xl overflow-hidden">
+          <div className="relative w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl border border-slate-200/80 dark:border-indigo-800/70 bg-white dark:bg-[#111736] shadow-2xl overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-800 bg-[#121b2f] px-5 py-3.5">
               <div className="flex items-center gap-2.5">
@@ -4217,7 +4228,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                   {/* LEFT COLUMN: SERVICE & CHARGE DETAILS + CUSTOMER INFORMATION */}
                   <div className="lg:col-span-7 space-y-4">
                     {invMode === "citizen" && (
-                      <div className="space-y-3.5 rounded-2xl border border-slate-800 bg-[#0e1625] p-4">
+                      <div className="space-y-3.5 rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-[#f8f9fe] dark:bg-[#0d1330] p-4">
                         {invLinkedRequestId && (
                           <div className="flex items-center justify-between rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-xs text-cyan-300">
                             <div className="flex items-center gap-1.5">
@@ -4378,7 +4389,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                     )}
 
                     {/* CUSTOMER INFORMATION */}
-                    <div className="rounded-2xl border border-slate-800 bg-[#0e1625] p-4 space-y-3">
+                    <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-[#f8f9fe] dark:bg-[#0d1330] p-4 space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
                           Customer Information
@@ -4465,7 +4476,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                   {/* RIGHT COLUMN: TOTAL PAYABLE + 1-CLICK PAYMENT SETTLE + ACTIONS */}
                   <div className="lg:col-span-5 space-y-4">
                     {/* TOTAL PAYABLE */}
-                    <div className="rounded-2xl border border-cyan-500/25 bg-[#0e1928] p-4 space-y-2">
+                    <div className="rounded-2xl border border-indigo-200/80 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-[#131c42] p-4 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
                           Total Payable
@@ -4481,7 +4492,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                     </div>
 
                     {/* 1-CLICK PAYMENT SETTLE */}
-                    <div className="rounded-2xl border border-slate-800 bg-[#0e1625] p-4 space-y-3">
+                    <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-[#f8f9fe] dark:bg-[#0d1330] p-4 space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-200">
                           ⚡ 1-Click Payment Settle
@@ -4607,7 +4618,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                     </div>
 
                     {/* AUTO-PRINT + ACTION BUTTONS */}
-                    <div className="rounded-2xl border border-slate-800 bg-[#0e1625] p-4 space-y-3">
+                    <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-[#f8f9fe] dark:bg-[#0d1330] p-4 space-y-3">
                       <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-300 font-medium select-none">
                         <input
                           type="checkbox"
@@ -4659,7 +4670,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             if (e.target === e.currentTarget) setShowRequestModal(false);
           }}
         >
-          <div className="relative w-full max-w-md rounded-2xl border border-slate-800 bg-[#0c1322] p-5 space-y-4 shadow-2xl">
+          <div className="relative w-full max-w-md rounded-2xl border border-slate-200/80 dark:border-indigo-800/70 bg-white dark:bg-[#111736] p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h3 className="text-sm font-bold text-white">New Citizen Service Request</h3>
@@ -4777,7 +4788,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             if (e.target === e.currentTarget) setViewingRequest(null);
           }}
         >
-          <div className="relative w-full max-w-2xl rounded-3xl border border-slate-700/90 bg-[#0c1322] p-6 shadow-2xl my-8 text-slate-100 space-y-5">
+          <div className="relative w-full max-w-2xl rounded-3xl border border-slate-200/80 dark:border-indigo-800/70 bg-white dark:bg-[#111736] p-6 shadow-2xl my-8 text-slate-900 dark:text-slate-100 space-y-5">
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
               <div>
@@ -4869,7 +4880,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             </div>
 
             {/* Customer Details Card */}
-            <div className="rounded-2xl border border-slate-800 bg-[#0e1625] p-4 space-y-3">
+            <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-[#f8f9fe] dark:bg-[#0d1330] p-4 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <span className="text-[10.5px] uppercase font-bold text-slate-400 tracking-wider">
@@ -4934,7 +4945,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             </div>
 
             {/* Fee & Billing Breakdown */}
-            <div className="rounded-2xl border border-slate-800 bg-[#0e1625] p-4 space-y-3">
+            <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-[#f8f9fe] dark:bg-[#0d1330] p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                   <IndianRupee size={13} className="text-emerald-400" />
@@ -5031,7 +5042,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
             if (e.target === e.currentTarget) setShowTokenModal(false);
           }}
         >
-          <div className="relative w-full max-w-lg max-h-[92vh] flex flex-col rounded-3xl border border-slate-800 bg-[#0c1322] shadow-2xl overflow-hidden">
+          <div className="relative w-full max-w-lg max-h-[92vh] flex flex-col rounded-3xl border border-slate-200/80 dark:border-indigo-800/70 bg-white dark:bg-[#111736] shadow-2xl overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/60 p-4">
               <div className="flex items-center gap-2.5">
