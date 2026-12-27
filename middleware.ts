@@ -95,6 +95,20 @@ export async function middleware(request: NextRequest) {
   const hasValidStaffCookie = Boolean(verifiedStaffSession);
 
   if (isAuthEntryRoute) {
+    const isStaffSwitch =
+      pathname === "/staff/login" && request.nextUrl.searchParams.get("switch") === "true";
+
+    if (isStaffSwitch) {
+      response.cookies.set(STAFF_SESSION_COOKIE, "", {
+        path: "/",
+        maxAge: 0,
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      });
+      return attachCsp(response, cspHeader);
+    }
+
     if (hasVerifiedSupabaseUser) {
       const target = isAdminEmail(verifiedUserEmail) ? "/admin/super" : "/dashboard";
       return attachCsp(NextResponse.redirect(new URL(target, request.url)), cspHeader);

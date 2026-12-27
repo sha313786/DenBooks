@@ -352,22 +352,50 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       return;
     }
 
-    // Fallback: verify Supabase Auth session asynchronously (works even with HttpOnly cookies)
-    supabase.auth
-      .getUser()
-      .then(({ data }) => {
+    // Fallback: hydrate from server-verified HttpOnly staff cookie or Supabase Auth session
+    fetch("/api/staff/me", { credentials: "include", cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(async (me) => {
         if (cancelled) return;
-        if (data?.user) {
-          createOwnerPreviewSession(
-            data.user.user_metadata?.full_name || "Admin (Owner)"
-          );
-        } else {
-          window.location.replace("/staff/login");
+        if (me?.authenticated && me.session?.employeeId) {
+          const role = normalizeRole(me.session.role || "Staff");
+          const hydrated: StaffSession = {
+            employeeId: me.session.employeeId,
+            employeeName: me.session.employeeName || "Staff",
+            phone: "",
+            role,
+            loginTime: new Date().toISOString(),
+            token: me.session.token,
+            permissions: getRolePermissions(role),
+          };
+          try {
+            localStorage.removeItem("dd_staff_session_v1");
+            localStorage.setItem("dd_staff_session_v2", JSON.stringify(hydrated));
+          } catch {}
+          setSession(hydrated);
+          if (role === "Receptionist") setActiveTab("tokens");
+          setLoadingSession(false);
+          return;
+        }
+
+        try {
+          const { data } = await supabase.auth.getUser();
+          if (cancelled) return;
+          if (data?.user) {
+            createOwnerPreviewSession(
+              data.user.user_metadata?.full_name || "Admin (Owner)"
+            );
+            return;
+          }
+        } catch {}
+
+        if (!cancelled) {
+          window.location.replace("/staff/login?switch=true");
         }
       })
       .catch(() => {
         if (!cancelled) {
-          window.location.replace("/staff/login");
+          window.location.replace("/staff/login?switch=true");
         }
       });
 
