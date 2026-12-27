@@ -302,7 +302,7 @@ export default function AkshayaBillingPage() {
             Ready to Streamline Your Akshaya Counter?
           </h2>
           <p className="mt-3 text-xs sm:text-sm text-slate-300">
-            Set up your center in under 2 minutes. 14 days full trial, zero credit card required.
+            Set up your center in under 2 minutes. 14 days full trial.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-4">
             <Link

@@ -66,7 +66,7 @@ export default function RefundPolicyPage() {
               To ensure every CSC, Akshaya, E-Mitra, and cyber-center operator has sufficient opportunity to test thermal printer compatibility (58mm/80mm), offline queue tokens, and daybook fee isolation before paying any subscription fee, <b>DenBooks provides a 14-Day Full Free Trial</b> on all newly registered centers.
             </p>
             <p>
-              No credit card, advance deposit, or banking details are required to initiate the trial. You only pay if you find DenBooks valuable for your daily shop operations.
+              You only pay if you find DenBooks valuable for your daily shop operations.
             </p>
           </section>
 

@@ -243,7 +243,7 @@ export default function SignupPage() {
               Register Your Center
             </h1>
             <p className={`mt-1 text-xs ${isDark ? "text-slate-400" : "text-slate-600"}`}>
-              Start your 14-day free trial. No credit card required.
+              Start your 14-day free trial.
             </p>
           </div>
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, Shield, Lock, Eye, CheckCircle, Database, Smartphone, Mail, Building } from "lucide-react";
+import { Shield, CheckCircle, Database, Building } from "lucide-react";
+import { MarketingShell } from "@/components/MarketingShell";
 
 export const metadata = {
   title: "Privacy Policy | DenBooks",
@@ -8,59 +9,28 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#070b13] text-slate-100 selection:bg-cyan-400 selection:text-slate-950">
-      {/* Top Navbar */}
-      <nav className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#070b13]/85 backdrop-blur-md px-4 sm:px-6 py-3.5">
-        <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <Link href="/" className="inline-flex items-center gap-2 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-cyan-500 to-teal-400 font-black text-slate-950 shadow-md shadow-cyan-500/20">
-              D
-            </div>
-            <div>
-              <span className="text-base font-extrabold tracking-tight text-white group-hover:text-cyan-400 transition">
-                DenBooks <span className="text-cyan-400">360</span>
-              </span>
-              <span className="block text-[9px] uppercase font-mono font-bold tracking-widest text-slate-500">
-                Privacy & Data Security
-              </span>
-            </div>
-          </Link>
-
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-cyan-500/40 hover:text-cyan-400 transition"
-          >
-            <ArrowLeft size={13} />
-            <span>Back to Home</span>
-          </Link>
-        </div>
-      </nav>
-
-      {/* Main Content */}
-      <main className="mx-auto max-w-4xl px-4 sm:px-6 py-12 sm:py-16">
-        {/* Header */}
-        <div className="mb-10 text-center sm:text-left">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950/60 border border-cyan-800/40 px-3 py-1 rounded-full mb-3">
+    <MarketingShell>
+      <section className="mx-auto max-w-4xl px-4 sm:px-6 py-10 sm:py-14">
+        <div className="mb-8 space-y-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 dark:border-indigo-700/60 bg-white dark:bg-indigo-950/60 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#5b3ff5] dark:text-indigo-300 shadow-2xs">
             <Shield size={13} />
             <span>Data Protection Policy</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-950 dark:text-white tracking-tight">
             Privacy Policy
           </h1>
-          <p className="mt-2 text-xs sm:text-sm text-slate-400 font-mono">
-            Last Updated: October 2026 • Compliant with Digital Personal Data Protection Act (DPDPA), 2023 & Consumer Protection Rules, 2020 (India)
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Last Updated: December 2026 · Compliant with Digital Personal Data Protection Act (DPDPA), 2023 &amp; Consumer Protection Rules, 2020 (India)
           </p>
         </div>
 
-        {/* Content Card */}
-        <div className="space-y-8 rounded-3xl border border-slate-800 bg-[#0d1424] p-6 sm:p-10 text-slate-300 text-xs sm:text-sm leading-relaxed shadow-xl">
-          {/* Section 1 */}
+        <div className="space-y-8 rounded-3xl border border-white/90 dark:border-indigo-900/60 bg-white dark:bg-[#111736] p-6 sm:p-10 text-slate-700 dark:text-slate-300 text-xs sm:text-sm leading-relaxed shadow-[0_12px_34px_rgba(37,43,104,0.08)] dark:shadow-[0_12px_34px_rgba(0,0,0,0.35)]">
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 text-xs font-bold border border-cyan-500/20">
+            <h2 className="text-base sm:text-lg font-bold text-slate-950 dark:text-white flex items-center gap-2.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-[#5b3ff5] dark:text-indigo-300 text-xs font-bold">
                 1
               </span>
-              Overview & Privacy Commitment
+              Overview &amp; Privacy Commitment
             </h2>
             <p>
               At <b>DenBooks</b> (operated by <b>SRB Studios</b>), we respect and protect the privacy of citizen service kiosk entrepreneurs, cyber center owners, and the citizens whose service records are managed through our point-of-sale platform.
@@ -70,10 +40,9 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          {/* Section 2 */}
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 text-xs font-bold border border-cyan-500/20">
+            <h2 className="text-base sm:text-lg font-bold text-slate-950 dark:text-white flex items-center gap-2.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-[#5b3ff5] dark:text-indigo-300 text-xs font-bold">
                 2
               </span>
               Data We Collect
@@ -82,159 +51,153 @@ export default function PrivacyPage() {
               Depending on your subscription and module usage, we process the following categories of data:
             </p>
             <div className="grid sm:grid-cols-2 gap-3 pt-1">
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-2">
-                <h3 className="font-bold text-white flex items-center gap-1.5 text-xs sm:text-sm">
-                  <Building size={14} className="text-cyan-400" /> Center Operator Profile
+              <div className="rounded-2xl border border-indigo-100 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/40 p-4 space-y-2">
+                <h3 className="font-bold text-slate-950 dark:text-white flex items-center gap-1.5 text-xs sm:text-sm">
+                  <Building size={14} className="text-[#5b3ff5] dark:text-indigo-300" /> Center Operator Profile
                 </h3>
-                <ul className="list-disc pl-4 space-y-1 text-slate-300 text-xs">
-                  <li>Center Name, Owner Name, Contact Phone & Email</li>
+                <ul className="list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 text-xs">
+                  <li>Center Name, Owner Name, Contact Phone &amp; Email</li>
                   <li>Kiosk Physical Address, State, and CSC/e-District Center ID</li>
-                  <li>Staff employee names, role definitions, and operator PINs</li>
-                  <li>Subscription payment UTR reference numbers</li>
+                  <li>Staff employee names, role definitions, and hashed operator PINs</li>
+                  <li>Razorpay order/payment reference IDs for subscription billing</li>
                 </ul>
               </div>
 
-              <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-2">
-                <h3 className="font-bold text-white flex items-center gap-1.5 text-xs sm:text-sm">
-                  <Database size={14} className="text-teal-400" /> Operational Business Records
+              <div className="rounded-2xl border border-blue-100 dark:border-indigo-900/60 bg-blue-50/50 dark:bg-indigo-950/40 p-4 space-y-2">
+                <h3 className="font-bold text-slate-950 dark:text-white flex items-center gap-1.5 text-xs sm:text-sm">
+                  <Database size={14} className="text-blue-600 dark:text-sky-300" /> Operational Business Records
                 </h3>
-                <ul className="list-disc pl-4 space-y-1 text-slate-300 text-xs">
-                  <li>Citizen customer names & phone numbers for Khata (Udhar) and WhatsApp receipts</li>
+                <ul className="list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300 text-xs">
+                  <li>Citizen customer names &amp; phone numbers for Khata (Udhar) and WhatsApp receipts</li>
                   <li>Daybook service transactions, portal government fee breakdowns, and shop margins</li>
                   <li>Portal advance wallet balances (e-District, CSC, BBPS)</li>
-                  <li>Cash drawer drawer tallies and shift handover logs</li>
+                  <li>Cash drawer tallies and shift handover logs</li>
                 </ul>
               </div>
             </div>
           </section>
 
-          {/* Section 3 */}
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 text-xs font-bold border border-cyan-500/20">
+            <h2 className="text-base sm:text-lg font-bold text-slate-950 dark:text-white flex items-center gap-2.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-[#5b3ff5] dark:text-indigo-300 text-xs font-bold">
                 3
               </span>
               Strict Non-Monetization Pledge: We Never Sell Citizen Data
             </h2>
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-4 space-y-2">
-              <h3 className="font-bold text-emerald-300 flex items-center gap-1.5 text-xs sm:text-sm">
-                <CheckCircle size={15} /> 100% Tenant Isolation & Zero Advertising
+            <div className="rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/80 dark:bg-emerald-950/25 p-4 space-y-2">
+              <h3 className="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 text-xs sm:text-sm">
+                <CheckCircle size={15} /> 100% Tenant Isolation &amp; Zero Advertising
               </h3>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-700 dark:text-slate-300">
                 Your customer contacts, citizen phone numbers, Aadhaar/certificate application transaction notes, and financial balances belong exclusively to your center.
               </p>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-700 dark:text-slate-300">
                 <b>We do not monetize, aggregate for credit profiling, or sell your customer directory to telemarketers, loan brokers, or ad platforms.</b>
               </p>
             </div>
           </section>
 
-          {/* Section 4 */}
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 text-xs font-bold border border-cyan-500/20">
+            <h2 className="text-base sm:text-lg font-bold text-slate-950 dark:text-white flex items-center gap-2.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-[#5b3ff5] dark:text-indigo-300 text-xs font-bold">
                 4
               </span>
-              Local-First Offline Storage & Security
+              Local-First Storage &amp; Security
             </h2>
             <p>
-              To maintain high counter speed during morning citizen rushes and tolerate broadband outages, DenBooks utilizes browser-level IndexedDB and encrypted local cache on your shop terminal. Data synchronizes over encrypted Transport Layer Security (TLS 1.3 / SSL) with Supabase Cloud PostgreSQL databases guarded by strict Row-Level Security (RLS) policies.
+              To maintain high counter speed during morning citizen rushes and tolerate broadband outages, DenBooks uses local browser cache synced over encrypted HTTPS (TLS) with Supabase Cloud PostgreSQL guarded by strict Row-Level Security (RLS) policies and server-side session verification.
             </p>
             <p>
-              Clerks operating the <b>/staff</b> counter POS have restricted permissions: they cannot access the owner&rsquo;s cloud database keys, total center profit summaries, or export sensitive customer directories without administrative authorization.
+              Clerks operating the <b>/staff</b> counter POS have restricted permissions: they cannot access the owner&rsquo;s cloud database keys, total center profit summaries, or owner settings. Staff PINs are stored as salted cryptographic hashes.
             </p>
           </section>
 
-          {/* Section 5 */}
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 text-xs font-bold border border-cyan-500/20">
+            <h2 className="text-base sm:text-lg font-bold text-slate-950 dark:text-white flex items-center gap-2.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-[#5b3ff5] dark:text-indigo-300 text-xs font-bold">
                 5
               </span>
-              Third-Party Services & Integrations
+              Third-Party Services &amp; Integrations
             </h2>
             <p>
               DenBooks interacts with limited third-party services exclusively to facilitate essential software functionality:
             </p>
-            <ul className="list-disc pl-5 space-y-1 text-slate-300">
-              <li><b>WhatsApp Web / Deep Linking:</b> Used to generate formatted thermal slips or balance alerts directly from your shop device; we do not intercept your personal WhatsApp chats.</li>
-              <li><b>NPCI Unified Payments Interface (UPI):</b> Dynamic QR codes generated on your screen route directly to your verified merchant VPA without intermediary storage of customer bank account credentials.</li>
-              <li><b>Cloud Database Hosting:</b> Scaled infrastructure managed via Supabase with automated regional backups and strict tenant segregation.</li>
+            <ul className="list-disc pl-5 space-y-1.5 text-slate-600 dark:text-slate-300">
+              <li><b>Razorpay Payment Gateway:</b> Subscription payments via UPI, Cards, and NetBanking are processed securely by Razorpay. DenBooks never stores your full card number, CVV, or banking passwords — only verified payment reference IDs and signatures.</li>
+              <li><b>WhatsApp Web / Deep Linking:</b> Used to generate formatted slips or balance alerts directly from your device; we do not intercept your personal WhatsApp chats.</li>
+              <li><b>Cloud Database Hosting:</b> Infrastructure managed via Supabase with automated backups and strict tenant segregation.</li>
             </ul>
           </section>
 
-          {/* Section 6 */}
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 text-xs font-bold border border-cyan-500/20">
+            <h2 className="text-base sm:text-lg font-bold text-slate-950 dark:text-white flex items-center gap-2.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-[#5b3ff5] dark:text-indigo-300 text-xs font-bold">
                 6
               </span>
-              Data Retention & Account Deletion
+              Data Retention &amp; Account Deletion
             </h2>
             <p>
               You maintain full authority to export your center&rsquo;s daybook invoices and customer lists in CSV/Excel formats at any time. If you decide to cancel your subscription or terminate your account, you may request permanent deletion of your cloud records by contacting our support desk.
             </p>
           </section>
 
-          {/* Section 7 */}
           <section className="space-y-3">
-            <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 text-xs font-bold border border-cyan-500/20">
+            <h2 className="text-base sm:text-lg font-bold text-slate-950 dark:text-white flex items-center gap-2.5">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-[#5b3ff5] dark:text-indigo-300 text-xs font-bold">
                 7
               </span>
-              Grievance Officer & Data Protection Contact
+              Grievance Officer &amp; Data Protection Contact
             </h2>
-            <div className="rounded-2xl border border-slate-700 bg-slate-900/90 p-5 space-y-2.5">
-              <p className="text-xs text-slate-300">
+            <div className="rounded-2xl border border-slate-200 dark:border-indigo-900/60 bg-slate-50 dark:bg-indigo-950/40 p-5 space-y-2.5">
+              <p className="text-xs text-slate-600 dark:text-slate-300">
                 If you have questions regarding this Privacy Policy, your data rights, or suspect any security discrepancy, you may directly reach our Grievance Redressal Officer:
               </p>
-              <div className="grid sm:grid-cols-2 gap-3 text-xs text-slate-300 pt-1">
+              <div className="grid sm:grid-cols-2 gap-3 text-xs pt-1">
                 <div>
-                  <span className="text-slate-500 block">Designated Officer:</span>
-                  <span className="font-semibold text-slate-200">Muhammed Anees E K V</span>
-                  <span className="block text-[11px] text-cyan-400">Lead Operations & Compliance</span>
+                  <span className="text-slate-500 dark:text-slate-400 block">Designated Officer:</span>
+                  <span className="font-semibold text-slate-950 dark:text-white">Muhammed Anees E K V</span>
+                  <span className="block text-[11px] text-[#5b3ff5] dark:text-indigo-300">Lead Operations &amp; Compliance</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Contact Phone:</span>
-                  <a href="tel:+917012584152" className="font-semibold text-slate-200 hover:text-cyan-400">
+                  <span className="text-slate-500 dark:text-slate-400 block">Contact Phone:</span>
+                  <a href="tel:+917012584152" className="font-semibold text-slate-950 dark:text-white hover:text-[#5b3ff5]">
                     +91 70125 84152
                   </a>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Support Email:</span>
-                  <a href="mailto:support@denbooks.in" className="font-semibold text-cyan-400 hover:underline">
+                  <span className="text-slate-500 dark:text-slate-400 block">Support Email:</span>
+                  <a href="mailto:support@denbooks.in" className="font-semibold text-[#5b3ff5] dark:text-indigo-300 hover:underline">
                     support@denbooks.in
                   </a>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Merchant Hotline:</span>
-                  <a href="https://wa.me/917012584152" className="font-semibold text-emerald-400 hover:underline">
+                  <span className="text-slate-500 dark:text-slate-400 block">Merchant Hotline:</span>
+                  <a href="https://wa.me/917012584152" className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
                     +91 70125 84152 (WhatsApp)
                   </a>
                 </div>
                 <div className="sm:col-span-2">
-                  <span className="text-slate-500 block">Geographic Office Address:</span>
-                  <span className="font-semibold text-slate-200">SRB Studios, Kerala, India</span>
+                  <span className="text-slate-500 dark:text-slate-400 block">Geographic Office Address:</span>
+                  <span className="font-semibold text-slate-950 dark:text-white">SRB Studios, Kerala, India</span>
                 </div>
               </div>
             </div>
           </section>
         </div>
 
-        {/* Footer Link Navigation */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-4">
-            <Link href="/terms" className="hover:text-cyan-400 transition">
+            <Link href="/terms" className="hover:text-[#5b3ff5] dark:hover:text-white transition font-medium">
               Terms of Service
             </Link>
-            <span>•</span>
-            <Link href="/refund-policy" className="hover:text-cyan-400 transition">
-              Refund & Cancellation Policy
+            <span>·</span>
+            <Link href="/refund-policy" className="hover:text-[#5b3ff5] dark:hover:text-white transition font-medium">
+              Refund &amp; Cancellation Policy
             </Link>
           </div>
-          <p>© {new Date().getFullYear()} DenBooks • SRB Studios</p>
+          <p>© {new Date().getFullYear()} DenBooks · SRB Studios</p>
         </div>
-      </main>
-    </div>
+      </section>
+    </MarketingShell>
   );
 }

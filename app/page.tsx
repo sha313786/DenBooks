@@ -154,7 +154,7 @@ export default function LandingPage() {
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs font-medium text-slate-700 dark:text-slate-300">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 size={15} className="text-[#5b3ff5] dark:text-indigo-400" />
-                  No card required
+                  UPI, Cards &amp; NetBanking
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 size={15} className="text-[#5b3ff5] dark:text-indigo-400" />
