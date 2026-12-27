@@ -111,11 +111,11 @@ export default function LandingPage() {
 
               <h1 className="text-[2.45rem] sm:text-[3.35rem] font-extrabold tracking-[-0.035em] text-slate-950 dark:text-white leading-[1.06]">
                 Know your real{" "}
-                <span className="relative inline-block bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] bg-clip-text text-transparent">
+                <span className="relative inline-block bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] bg-clip-text text-transparent pb-1">
                   profit
                   <svg
                     viewBox="0 0 140 12"
-                    className="absolute -bottom-1 left-0 w-full h-3 text-[#5b3ff5]/60 dark:text-indigo-400/70"
+                    className="absolute -bottom-1.5 left-0 w-full h-3 text-[#5b3ff5]/65 dark:text-indigo-400/75"
                     fill="none"
                   >
                     <path

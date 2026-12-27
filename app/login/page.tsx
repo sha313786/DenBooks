@@ -80,10 +80,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen w-full grid lg:grid-cols-12 bg-[#f2f4fc] dark:bg-[#0b1026] text-slate-900 dark:text-white font-sans antialiased">
+    <div className="min-h-screen w-full grid md:grid-cols-12 bg-[#f2f4fc] dark:bg-[#0b1026] text-slate-900 dark:text-white font-sans antialiased">
       {/* LEFT PANEL: Vibrant Brand Showcase */}
       <aside
-        className="keep-gradient relative hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-between overflow-hidden p-12 xl:p-16 text-white keep-white"
+        className="keep-gradient relative hidden md:flex md:col-span-5 lg:col-span-6 xl:col-span-7 flex-col justify-between overflow-hidden p-10 lg:p-12 xl:p-16 text-white keep-white"
         style={{
           background: "linear-gradient(135deg, #0e1954 0%, #1c2b8f 52%, #3454e8 100%)",
         }}
@@ -163,17 +163,17 @@ export default function LoginPage() {
         </div>
 
         {/* Footer Copyright */}
-        <div className="relative z-10 text-xs text-indigo-200 keep-white">
+        <div className="relative z-10 text-xs keep-white" style={{ color: "rgba(224, 231, 255, 0.85)" }}>
           © {new Date().getFullYear()} DenBooks · Accounting for Citizen Service Centers
         </div>
       </aside>
 
       {/* RIGHT PANEL: Floating Sign-In Card */}
-      <main className="relative lg:col-span-6 xl:col-span-5 flex flex-col justify-center items-center px-4 py-12 sm:px-8 overflow-hidden">
+      <main className="relative md:col-span-7 lg:col-span-6 xl:col-span-5 flex flex-col justify-center items-center px-4 py-12 sm:px-8 overflow-hidden">
         {/* Subtle decorative dot grid */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-6 right-6 hidden sm:grid grid-cols-5 gap-2.5 opacity-40"
+          className="pointer-events-none absolute top-16 right-6 hidden sm:grid grid-cols-5 gap-2.5 opacity-40"
         >
           {Array.from({ length: 15 }).map((_, i) => (
             <span key={i} className="h-1.5 w-1.5 rounded-full bg-[#6d4aff]/50" />

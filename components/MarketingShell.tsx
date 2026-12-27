@@ -107,7 +107,10 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1">{children}</main>
 
       {/* Deep Navy Footer */}
-      <footer className="bg-[#0e1435] text-slate-300 border-t border-indigo-900/40">
+      <footer
+        className="keep-gradient keep-white border-t border-indigo-900/40"
+        style={{ backgroundColor: "#0e1435", color: "#cbd5e1" }}
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img
@@ -116,20 +119,20 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
               className="h-8 w-8 rounded-lg object-cover ring-1 ring-white/15"
             />
             <div className="leading-tight">
-              <p className="text-sm font-bold text-white keep-white">DenBooks</p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-sm font-bold text-white keep-white" style={{ color: "#ffffff" }}>DenBooks</p>
+              <p className="text-[11px]" style={{ color: "#94a3b8" }}>
                 © {new Date().getFullYear()} DenBooks · Accounting for Citizen Service Centers
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-slate-300">
-            <Link href="/features" className="hover:text-white transition">Features</Link>
-            <Link href="/simulator" className="hover:text-white transition">Simulator</Link>
-            <Link href="/pricing" className="hover:text-white transition">Pricing</Link>
-            <Link href="/staff/login" className="hover:text-white transition">Staff Desk</Link>
-            <Link href="/privacy" className="hover:text-white transition">Privacy</Link>
-            <Link href="/terms" className="hover:text-white transition">Terms</Link>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium" style={{ color: "#cbd5e1" }}>
+            <Link href="/features" className="hover:text-white transition keep-white" style={{ color: "#cbd5e1" }}>Features</Link>
+            <Link href="/simulator" className="hover:text-white transition keep-white" style={{ color: "#cbd5e1" }}>Simulator</Link>
+            <Link href="/pricing" className="hover:text-white transition keep-white" style={{ color: "#cbd5e1" }}>Pricing</Link>
+            <Link href="/staff/login" className="hover:text-white transition keep-white" style={{ color: "#cbd5e1" }}>Staff Desk</Link>
+            <Link href="/privacy" className="hover:text-white transition keep-white" style={{ color: "#cbd5e1" }}>Privacy</Link>
+            <Link href="/terms" className="hover:text-white transition keep-white" style={{ color: "#cbd5e1" }}>Terms</Link>
           </div>
         </div>
       </footer>
