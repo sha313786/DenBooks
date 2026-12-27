@@ -917,8 +917,8 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
             </div>
           </div>
 
-          {/* Horizontal Nav Pills (visible on tablet/desktop too for quick switching) */}
-          <nav className="flex flex-wrap items-center gap-1 rounded-2xl border border-slate-200/80 dark:border-indigo-900/60 bg-slate-50 dark:bg-indigo-950/60 p-1 max-w-full">
+          {/* Horizontal Nav Pills (mobile/tablet only — desktop uses left sidebar) */}
+          <nav className="flex lg:hidden flex-wrap items-center gap-1 rounded-2xl border border-slate-200/80 dark:border-indigo-900/60 bg-slate-50 dark:bg-indigo-950/60 p-1 max-w-full">
             {navLinks.map((item) => {
               const Icon = item.icon;
               const isActive = pathname === item.href;

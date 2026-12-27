@@ -90,9 +90,9 @@ export default function LoginPage() {
       >
         {/* Decorative abstract curves */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <div className="absolute -top-28 -right-24 h-[460px] w-[460px] rounded-full bg-gradient-to-br from-[#6d4aff]/50 to-[#38bdf8]/20 blur-3xl" />
-          <div className="absolute -bottom-32 -left-24 h-[420px] w-[420px] rounded-full bg-[#4f46e5]/40 blur-3xl" />
-          <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#091240]/60 to-transparent" />
+          <div className="keep-gradient absolute -top-28 -right-24 h-[460px] w-[460px] rounded-full bg-gradient-to-br from-[#6d4aff]/50 to-[#38bdf8]/20 blur-3xl" />
+          <div className="keep-gradient absolute -bottom-32 -left-24 h-[420px] w-[420px] rounded-full bg-[#4f46e5]/40 blur-3xl" />
+          <div className="keep-gradient absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[#091240]/60 to-transparent" />
           <svg
             className="absolute bottom-0 left-0 w-full h-44 text-[#2f6bff]/25"
             viewBox="0 0 800 180"
