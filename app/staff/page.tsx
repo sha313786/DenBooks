@@ -313,6 +313,7 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
 
   // Verify authentication on mount
   useEffect(() => {
+    let cancelled = false;
     const activeSession = getStaffSession();
     if (activeSession) {
       setSession(activeSession);
@@ -323,14 +324,10 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
       return;
     }
 
-    // Check if user is an Admin / Owner logged in via Supabase previewing the staff counter desk
-    const isDevAdmin =
-      typeof document !== "undefined" && document.cookie.includes("sb-");
-
-    if (isDevAdmin) {
+    const createOwnerPreviewSession = (ownerName = "Admin (Owner)") => {
       const ownerSession: StaffSession = {
         employeeId: "emp-admin-owner",
-        employeeName: "Admin (Owner)",
+        employeeName: ownerName,
         phone: "Administrator",
         role: normalizeRole("Branch Supervisor"),
         loginTime: new Date().toISOString(),
@@ -341,13 +338,42 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
         localStorage.removeItem("dd_staff_session_v1");
         localStorage.setItem("dd_staff_session_v2", JSON.stringify(ownerSession));
       } catch {}
-      setSession(ownerSession);
-      setLoadingSession(false);
+      if (!cancelled) {
+        setSession(ownerSession);
+        setLoadingSession(false);
+      }
+    };
+
+    // Fast path if client-readable Supabase cookie exists
+    const hasClientSbCookie =
+      typeof document !== "undefined" && document.cookie.includes("sb-");
+    if (hasClientSbCookie) {
+      createOwnerPreviewSession();
       return;
     }
 
-    // Not authenticated, redirect to staff login
-    window.location.replace("/staff/login");
+    // Fallback: verify Supabase Auth session asynchronously (works even with HttpOnly cookies)
+    supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        if (cancelled) return;
+        if (data?.user) {
+          createOwnerPreviewSession(
+            data.user.user_metadata?.full_name || "Admin (Owner)"
+          );
+        } else {
+          window.location.replace("/staff/login");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          window.location.replace("/staff/login");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   // Load business data (isolated to logged-in counter employee, parallel & progressive)
