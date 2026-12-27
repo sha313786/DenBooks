@@ -74,10 +74,10 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
               </Link>
               <Link
                 href="/signup"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] hover:brightness-110 px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_rgba(79,70,229,0.32)] transition"
+                className="keep-gradient hidden sm:inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] hover:brightness-110 px-4 py-2 text-[13px] font-semibold text-white keep-white shadow-[0_6px_18px_rgba(79,70,229,0.32)] transition"
               >
-                <span>Get started</span>
-                <ArrowRight size={14} />
+                <span className="text-white keep-white">Get started</span>
+                <ArrowRight size={14} className="text-white keep-white" />
               </Link>
             </div>
           </div>
@@ -116,7 +116,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
               className="h-8 w-8 rounded-lg object-cover ring-1 ring-white/15"
             />
             <div className="leading-tight">
-              <p className="text-sm font-bold text-white">DenBooks</p>
+              <p className="text-sm font-bold text-white keep-white">DenBooks</p>
               <p className="text-[11px] text-slate-400">
                 © {new Date().getFullYear()} DenBooks · Accounting for Citizen Service Centers
               </p>

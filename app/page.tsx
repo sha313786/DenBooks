@@ -95,8 +95,8 @@ export default function LandingPage() {
       <section className="relative overflow-hidden">
         {/* Decorative abstract curves (light & dark adaptive) */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <div className="absolute -top-24 -right-28 h-[520px] w-[520px] rounded-full bg-gradient-to-br from-[#5b3ff5]/30 via-[#2f6bff]/25 to-transparent blur-2xl dark:from-[#5b3ff5]/45 dark:via-[#2563eb]/35" />
-          <div className="absolute top-12 right-[12%] h-[360px] w-[360px] rounded-full bg-gradient-to-tr from-[#38bdf8]/20 via-[#6366f1]/20 to-transparent blur-3xl dark:from-[#3b82f6]/30" />
+          <div className="keep-gradient absolute -top-24 -right-28 h-[520px] w-[520px] rounded-full bg-gradient-to-br from-[#5b3ff5]/30 via-[#2f6bff]/25 to-transparent blur-2xl dark:from-[#5b3ff5]/45 dark:via-[#2563eb]/35" />
+          <div className="keep-gradient absolute top-12 right-[12%] h-[360px] w-[360px] rounded-full bg-gradient-to-tr from-[#38bdf8]/20 via-[#6366f1]/20 to-transparent blur-3xl dark:from-[#3b82f6]/30" />
           <div className="absolute -bottom-24 -left-24 h-[360px] w-[360px] rounded-full bg-[#818cf8]/15 blur-3xl dark:bg-[#4f46e5]/25" />
         </div>
 
@@ -136,11 +136,11 @@ export default function LandingPage() {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/signup"
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] hover:brightness-110 px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(79,70,229,0.35)] transition active:scale-[0.98]"
+                  className="keep-gradient inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] hover:brightness-110 px-6 py-3 text-sm font-semibold text-white keep-white shadow-[0_10px_28px_rgba(79,70,229,0.35)] transition active:scale-[0.98]"
                 >
-                  <Zap size={15} className="fill-current" />
-                  <span>Start 14-day free trial</span>
-                  <ArrowRight size={15} />
+                  <Zap size={15} className="fill-current text-white keep-white" />
+                  <span className="text-white keep-white">Start 14-day free trial</span>
+                  <ArrowRight size={15} className="text-white keep-white" />
                 </Link>
                 <Link
                   href="/pricing"
@@ -221,9 +221,9 @@ export default function LandingPage() {
                                 key={s.id}
                                 type="button"
                                 onClick={() => setSelectedIdx(i)}
-                                className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                                className={`keep-gradient inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                                   selected
-                                    ? "bg-gradient-to-r from-[#5b3ff5] to-[#3b82f6] text-white shadow-sm"
+                                    ? "bg-gradient-to-r from-[#5b3ff5] to-[#3b82f6] text-white keep-white shadow-sm"
                                     : "border border-slate-200 dark:border-indigo-800/70 bg-white dark:bg-indigo-950/40 text-slate-700 dark:text-slate-300 hover:border-indigo-300"
                                 }`}
                               >
@@ -266,7 +266,7 @@ export default function LandingPage() {
                         </div>
 
                         {/* Net Shop Profit (Highlighted Emerald Row) */}
-                        <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-[#dcfce7] to-[#d1fae5] dark:from-emerald-500/20 dark:to-teal-500/15 border border-emerald-200/80 dark:border-emerald-500/30 px-4 py-3.5">
+                        <div className="keep-gradient flex items-center justify-between rounded-2xl bg-gradient-to-r from-[#dcfce7] to-[#d1fae5] dark:from-emerald-500/20 dark:to-teal-500/15 border border-emerald-200/80 dark:border-emerald-500/30 px-4 py-3.5">
                           <div className="flex items-center gap-3 min-w-0">
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-200/80 dark:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300">
                               <TrendingUp size={15} />
@@ -403,9 +403,9 @@ export default function LandingPage() {
 
                   <div className="relative space-y-3.5">
                     <div
-                      className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl ${card.iconBg} text-white shadow-md`}
+                      className={`keep-gradient inline-flex h-11 w-11 items-center justify-center rounded-2xl ${card.iconBg} text-white keep-white shadow-md`}
                     >
-                      <Icon size={20} />
+                      <Icon size={20} className="text-white keep-white" />
                     </div>
                     <h2 className="text-base font-bold text-slate-950 dark:text-white">
                       {card.title}

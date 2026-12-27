@@ -82,7 +82,12 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen w-full grid lg:grid-cols-12 bg-[#f2f4fc] dark:bg-[#0b1026] text-slate-900 dark:text-white font-sans antialiased">
       {/* LEFT PANEL: Vibrant Brand Showcase */}
-      <aside className="relative hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0e1954] via-[#1c2b8f] to-[#3454e8] p-12 xl:p-16 text-white">
+      <aside
+        className="keep-gradient relative hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-between overflow-hidden p-12 xl:p-16 text-white keep-white"
+        style={{
+          background: "linear-gradient(135deg, #0e1954 0%, #1c2b8f 52%, #3454e8 100%)",
+        }}
+      >
         {/* Decorative abstract curves */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <div className="absolute -top-28 -right-24 h-[460px] w-[460px] rounded-full bg-gradient-to-br from-[#6d4aff]/50 to-[#38bdf8]/20 blur-3xl" />
@@ -106,13 +111,13 @@ export default function LoginPage() {
               alt="DenBooks"
               className="h-10 w-10 rounded-xl object-cover ring-2 ring-white/20 shadow-lg group-hover:scale-105 transition"
             />
-            <span className="text-xl font-bold tracking-tight text-white">DenBooks</span>
+            <span className="text-xl font-bold tracking-tight text-white keep-white">DenBooks</span>
           </Link>
         </div>
 
         {/* Center Headline & Feature Highlights */}
         <div className="relative z-10 max-w-lg space-y-7">
-          <h1 className="text-4xl xl:text-[3.1rem] font-extrabold tracking-[-0.03em] leading-[1.1] text-white">
+          <h1 className="text-4xl xl:text-[3.1rem] font-extrabold tracking-[-0.03em] leading-[1.1] text-white keep-white">
             Smart Accounting
             <br />
             for a{" "}
@@ -134,7 +139,7 @@ export default function LoginPage() {
             Business
           </h1>
 
-          <p className="text-base leading-relaxed text-indigo-100/90 max-w-md">
+          <p className="text-base leading-relaxed text-indigo-100 keep-white max-w-md">
             Track profits, manage payments, and grow your center with DenBooks.
           </p>
 
@@ -146,11 +151,11 @@ export default function LoginPage() {
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <li key={item.label} className="flex items-center gap-3.5 text-sm font-medium text-white/95">
+                <li key={item.label} className="flex items-center gap-3.5 text-sm font-medium text-white keep-white">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#1e3a8a] shadow-md">
                     <Icon size={17} />
                   </span>
-                  <span>{item.label}</span>
+                  <span className="text-white keep-white">{item.label}</span>
                 </li>
               );
             })}
@@ -158,7 +163,7 @@ export default function LoginPage() {
         </div>
 
         {/* Footer Copyright */}
-        <div className="relative z-10 text-xs text-indigo-200/80">
+        <div className="relative z-10 text-xs text-indigo-200 keep-white">
           © {new Date().getFullYear()} DenBooks · Accounting for Citizen Service Centers
         </div>
       </aside>
@@ -270,11 +275,11 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] hover:brightness-110 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(79,70,229,0.32)] transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                className="keep-gradient w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] hover:brightness-110 py-3 text-sm font-semibold text-white keep-white shadow-[0_10px_24px_rgba(79,70,229,0.32)] transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
               >
-                <LogIn size={16} />
-                <span>{loading ? "Signing in..." : "Sign In to Dashboard"}</span>
-                <ArrowRight size={15} />
+                <LogIn size={16} className="text-white keep-white" />
+                <span className="text-white keep-white">{loading ? "Signing in..." : "Sign In to Dashboard"}</span>
+                <ArrowRight size={15} className="text-white keep-white" />
               </button>
             </form>
 
