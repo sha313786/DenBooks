@@ -33,8 +33,6 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json().catch(() => ({}));
-    const rawAmount = Number(body?.amount);
-    const amount = Math.round(rawAmount);
     const currency =
       typeof body?.currency === "string" && body.currency.trim()
         ? body.currency.trim().toUpperCase()
@@ -43,6 +41,29 @@ export async function POST(req: Request) {
       typeof body?.receipt === "string" && body.receipt.trim()
         ? body.receipt.trim().slice(0, 40)
         : `db_${Date.now()}`;
+
+    // Authoritative server-side plan pricing (prevents client-side amount tampering)
+    const planPricesInr: Record<string, { monthly: number; annual: number }> = {
+      single: { monthly: 199, annual: 1499 },
+      starter: { monthly: 199, annual: 1499 },
+      pro: { monthly: 349, annual: 2499 },
+      multi: { monthly: 699, annual: 4999 },
+    };
+
+    const planKey =
+      typeof body?.plan === "string" ? body.plan.trim().toLowerCase() : "";
+    const billingCycle =
+      body?.billingCycle === "monthly" ? "monthly" : "annual";
+
+    let amount: number;
+    if (planKey && planPricesInr[planKey]) {
+      amount = planPricesInr[planKey][billingCycle] * 100;
+    } else {
+      return NextResponse.json(
+        { error: "Invalid subscription plan selected." },
+        { status: 400, headers: NO_STORE }
+      );
+    }
 
     if (!Number.isFinite(amount) || amount < 100) {
       return NextResponse.json(

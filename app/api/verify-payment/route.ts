@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
+import Razorpay from "razorpay";
 import { createClient } from "@supabase/supabase-js";
 import { createSupabaseRouteClient } from "@/lib/supabase-server";
 
@@ -75,17 +76,66 @@ export async function POST(req: Request) {
       );
     }
 
-    // Activate subscription for the authenticated user's tenant in Supabase
-    const planRaw = typeof body?.plan === "string" ? body.plan.trim().toLowerCase() : "pro";
-    const plan = ["single", "pro", "multi", "monthly", "yearly"].includes(planRaw) ? planRaw : "pro";
-    const billingCycle = body?.billingCycle === "monthly" ? "monthly" : "annual";
+    // Verify authoritative order details from Razorpay (prevents plan/amount tampering & cross-user replay)
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    let plan = "pro";
+    let billingCycle: "monthly" | "annual" = "annual";
+    let paidAmount = 0;
+
+    if (keyId) {
+      try {
+        const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
+        const order: any = await razorpay.orders.fetch(orderId);
+        const notes = order?.notes || {};
+
+        if (notes.user_id && notes.user_id !== user.id) {
+          return NextResponse.json(
+            { success: false, error: "Payment order does not belong to this account." },
+            { status: 403, headers: NO_STORE }
+          );
+        }
+
+        const notePlan = typeof notes.plan === "string" ? notes.plan.trim().toLowerCase() : "";
+        if (["single", "starter", "pro", "multi", "monthly", "yearly"].includes(notePlan)) {
+          plan = notePlan === "starter" ? "single" : notePlan;
+        }
+        billingCycle = notes.billing_cycle === "monthly" ? "monthly" : "annual";
+        paidAmount = Number(order?.amount || 0) / 100;
+      } catch (err: any) {
+        console.error("Failed to fetch Razorpay order:", err?.message || err);
+        return NextResponse.json(
+          { success: false, error: "Unable to verify payment order with Razorpay." },
+          { status: 502, headers: NO_STORE }
+        );
+      }
+    } else {
+      const planRaw = typeof body?.plan === "string" ? body.plan.trim().toLowerCase() : "pro";
+      plan = ["single", "pro", "multi", "monthly", "yearly"].includes(planRaw) ? planRaw : "pro";
+      billingCycle = body?.billingCycle === "monthly" ? "monthly" : "annual";
+      paidAmount = Number(body?.amount) || 0;
+    }
+
     const addDays = billingCycle === "annual" ? 365 : 30;
-    const paidAmount = Number(body?.amount) || 0;
 
     let updatedTenant: any = null;
     const adminClient = getAdminClient();
 
     if (adminClient) {
+      // Replay protection: block reusing the same Razorpay payment_id to extend expiry repeatedly
+      const { data: existingPayment } = await adminClient
+        .from("payment_submissions")
+        .select("id")
+        .or(`id.eq.rzp_${paymentId},utr_number.eq.${paymentId}`)
+        .limit(1)
+        .maybeSingle();
+
+      if (existingPayment) {
+        return NextResponse.json(
+          { success: false, error: "This payment has already been processed." },
+          { status: 409, headers: NO_STORE }
+        );
+      }
+
       // Look up tenant by owner_email first, then by user.id
       let tenant: any = null;
       if (user.email) {
