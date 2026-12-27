@@ -812,150 +812,228 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
       : 52;
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100 flex flex-col font-sans">
-      {/* SaaS Top Header */}
-      <header className="border-b border-slate-800/80 bg-[#0e1526]/90 backdrop-blur-md px-4 md:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 shadow-sm">
-        <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="flex h-9 w-9 shrink-0 items-center justify-center group">
+    <div className="min-h-screen bg-[#f3f5fc] dark:bg-[#0b1026] text-slate-900 dark:text-slate-100 flex font-sans">
+      {/* ===== DESKTOP DEEP NAVY SIDEBAR (Mockup Match) ===== */}
+      <aside
+        className="keep-gradient keep-white hidden lg:flex w-60 shrink-0 flex-col justify-between sticky top-0 h-screen px-4 py-5 text-white overflow-y-auto border-r border-indigo-950/60"
+        style={{
+          background: "linear-gradient(180deg, #0d1440 0%, #11194f 60%, #182369 100%)",
+        }}
+      >
+        <div className="space-y-6">
+          {/* Center Brand */}
+          <Link href="/dashboard" className="flex flex-col items-center text-center gap-2 pt-1 group">
             <img
               src={logoUrl || "/logo.png"}
               alt="DenBooks Logo"
-              className="h-9 w-9 rounded-xl shadow-md shadow-cyan-500/25 object-cover group-hover:scale-105 transition"
+              className="h-12 w-12 rounded-2xl object-cover ring-2 ring-white/20 shadow-lg group-hover:scale-105 transition"
             />
-          </Link>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold tracking-tight text-white">{shopName || "DenBooks"}</span>
-              <span className="text-[10px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md">
-                Owner
-              </span>
+            <div>
+              <p className="text-sm font-extrabold tracking-wide text-white keep-white uppercase">
+                {shopName || "DenBooks"}
+              </p>
+              <p className="text-[11px] text-indigo-200/80 keep-white font-medium mt-0.5">
+                {ownerName || "Center Owner"} · {stateName}
+              </p>
             </div>
-            <p className="text-[11px] text-slate-400 font-medium">
-              {ownerName ? `${ownerName} · ` : ""}<span className="text-slate-300">{stateName}</span>
-            </p>
+          </Link>
+
+          {/* Primary Nav */}
+          <nav className="space-y-1.5">
+            {navLinks.map((item) => {
+              const Icon = item.icon;
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`keep-gradient flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] font-semibold transition ${
+                    isActive
+                      ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] text-white keep-white shadow-[0_8px_20px_rgba(79,70,229,0.4)]"
+                      : "text-indigo-100/80 keep-white hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <Icon size={16} className="shrink-0 text-white keep-white" />
+                  <span className="text-white keep-white">{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Secondary Actions */}
+          <div className="pt-4 border-t border-white/10 space-y-1.5">
+            <button
+              type="button"
+              onClick={() => setShowSettings(true)}
+              className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13px] font-medium text-indigo-100/80 keep-white hover:bg-white/10 hover:text-white transition cursor-pointer"
+            >
+              <Settings size={16} className="shrink-0 text-indigo-200 keep-white" />
+              <span className="text-white keep-white">Settings</span>
+            </button>
+            <Link
+              href="/faq"
+              className="flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13px] font-medium text-indigo-100/80 keep-white hover:bg-white/10 hover:text-white transition"
+            >
+              <MessageSquare size={16} className="shrink-0 text-indigo-200 keep-white" />
+              <span className="text-white keep-white">Help &amp; Support</span>
+            </Link>
           </div>
         </div>
 
-        {/* ===== PRIMARY MODULE NAVIGATION ===== */}
-        <nav className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800/90 bg-[#121b2f] p-1 max-w-full shadow-inner">
-          {navLinks.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap ${
-                  isActive
-                    ? "bg-indigo-600 text-white font-bold shadow-sm shadow-indigo-600/20"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
-                }`}
-              >
-                <Icon size={13} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Visual separator between primary nav and secondary actions */}
-        <div className="h-5 w-px bg-slate-700 mx-2 hidden sm:block" />
-
-        {/* ===== SECONDARY ACTIONS ===== */}
-        <div className="flex items-center gap-2">
-          {/* Subscription Status Indicator */}
-          {subState && (
-            <Link
-              href="/dashboard/subscription"
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition shadow-sm ${
-                subState.is_locked || subState.status === "suspended"
-                  ? "border-rose-500/50 bg-rose-500/15 text-rose-300 animate-pulse hover:bg-rose-500/25"
-                  : subState.plan === "free" || subState.status === "expired"
-                  ? "border-indigo-500/40 bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25"
-                  : subState.status === "trial"
-                  ? "border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20"
-                  : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
-              }`}
-              title="Click to view subscription & license management"
-            >
-              {subState.is_locked || subState.status === "suspended" ? (
-                <>
-                  <Lock size={12} />
-                  <span>Suspended</span>
-                </>
-              ) : subState.plan === "free" || subState.status === "expired" ? (
-                <>
-                  <Zap size={12} />
-                  <span>Free Plan · Upgrade</span>
-                </>
-              ) : subState.status === "trial" ? (
-                <>
-                  <Clock3 size={12} />
-                  <span>Trial: {getDaysRemaining(subState.subscription_expires_at)}d left</span>
-                </>
-              ) : (
-                <>
-                  <ShieldCheck size={12} />
-                  <span>{subState.plan === "yearly" ? "Pro" : "Monthly"}: {getDaysRemaining(subState.subscription_expires_at)}d</span>
-                </>
-              )}
-            </Link>
-          )}
-
-          {/* Front Desk Shortcut */}
+        {/* Bottom Upgrade Card */}
+        <div className="mt-6 rounded-2xl border border-white/15 bg-white/10 backdrop-blur-sm p-4 text-center space-y-2.5">
+          <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-amber-400/20 text-amber-300">
+            <Sparkles size={15} />
+          </div>
+          <p className="text-xs font-bold text-white keep-white leading-snug">
+            {subState && !subState.is_locked && subState.status === "active"
+              ? `${subState.plan === "yearly" ? "Pro" : "Active"} License`
+              : "Upgrade to Pro Plan"}
+          </p>
           <Link
-            href="/staff"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-teal-500/40 bg-teal-500/10 px-3 py-1.5 text-xs font-bold text-teal-300 hover:bg-teal-500/20 hover:border-teal-400 transition shadow-sm"
+            href="/dashboard/subscription"
+            className="block w-full rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 py-1.5 text-[11px] font-bold text-white keep-white transition"
           >
-            <span>Front Desk &rarr;</span>
+            View Plans &rarr;
           </Link>
-
-          {/* Theme Toggle Button */}
-          <ThemeToggle />
-
-          {/* Settings Button */}
-          <button
-            type="button"
-            onClick={() => setShowSettings(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-500 hover:text-white transition shadow-sm"
-            title="Center Profile, Staff, Wallets & Subscription"
-          >
-            <Settings size={14} className="text-cyan-400" />
-            <span className="hidden sm:inline">Settings</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={async () => {
-              triggerGlobalLoader("Signing out...");
-              try {
-                await supabase.auth.signOut({ scope: "local" });
-                await fetch("/api/staff/logout", { method: "POST" });
-              } catch {}
-              if (typeof document !== "undefined") {
-                clearTenantCache();
-                try {
-                  localStorage.removeItem("dd_staff_session_v2");
-                  localStorage.removeItem("dd_staff_session_v1");
-                } catch {}
-                window.location.href = "/";
-              } else {
-                router.push("/");
-              }
-            }}
-            className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-200 transition ml-1 px-2 py-1 rounded-lg hover:bg-slate-800/50 cursor-pointer"
-            title="Sign Out"
-          >
-            <LogOut size={13} />
-            <span className="hidden sm:inline">Sign Out</span>
-          </button>
         </div>
-      </header>
+      </aside>
 
-      {/* Main Content Area */}
-      <main className="flex-1 p-4 md:p-6">
-        {children}
-      </main>
+      {/* ===== RIGHT COLUMN: TOP BAR + MAIN CONTENT ===== */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Crisp Floating Top Bar */}
+        <header className="border-b border-slate-200/80 dark:border-indigo-900/50 bg-white/95 dark:bg-[#111736]/95 backdrop-blur-md px-4 md:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 shadow-[0_2px_12px_rgba(37,43,104,0.05)]">
+          {/* Mobile Brand */}
+          <div className="flex lg:hidden items-center gap-2.5">
+            <Link href="/dashboard" className="flex h-8 w-8 shrink-0 items-center justify-center">
+              <img
+                src={logoUrl || "/logo.png"}
+                alt="DenBooks Logo"
+                className="h-8 w-8 rounded-lg object-cover"
+              />
+            </Link>
+            <div>
+              <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">{shopName || "DenBooks"}</span>
+            </div>
+          </div>
+
+          {/* Horizontal Nav Pills (visible on tablet/desktop too for quick switching) */}
+          <nav className="flex flex-wrap items-center gap-1 rounded-2xl border border-slate-200/80 dark:border-indigo-900/60 bg-slate-50 dark:bg-indigo-950/60 p-1 max-w-full">
+            {navLinks.map((item) => {
+              const Icon = item.icon;
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`keep-gradient inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap ${
+                    isActive
+                      ? "bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] text-white keep-white font-bold shadow-sm"
+                      : "text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-white dark:hover:bg-indigo-900/50"
+                  }`}
+                >
+                  <Icon size={13} className={isActive ? "text-white keep-white" : ""} />
+                  <span className={isActive ? "text-white keep-white" : ""}>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Secondary Actions */}
+          <div className="flex items-center gap-2">
+            {/* Subscription Status Indicator */}
+            {subState && (
+              <Link
+                href="/dashboard/subscription"
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition shadow-2xs ${
+                  subState.is_locked || subState.status === "suspended"
+                    ? "border-rose-300 dark:border-rose-500/50 bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                    : subState.plan === "free" || subState.status === "expired"
+                    ? "border-indigo-300 dark:border-indigo-500/40 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300"
+                    : subState.status === "trial"
+                    ? "border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                    : "border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                }`}
+                title="Click to view subscription & license management"
+              >
+                {subState.is_locked || subState.status === "suspended" ? (
+                  <>
+                    <Lock size={12} />
+                    <span>Suspended</span>
+                  </>
+                ) : subState.plan === "free" || subState.status === "expired" ? (
+                  <>
+                    <Zap size={12} />
+                    <span>Free Plan · Upgrade</span>
+                  </>
+                ) : subState.status === "trial" ? (
+                  <>
+                    <Clock3 size={12} />
+                    <span>Trial: {getDaysRemaining(subState.subscription_expires_at)}d left</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck size={12} />
+                    <span>{subState.plan === "yearly" ? "Pro" : "Monthly"}: {getDaysRemaining(subState.subscription_expires_at)}d</span>
+                  </>
+                )}
+              </Link>
+            )}
+
+            {/* Front Desk Shortcut */}
+            <Link
+              href="/staff"
+              className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 dark:border-indigo-700/60 bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition"
+            >
+              <span>Front Desk &rarr;</span>
+            </Link>
+
+            {/* Theme Toggle Button */}
+            <ThemeToggle />
+
+            {/* Settings Button (mobile/tablet) */}
+            <button
+              type="button"
+              onClick={() => setShowSettings(true)}
+              className="lg:hidden inline-flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-indigo-800 bg-white dark:bg-indigo-950/60 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition cursor-pointer"
+              title="Center Profile, Staff, Wallets & Subscription"
+            >
+              <Settings size={14} className="text-indigo-600 dark:text-indigo-300" />
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                triggerGlobalLoader("Signing out...");
+                try {
+                  await supabase.auth.signOut({ scope: "local" });
+                  await fetch("/api/staff/logout", { method: "POST" });
+                } catch {}
+                if (typeof document !== "undefined") {
+                  clearTenantCache();
+                  try {
+                    localStorage.removeItem("dd_staff_session_v2");
+                    localStorage.removeItem("dd_staff_session_v1");
+                  } catch {}
+                  window.location.href = "/";
+                } else {
+                  router.push("/");
+                }
+              }}
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-300 transition px-2 py-1.5 rounded-full hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+              title="Sign Out"
+            >
+              <LogOut size={14} />
+              <span className="hidden xl:inline">Sign Out</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Main Content Area */}
+        <main className="flex-1 p-4 md:p-6">
+          {children}
+        </main>
+      </div>
 
       {/* COMPREHENSIVE SETTINGS MODAL */}
       {showSettings && (

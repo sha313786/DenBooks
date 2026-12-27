@@ -278,98 +278,98 @@ html[data-theme="light"] [class*="bg-gradient-"]:not(.keep-gradient):not(button)
 
 /* 8. Specific KPI Cards & Containers: High-Contrast Light Mode Styling */
 /* Cash in Drawer / Green cards */
-html.light [class*="border-emerald"]:not(button),
-html[data-theme="light"] [class*="border-emerald"]:not(button) {
+html.light [class*="border-emerald"]:not(button):not(.keep-gradient),
+html[data-theme="light"] [class*="border-emerald"]:not(button):not(.keep-gradient) {
   background-color: #f0fdf4 !important;
   border-color: #86efac !important;
 }
-html.light [class*="border-emerald"] .text-white,
-html[data-theme="light"] [class*="border-emerald"] .text-white {
+html.light [class*="border-emerald"]:not(.keep-gradient) .text-white:not(.keep-white),
+html[data-theme="light"] [class*="border-emerald"]:not(.keep-gradient) .text-white:not(.keep-white) {
   color: #14532d !important;
 }
-html.light [class*="border-emerald"] [class*="text-emerald"],
-html[data-theme="light"] [class*="border-emerald"] [class*="text-emerald"] {
+html.light [class*="border-emerald"]:not(.keep-gradient) [class*="text-emerald"],
+html[data-theme="light"] [class*="border-emerald"]:not(.keep-gradient) [class*="text-emerald"] {
   color: #15803d !important;
 }
 
 /* UPI Received / Sky / Cyan cards */
-html.light [class*="border-cyan"]:not(button),
-html[data-theme="light"] [class*="border-cyan"]:not(button) {
+html.light [class*="border-cyan"]:not(button):not(.keep-gradient),
+html[data-theme="light"] [class*="border-cyan"]:not(button):not(.keep-gradient) {
   background-color: #f0f9ff !important;
   border-color: #7dd3fc !important;
 }
-html.light [class*="border-cyan"] .text-white,
-html[data-theme="light"] [class*="border-cyan"] .text-white {
+html.light [class*="border-cyan"]:not(.keep-gradient) .text-white:not(.keep-white),
+html[data-theme="light"] [class*="border-cyan"]:not(.keep-gradient) .text-white:not(.keep-white) {
   color: #0c4a6e !important;
 }
-html.light [class*="border-cyan"] [class*="text-cyan"],
-html[data-theme="light"] [class*="border-cyan"] [class*="text-cyan"] {
+html.light [class*="border-cyan"]:not(.keep-gradient) [class*="text-cyan"],
+html[data-theme="light"] [class*="border-cyan"]:not(.keep-gradient) [class*="text-cyan"] {
   color: #0284c7 !important;
 }
 
 /* Real Net Profit / Indigo cards */
-html.light [class*="border-indigo"]:not(button),
-html[data-theme="light"] [class*="border-indigo"]:not(button) {
+html.light [class*="border-indigo"]:not(button):not(.keep-gradient),
+html[data-theme="light"] [class*="border-indigo"]:not(button):not(.keep-gradient) {
   background-color: #eef2ff !important;
   border-color: #a5b4fc !important;
 }
-html.light [class*="border-indigo"] .text-white,
-html[data-theme="light"] [class*="border-indigo"] .text-white {
+html.light [class*="border-indigo"]:not(.keep-gradient) .text-white:not(.keep-white),
+html[data-theme="light"] [class*="border-indigo"]:not(.keep-gradient) .text-white:not(.keep-white) {
   color: #312e81 !important;
 }
-html.light [class*="border-indigo"] [class*="text-indigo"],
-html[data-theme="light"] [class*="border-indigo"] [class*="text-indigo"] {
+html.light [class*="border-indigo"]:not(.keep-gradient) [class*="text-indigo"],
+html[data-theme="light"] [class*="border-indigo"]:not(.keep-gradient) [class*="text-indigo"] {
   color: #4338ca !important;
 }
 
 /* Teal cards */
-html.light [class*="border-teal"]:not(button),
-html[data-theme="light"] [class*="border-teal"]:not(button) {
+html.light [class*="border-teal"]:not(button):not(.keep-gradient),
+html[data-theme="light"] [class*="border-teal"]:not(button):not(.keep-gradient) {
   background-color: #f0fdfa !important;
   border-color: #99f6e4 !important;
 }
-html.light [class*="border-teal"] .text-white,
-html[data-theme="light"] [class*="border-teal"] .text-white {
+html.light [class*="border-teal"]:not(.keep-gradient) .text-white:not(.keep-white),
+html[data-theme="light"] [class*="border-teal"]:not(.keep-gradient) .text-white:not(.keep-white) {
   color: #134e4a !important;
 }
-html.light [class*="border-teal"] [class*="text-teal"],
-html[data-theme="light"] [class*="border-teal"] [class*="text-teal"] {
+html.light [class*="border-teal"]:not(.keep-gradient) [class*="text-teal"],
+html[data-theme="light"] [class*="border-teal"]:not(.keep-gradient) [class*="text-teal"] {
   color: #0f766e !important;
 }
 
 /* Amber / Warning / Khata cards */
-html.light [class*="border-amber"]:not(button),
-html[data-theme="light"] [class*="border-amber"]:not(button) {
+html.light [class*="border-amber"]:not(button):not(.keep-gradient),
+html[data-theme="light"] [class*="border-amber"]:not(button):not(.keep-gradient) {
   background-color: #fffbeb !important;
   border-color: #fcd34d !important;
 }
-html.light [class*="border-amber"] .text-white,
-html[data-theme="light"] [class*="border-amber"] .text-white {
+html.light [class*="border-amber"]:not(.keep-gradient) .text-white:not(.keep-white),
+html[data-theme="light"] [class*="border-amber"]:not(.keep-gradient) .text-white:not(.keep-white) {
   color: #78350f !important;
 }
-html.light [class*="border-amber"] [class*="text-amber"],
-html[data-theme="light"] [class*="border-amber"] [class*="text-amber"] {
+html.light [class*="border-amber"]:not(.keep-gradient) [class*="text-amber"],
+html[data-theme="light"] [class*="border-amber"]:not(.keep-gradient) [class*="text-amber"] {
   color: #b45309 !important;
 }
 
 /* Rose / Red cards */
-html.light [class*="border-rose"]:not(button),
-html[data-theme="light"] [class*="border-rose"]:not(button),
-html.light [class*="border-red"]:not(button),
-html[data-theme="light"] [class*="border-red"]:not(button) {
+html.light [class*="border-rose"]:not(button):not(.keep-gradient),
+html[data-theme="light"] [class*="border-rose"]:not(button):not(.keep-gradient),
+html.light [class*="border-red"]:not(button):not(.keep-gradient),
+html[data-theme="light"] [class*="border-red"]:not(button):not(.keep-gradient) {
   background-color: #fef2f2 !important;
   border-color: #fca5a5 !important;
 }
-html.light [class*="border-rose"] .text-white,
-html[data-theme="light"] [class*="border-rose"] .text-white,
-html.light [class*="border-red"] .text-white,
-html[data-theme="light"] [class*="border-red"] .text-white {
+html.light [class*="border-rose"]:not(.keep-gradient) .text-white:not(.keep-white),
+html[data-theme="light"] [class*="border-rose"]:not(.keep-gradient) .text-white:not(.keep-white),
+html.light [class*="border-red"]:not(.keep-gradient) .text-white:not(.keep-white),
+html[data-theme="light"] [class*="border-red"]:not(.keep-gradient) .text-white:not(.keep-white) {
   color: #7f1d1d !important;
 }
-html.light [class*="border-rose"] [class*="text-rose"],
-html[data-theme="light"] [class*="border-rose"] [class*="text-rose"],
-html.light [class*="border-red"] [class*="text-red"],
-html[data-theme="light"] [class*="border-red"] [class*="text-red"] {
+html.light [class*="border-rose"]:not(.keep-gradient) [class*="text-rose"],
+html[data-theme="light"] [class*="border-rose"]:not(.keep-gradient) [class*="text-rose"],
+html.light [class*="border-red"]:not(.keep-gradient) [class*="text-red"],
+html[data-theme="light"] [class*="border-red"]:not(.keep-gradient) [class*="text-red"] {
   color: #b91c1c !important;
 }
 
