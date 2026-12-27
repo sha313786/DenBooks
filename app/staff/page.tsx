@@ -512,12 +512,19 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
     triggerGlobalLoader("Signing out...");
     staffLogout();
     try {
-      await supabase.auth.signOut({ scope: "local" });
+      await Promise.allSettled([
+        fetch("/api/staff/logout", {
+          method: "POST",
+          credentials: "include",
+          cache: "no-store",
+        }),
+        supabase.auth.signOut({ scope: "local" }),
+      ]);
     } catch {}
     if (typeof window !== "undefined") {
-      window.location.href = "/staff/login";
+      window.location.replace("/staff/login?switch=true");
     } else {
-      router.replace("/staff/login");
+      router.replace("/staff/login?switch=true");
     }
   }
 
