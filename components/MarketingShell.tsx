@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, ShieldCheck, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 
 const NAV_ITEMS = [
@@ -19,32 +19,32 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fbfcfd] dark:bg-[#09090b] text-slate-900 dark:text-zinc-100 font-sans antialiased">
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-zinc-800 bg-white/90 dark:bg-[#09090b]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-16 gap-4">
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#09090b] text-slate-900 dark:text-zinc-100 font-sans antialiased">
+      {/* Header */}
+      <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-[#09090b]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-16 gap-6">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <img
               src="/navbar-logo.png"
               alt="DenBooks"
-              className="h-8 w-8 rounded-lg ring-1 ring-slate-900/10 dark:ring-white/10 object-cover group-hover:scale-105 transition-transform"
+              className="h-7 w-7 rounded-md object-cover ring-1 ring-slate-900/10 dark:ring-white/10"
             />
-            <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+            <span className="text-[15px] font-semibold tracking-tight text-slate-950 dark:text-white">
               DenBooks
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1 rounded-full border border-slate-200/80 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-900 p-1">
+          <nav className="hidden md:flex items-center gap-6">
             {NAV_ITEMS.map((item) => {
               const active = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  className={`text-[13px] font-medium transition-colors ${
                     active
-                      ? "bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-xs ring-1 ring-slate-900/5 dark:ring-white/10"
-                      : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
+                      ? "text-slate-950 dark:text-white"
+                      : "text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   {item.label}
@@ -53,42 +53,42 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 transition cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-900 transition cursor-pointer"
             >
-              {isDark ? <Sun size={15} /> : <Moon size={15} />}
+              {isDark ? <Sun size={14} /> : <Moon size={14} />}
             </button>
             <Link
               href="/login"
-              className="rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition"
+              className="px-3 py-1.5 text-[13px] font-medium text-slate-700 dark:text-zinc-200 hover:text-slate-950 dark:hover:text-white transition"
             >
-              Sign In
+              Sign in
             </Link>
             <Link
               href="/signup"
-              className="hidden sm:inline-flex rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3.5 py-1.5 text-xs font-semibold text-white transition shadow-xs"
+              className="hidden sm:inline-flex rounded-md bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 px-3.5 py-1.5 text-[13px] font-medium text-white dark:text-zinc-950 transition"
             >
-              Get Started
+              Get started
             </Link>
           </div>
         </div>
 
         {/* Mobile sub-nav */}
-        <div className="flex md:hidden items-center justify-between gap-1 overflow-x-auto border-t border-slate-100 dark:border-zinc-800 px-3 sm:px-4 py-2 no-scrollbar">
+        <div className="flex md:hidden items-center gap-4 overflow-x-auto border-t border-slate-100 dark:border-zinc-800 px-4 py-2 no-scrollbar">
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                className={`shrink-0 text-xs font-medium transition ${
                   active
-                    ? "bg-slate-900 dark:bg-white text-white dark:text-zinc-950"
-                    : "text-slate-600 dark:text-zinc-300 bg-slate-100 dark:bg-zinc-900"
+                    ? "text-slate-950 dark:text-white underline underline-offset-4"
+                    : "text-slate-500 dark:text-zinc-400"
                 }`}
               >
                 {item.label}
@@ -100,12 +100,9 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-[#09090b] py-10">
+      <footer className="border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#09090b] py-10">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-zinc-400">
-          <div className="flex items-center gap-2">
-            <ShieldCheck size={15} className="text-emerald-600 dark:text-emerald-400" />
-            <span>© {new Date().getFullYear()} DenBooks · Operating Suite for Citizen Service Centers</span>
-          </div>
+          <span>© {new Date().getFullYear()} DenBooks · Accounting for Citizen Service Centers</span>
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/features" className="hover:text-slate-900 dark:hover:text-white transition">Features</Link>
             <Link href="/simulator" className="hover:text-slate-900 dark:hover:text-white transition">Simulator</Link>
