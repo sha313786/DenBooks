@@ -91,65 +91,181 @@ interface KpiCardProps {
   label: string;
   value: string;
   icon: React.ReactNode;
-  color: "emerald" | "cyan" | "indigo" | "teal" | "red" | "amber";
+  color: "emerald" | "cyan" | "indigo" | "teal" | "red" | "amber" | "violet";
   sublabel: string;
   trend?: string;
   isDark: boolean;
 }
 
-const KPI_COLORS: Record<string, { bgLight: string; bgDark: string; borderLight: string; borderDark: string; iconLight: string; iconDark: string; textLight: string; textDark: string; subLight: string; subDark: string }> = {
+const KPI_COLORS: Record<string, {
+  cardLight: string;
+  cardDark: string;
+  iconLight: string;
+  iconDark: string;
+  labelLight: string;
+  labelDark: string;
+  textLight: string;
+  textDark: string;
+  subLight: string;
+  subDark: string;
+  pillLight: string;
+  pillDark: string;
+  blobLight: string;
+}> = {
+  violet: {
+    cardLight: "keep-gradient bg-gradient-to-br from-[#6d4aff] via-[#5b46f6] to-[#7c66ff] border-indigo-400/40 shadow-[0_12px_28px_rgba(91,63,245,0.28)]",
+    cardDark: "keep-gradient bg-gradient-to-br from-[#4f39d6] via-[#4338ca] to-[#3730a3] border-indigo-400/30 shadow-[0_12px_28px_rgba(0,0,0,0.35)]",
+    iconLight: "text-white",
+    iconDark: "text-white",
+    labelLight: "text-white/90",
+    labelDark: "text-indigo-100",
+    textLight: "text-white keep-white",
+    textDark: "text-white",
+    subLight: "text-white/80",
+    subDark: "text-indigo-100/80",
+    pillLight: "bg-white text-[#4f39d6] shadow-sm",
+    pillDark: "bg-white/15 text-white border border-white/25",
+    blobLight: "bg-white/15",
+  },
   emerald: {
-    bgLight: "bg-emerald-50", borderLight: "border-emerald-200", iconLight: "text-emerald-500", textLight: "text-emerald-900", subLight: "text-emerald-600/70",
-    bgDark: "bg-[#0e1625]/60", borderDark: "border-emerald-500/30", iconDark: "text-emerald-400", textDark: "text-white", subDark: "text-emerald-300/80",
+    cardLight: "keep-gradient bg-gradient-to-br from-[#dcfce7] via-[#ccf7ea] to-[#b8f0dc] border-emerald-200/80 shadow-[0_10px_24px_rgba(16,185,129,0.14)]",
+    cardDark: "keep-gradient bg-gradient-to-br from-[#0f2b27] to-[#0c2123] border-emerald-500/30",
+    iconLight: "text-emerald-700",
+    iconDark: "text-emerald-300",
+    labelLight: "text-emerald-900",
+    labelDark: "text-emerald-300",
+    textLight: "text-emerald-950",
+    textDark: "text-white",
+    subLight: "text-emerald-800/80",
+    subDark: "text-emerald-200/75",
+    pillLight: "bg-white/90 text-emerald-800 border border-emerald-200/70 shadow-2xs",
+    pillDark: "bg-emerald-500/20 text-emerald-200 border border-emerald-500/30",
+    blobLight: "bg-emerald-400/20",
   },
   cyan: {
-    bgLight: "bg-cyan-50", borderLight: "border-cyan-200", iconLight: "text-cyan-500", textLight: "text-cyan-900", subLight: "text-cyan-600/70",
-    bgDark: "bg-[#0e1625]/60", borderDark: "border-cyan-500/30", iconDark: "text-cyan-400", textDark: "text-white", subDark: "text-cyan-300/80",
+    cardLight: "keep-gradient bg-gradient-to-br from-[#e0f2fe] via-[#dbeafe] to-[#cde7ff] border-sky-200/80 shadow-[0_10px_24px_rgba(59,130,246,0.13)]",
+    cardDark: "keep-gradient bg-gradient-to-br from-[#0f213d] to-[#0d1930] border-sky-500/30",
+    iconLight: "text-blue-700",
+    iconDark: "text-sky-300",
+    labelLight: "text-blue-950",
+    labelDark: "text-sky-300",
+    textLight: "text-slate-900",
+    textDark: "text-white",
+    subLight: "text-blue-900/75",
+    subDark: "text-sky-200/75",
+    pillLight: "bg-white/90 text-blue-800 border border-blue-200/70 shadow-2xs",
+    pillDark: "bg-sky-500/20 text-sky-200 border border-sky-500/30",
+    blobLight: "bg-sky-400/20",
   },
   indigo: {
-    bgLight: "bg-indigo-50", borderLight: "border-indigo-200", iconLight: "text-indigo-500", textLight: "text-indigo-900", subLight: "text-indigo-600/70",
-    bgDark: "bg-[#0e1625]/60", borderDark: "border-indigo-500/30", iconDark: "text-indigo-400", textDark: "text-white", subDark: "text-indigo-300/80",
+    cardLight: "keep-gradient bg-gradient-to-br from-[#f3e8ff] via-[#ede9fe] to-[#e4d9ff] border-violet-200/80 shadow-[0_10px_24px_rgba(124,58,237,0.12)]",
+    cardDark: "keep-gradient bg-gradient-to-br from-[#1f1842] to-[#171233] border-violet-500/30",
+    iconLight: "text-violet-700",
+    iconDark: "text-violet-300",
+    labelLight: "text-violet-950",
+    labelDark: "text-violet-300",
+    textLight: "text-slate-950",
+    textDark: "text-white",
+    subLight: "text-violet-900/75",
+    subDark: "text-violet-200/75",
+    pillLight: "bg-white/90 text-violet-800 border border-violet-200/70 shadow-2xs",
+    pillDark: "bg-violet-500/20 text-violet-200 border border-violet-500/30",
+    blobLight: "bg-violet-400/20",
   },
   teal: {
-    bgLight: "bg-teal-50", borderLight: "border-teal-200", iconLight: "text-teal-500", textLight: "text-teal-900", subLight: "text-teal-600/70",
-    bgDark: "bg-[#0e1625]/60", borderDark: "border-teal-500/30", iconDark: "text-teal-400", textDark: "text-white", subDark: "text-teal-300/80",
+    cardLight: "keep-gradient bg-gradient-to-br from-[#e6fff7] via-[#d7f7ee] to-[#c7f2e7] border-teal-200/80 shadow-[0_10px_24px_rgba(20,184,166,0.13)]",
+    cardDark: "keep-gradient bg-gradient-to-br from-[#0e2a29] to-[#0a1f20] border-teal-500/30",
+    iconLight: "text-teal-700",
+    iconDark: "text-teal-300",
+    labelLight: "text-teal-950",
+    labelDark: "text-teal-300",
+    textLight: "text-emerald-950",
+    textDark: "text-white",
+    subLight: "text-teal-900/75",
+    subDark: "text-teal-200/75",
+    pillLight: "bg-white/90 text-teal-800 border border-teal-200/70 shadow-2xs",
+    pillDark: "bg-teal-500/20 text-teal-200 border border-teal-500/30",
+    blobLight: "bg-teal-400/20",
   },
   red: {
-    bgLight: "bg-red-50", borderLight: "border-red-200", iconLight: "text-red-500", textLight: "text-red-900", subLight: "text-red-600/70",
-    bgDark: "bg-[#0e1625]/60", borderDark: "border-red-500/30", iconDark: "text-red-400", textDark: "text-white", subDark: "text-red-300/80",
+    cardLight: "keep-gradient bg-gradient-to-br from-[#ffe4e6] via-[#fee2e2] to-[#ffd4d8] border-rose-200/80 shadow-[0_10px_24px_rgba(244,63,94,0.13)]",
+    cardDark: "keep-gradient bg-gradient-to-br from-[#2f111a] to-[#240d14] border-rose-500/35",
+    iconLight: "text-rose-700",
+    iconDark: "text-rose-300",
+    labelLight: "text-rose-950",
+    labelDark: "text-rose-300",
+    textLight: "text-rose-950",
+    textDark: "text-white",
+    subLight: "text-rose-800/80",
+    subDark: "text-rose-200/75",
+    pillLight: "bg-white/90 text-rose-800 border border-rose-200/70 shadow-2xs",
+    pillDark: "bg-rose-500/20 text-rose-200 border border-rose-500/30",
+    blobLight: "bg-rose-400/20",
   },
   amber: {
-    bgLight: "bg-amber-50", borderLight: "border-amber-200", iconLight: "text-amber-500", textLight: "text-amber-900", subLight: "text-amber-600/70",
-    bgDark: "bg-[#0e1625]/60", borderDark: "border-amber-500/30", iconDark: "text-amber-400", textDark: "text-white", subDark: "text-amber-300/80",
+    cardLight: "keep-gradient bg-gradient-to-br from-[#fef3c7] via-[#ffedd5] to-[#fde68a] border-amber-200/80 shadow-[0_10px_24px_rgba(245,158,11,0.13)]",
+    cardDark: "keep-gradient bg-gradient-to-br from-[#2e200d] to-[#211608] border-amber-500/35",
+    iconLight: "text-amber-700",
+    iconDark: "text-amber-300",
+    labelLight: "text-amber-950",
+    labelDark: "text-amber-300",
+    textLight: "text-amber-950",
+    textDark: "text-white",
+    subLight: "text-amber-800/80",
+    subDark: "text-amber-200/75",
+    pillLight: "bg-white/90 text-amber-800 border border-amber-200/70 shadow-2xs",
+    pillDark: "bg-amber-500/20 text-amber-200 border border-amber-500/30",
+    blobLight: "bg-amber-400/20",
   },
 };
 
 function KpiCard({ label, value, icon, color, sublabel, trend, isDark }: KpiCardProps) {
   const c = KPI_COLORS[color];
-  const containerClass = isDark ? `${c.bgDark} ${c.borderDark}` : `${c.bgLight} ${c.borderLight}`;
-  const iconClass = isDark ? c.iconDark : c.iconLight;
-  const textClass = isDark ? c.textDark : c.textLight;
-  const subClass = isDark ? c.subDark : c.subLight;
-
   return (
-    <div className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 shadow-sm transition ${containerClass}`}>
-      <div className="flex items-center justify-between gap-2">
-        <span className={`text-[11px] uppercase font-bold tracking-wider ${subClass}`}>
-          {label}
-        </span>
-        <div className="rounded-xl p-2" style={{ backgroundColor: isDark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}>
-          {React.cloneElement(icon as React.ReactElement, { className: iconClass } as any)}
+    <div
+      className={`relative overflow-hidden rounded-2xl border p-4 flex flex-col justify-between gap-2.5 transition hover:-translate-y-0.5 ${
+        isDark ? c.cardDark : c.cardLight
+      }`}
+    >
+      {/* Subtle decorative wave circle */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full blur-xl ${c.blobLight}`}
+      />
+
+      <div className="relative flex items-center justify-between gap-2">
+        <div
+          className={`flex h-8 w-8 items-center justify-center rounded-xl ${
+            color === "violet"
+              ? "bg-white/20"
+              : isDark
+              ? "bg-white/10"
+              : "bg-white/65 shadow-2xs"
+          }`}
+        >
+          {React.cloneElement(icon as React.ReactElement, { className: isDark ? c.iconDark : c.iconLight } as any)}
         </div>
       </div>
-      <p className={`text-2xl font-black font-mono tabular-nums tracking-tight ${textClass}`}>
-        ₹ {value}
-      </p>
-      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800/70">
-        <span className={`text-[11px] font-medium truncate ${isDark ? "text-slate-400" : "text-slate-600"}`}>
+
+      <div className="relative">
+        <span className={`text-[10.5px] uppercase font-bold tracking-wider block ${isDark ? c.labelDark : c.labelLight}`}>
+          {label}
+        </span>
+        <p className={`mt-0.5 text-2xl font-extrabold font-mono tabular-nums tracking-tight ${isDark ? c.textDark : c.textLight}`}>
+          ₹ {value}
+        </p>
+      </div>
+
+      <div className="relative flex items-center justify-between gap-2 pt-1">
+        <span className={`text-[10.5px] font-medium truncate ${isDark ? c.subDark : c.subLight}`}>
           {sublabel}
         </span>
         {trend && (
-          <span className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold ${isDark ? "bg-slate-800/80 text-slate-300" : "bg-white/80 text-slate-700 border border-slate-200/70"}`}>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold whitespace-nowrap ${
+              isDark ? c.pillDark : c.pillLight
+            }`}
+          >
             {trend}
           </span>
         )}
@@ -2383,10 +2499,10 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
               <KpiCard
                 label="Opening Balance"
                 value={summary.openingBalance.toFixed(0)}
-                icon={<Wallet size={15} />}
-                color="amber"
+                icon={<Wallet size={16} />}
+                color="violet"
                 sublabel={openingOverrideVal !== null ? "Manual override" : "Prev closing cash"}
-                trend="Edit / Take"
+                trend="Edit / Take →"
                 isDark={isDark}
               />
             </div>
@@ -2433,23 +2549,23 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
           </div>
 
           {/* Bottom: Bank & Portal Accounts Horizontal Grid */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1322] p-4 shadow-sm space-y-3">
+          <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-4 shadow-[0_8px_24px_rgba(37,43,104,0.06)] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-cyan-400/30 bg-cyan-400/10 text-cyan-600 dark:text-cyan-300">
-                  <Landmark size={14} />
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-500/30">
+                  <Landmark size={15} />
                 </div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">
                   Bank &amp; Portal Accounts
                 </h3>
-                <span className="font-mono text-xs font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-500/30 px-2.5 py-0.5 rounded-md">
+                <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-500/30 px-2.5 py-0.5 rounded-full">
                   Total: ₹ {wallets.reduce((s, w) => s + w.balance, 0).toLocaleString("en-IN")}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowWalletForm(true)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-cyan-400/50 hover:text-cyan-600 dark:hover:text-cyan-300 transition"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 dark:border-indigo-800 bg-white dark:bg-indigo-950/60 px-3 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition cursor-pointer shadow-2xs"
               >
                 <Plus size={12} />
                 <span>Add Account</span>
@@ -2457,41 +2573,50 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {wallets.map((wallet) => {
+              {wallets.map((wallet, idx) => {
                 const isLow = wallet.balance <= wallet.min_alert_balance;
+                const tintClass = isLow
+                  ? "keep-gradient bg-gradient-to-br from-[#fff7ed] to-[#ffedd5] border-amber-200/90 dark:from-[#2b1f10] dark:to-[#1f160a] dark:border-amber-500/40"
+                  : idx % 3 === 0
+                  ? "keep-gradient bg-gradient-to-br from-[#eff6ff] to-[#e0f2fe] border-blue-200/80 dark:from-[#10203d] dark:to-[#0d1930] dark:border-sky-500/30"
+                  : idx % 3 === 1
+                  ? "keep-gradient bg-gradient-to-br from-[#f5f3ff] to-[#ede9fe] border-violet-200/80 dark:from-[#1d173d] dark:to-[#14102b] dark:border-violet-500/30"
+                  : "keep-gradient bg-gradient-to-br from-[#ecfdf5] to-[#e6f7f2] border-emerald-200/80 dark:from-[#0f2926] dark:to-[#0b1f1d] dark:border-emerald-500/30";
+                const topupBtnClass = isLow
+                  ? "bg-amber-100 hover:bg-amber-200/80 text-amber-800 border-amber-300/80 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-500/30"
+                  : "bg-indigo-100/80 hover:bg-indigo-200/80 text-indigo-800 border-indigo-200 dark:bg-indigo-500/20 dark:text-indigo-200 dark:border-indigo-500/30";
                 return (
                   <div
                     key={wallet.id}
-                    className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 transition bg-slate-50/70 dark:bg-[#0e1625] ${
-                      isLow
-                        ? "border-amber-300 dark:border-amber-500/40"
-                        : "border-slate-200 dark:border-slate-800 hover:border-cyan-400/50"
-                    }`}
+                    className={`rounded-2xl border p-3.5 flex flex-col justify-between gap-2.5 transition hover:-translate-y-0.5 ${tintClass}`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
-                          <Landmark size={10} />
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/80 dark:bg-white/10 text-indigo-700 dark:text-indigo-300 shadow-2xs">
+                          <Landmark size={12} />
                         </div>
-                        <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate" title={wallet.name}>
+                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate" title={wallet.name}>
                           {wallet.name}
                         </p>
                       </div>
-                      {isLow && (
-                        <span className="shrink-0 flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/25 border border-amber-300 dark:border-amber-700/40 px-2 py-0.5 rounded-md">
+                      {isLow ? (
+                        <span className="shrink-0 flex items-center gap-1 text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-white/85 dark:bg-amber-900/40 border border-amber-300/70 dark:border-amber-700/40 px-2 py-0.5 rounded-full">
                           <AlertTriangle size={10} /> Low
+                        </span>
+                      ) : (
+                        <span className="shrink-0 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/90 dark:bg-emerald-500/20 px-2 py-0.5 rounded-full">
+                          Available
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-baseline justify-between">
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400">Available</span>
-                      <span className="font-mono text-lg font-black text-slate-900 dark:text-white tabular-nums">
+                    <div className="flex items-baseline justify-end">
+                      <span className="font-mono text-xl font-extrabold text-slate-950 dark:text-white tabular-nums">
                         ₹ {wallet.balance.toLocaleString("en-IN")}
                       </span>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800/70 flex items-center justify-between gap-1.5">
+                    <div className="pt-2 border-t border-slate-900/10 dark:border-white/10 flex items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
@@ -2499,7 +2624,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                             setTargetWallet(wallet);
                             setShowTopupModal(true);
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition"
+                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${topupBtnClass}`}
                           title="Deposit / Top Up"
                         >
                           <Plus size={11} />
@@ -2512,14 +2637,14 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                             setLedgerWallet(wallet);
                             setLedgerFilter("all");
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:border-cyan-400/50 transition"
+                          className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 dark:border-slate-700 bg-white/90 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400 transition cursor-pointer"
                           title="View Wallet Top-up Ledger"
                         >
                           <Clock3 size={11} />
                           <span>Ledger</span>
                         </button>
                       </div>
-                      <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                      <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400">
                         Min: ₹{wallet.min_alert_balance}
                       </span>
                     </div>
@@ -2584,16 +2709,16 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                 </select>
               </div>
 
-              <div className="flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 p-1">
+              <div className="flex items-center gap-1 rounded-full border border-slate-200 dark:border-indigo-800/70 bg-slate-50 dark:bg-indigo-950/60 p-1">
                 {(["all", "income", "expense", "portal_topup"] as const).map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setFilterType(t)}
-                    className={`rounded-lg px-2.5 py-1 font-semibold capitalize transition ${
+                    className={`rounded-full px-3 py-1 font-semibold capitalize transition cursor-pointer ${
                       filterType === t
-                        ? "bg-cyan-50 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-500/30"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                        ? "keep-gradient bg-gradient-to-r from-[#5b3ff5] to-[#2f6bff] text-white shadow-sm"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
                     {t === "portal_topup" ? "Topup" : t}
@@ -2601,16 +2726,16 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                 ))}
               </div>
 
-              <div className="flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 p-1">
+              <div className="flex items-center gap-1 rounded-full border border-slate-200 dark:border-indigo-800/70 bg-slate-50 dark:bg-indigo-950/60 p-1">
                 {(["all", "Cash", "UPI"] as const).map((m) => (
                   <button
                     key={m}
                     type="button"
                     onClick={() => setFilterMethod(m)}
-                    className={`rounded-lg px-2.5 py-1 font-semibold capitalize transition ${
+                    className={`rounded-full px-3 py-1 font-semibold capitalize transition cursor-pointer ${
                       filterMethod === m
-                        ? "bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30"
-                        : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-emerald-600 text-white shadow-sm"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
                     {m}
