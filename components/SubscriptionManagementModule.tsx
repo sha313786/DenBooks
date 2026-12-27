@@ -796,7 +796,12 @@ export default function SubscriptionManagementModule({
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-t border-slate-800 pt-1.5 text-xs font-black">
-                    <span className="text-slate-200">Total Payable</span>
+                    <span className="text-slate-200">
+                      Total Payable{" "}
+                      <span className="text-[10px] font-semibold text-slate-400">
+                        (Incl. Fee &amp; GST)
+                      </span>
+                    </span>
                     <span className="font-mono text-emerald-400">
                       ₹{(totalPaise / 100).toFixed(2)}
                     </span>
