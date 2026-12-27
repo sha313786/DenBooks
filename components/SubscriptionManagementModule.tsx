@@ -796,34 +796,41 @@ export default function SubscriptionManagementModule({
                     background: "linear-gradient(145deg, #0d1440 0%, #151f59 100%)",
                   }}
                 >
-                  <div className="flex items-center justify-between text-indigo-100 keep-white">
-                    <span className="text-indigo-100 keep-white">
+                  <div className="flex items-center justify-between">
+                    <span className="keep-white" style={{ color: "#e0e7ff" }}>
                       {currentPlanDef.name} ({billingCycle === "annual" ? "1 Year" : "30 Days"})
                     </span>
-                    <span className="font-mono font-semibold text-white keep-white">
+                    <span className="font-mono font-semibold keep-white" style={{ color: "#ffffff" }}>
                       ₹{(basePlanPaise / 100).toFixed(2)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-indigo-200/85 keep-white">
-                    <span className="text-indigo-200/85 keep-white">Razorpay Gateway Fee (2%)</span>
-                    <span className="font-mono text-indigo-100 keep-white">
+                  <div className="flex items-center justify-between">
+                    <span className="keep-white" style={{ color: "#c7d2fe" }}>
+                      Razorpay Gateway Fee (2%)
+                    </span>
+                    <span className="font-mono keep-white" style={{ color: "#e0e7ff" }}>
                       ₹{(gatewayFeePaise / 100).toFixed(2)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-indigo-200/85 keep-white">
-                    <span className="text-indigo-200/85 keep-white">GST on Gateway Fee (18%)</span>
-                    <span className="font-mono text-indigo-100 keep-white">
+                  <div className="flex items-center justify-between">
+                    <span className="keep-white" style={{ color: "#c7d2fe" }}>
+                      GST on Gateway Fee (18%)
+                    </span>
+                    <span className="font-mono keep-white" style={{ color: "#e0e7ff" }}>
                       ₹{(feeGstPaise / 100).toFixed(2)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between border-t border-white/15 pt-2.5 text-sm font-extrabold">
-                    <span className="text-white keep-white">
+                  <div
+                    className="flex items-center justify-between pt-2.5 text-sm font-extrabold"
+                    style={{ borderTop: "1px solid rgba(255,255,255,0.16)" }}
+                  >
+                    <span className="keep-white" style={{ color: "#ffffff" }}>
                       Total Payable{" "}
-                      <span className="text-[11px] font-medium text-indigo-200/80 keep-white">
+                      <span className="text-[11px] font-medium keep-white" style={{ color: "#c7d2fe" }}>
                         (Incl. Fee &amp; GST)
                       </span>
                     </span>
-                    <span className="font-mono text-emerald-400 keep-white" style={{ color: "#34d399" }}>
+                    <span className="font-mono keep-white" style={{ color: "#34d399" }}>
                       ₹{(totalPaise / 100).toFixed(2)}
                     </span>
                   </div>
