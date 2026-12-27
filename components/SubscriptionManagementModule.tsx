@@ -787,146 +787,20 @@ export default function SubscriptionManagementModule({
                 </>
               )}
             </button>
-          </div>
 
-          <div className="flex items-center gap-2 text-[10px] text-slate-500 uppercase tracking-wider px-1">
-            <span className="flex-1 h-px bg-slate-800" />
-            <span>Or Pay Manually via Direct UPI (0% Fee)</span>
-            <span className="flex-1 h-px bg-slate-800" />
-          </div>
-
-          {/* Direct UPI Box */}
-          <div className="rounded-2xl border border-slate-800 bg-[#0d1424] p-3.5 shadow-md flex flex-col sm:flex-row items-center gap-3.5">
-            {/* Dynamic QR */}
-            <div className="flex flex-col items-center bg-white p-2 rounded-xl shadow-md shrink-0">
-              <img
-                src={qrImageUrl}
-                alt="DenBooks UPI QR"
-                className="h-28 w-28 sm:h-32 sm:w-32 object-contain"
-              />
-              <span className="text-[9px] font-bold text-slate-700 tracking-tight mt-1 max-w-[120px] text-center truncate">
-                {superConfig.payee_name || "DenBooks UPI"}
-              </span>
-            </div>
-
-            {/* UPI Details & Quick Pay */}
-            <div className="space-y-2 flex-1 w-full text-left">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                    Official UPI ID:
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-1 mt-1">
-                  <code className="text-xs font-mono font-bold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 break-all select-all">
-                    {superConfig.upi_id || "denbooks@upi"}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={copyUpiId}
-                    className="p-1.5 rounded-md text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0 cursor-pointer"
-                    title="Copy UPI ID"
-                  >
-                    {copiedUpi ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
-                  </button>
-                </div>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 block mt-1">
-                  Payee: <strong className="text-slate-700 dark:text-slate-200">{superConfig.payee_name || "DenBooks"}</strong>
-                </span>
-              </div>
-
-              {upiSaveFeedback && !isEditingUpi && (
-                <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5">
-                  <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
-                  <span>{upiSaveFeedback}</span>
-                </div>
-              )}
-
-              {/* Tap to Pay via UPI app link */}
-              <a
-                href={upiUri}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 hover:text-white transition shadow-sm"
-              >
-                <ExternalLink size={13} />
-                <span>Tap to Pay with UPI App</span>
-              </a>
-
-              <p className="text-[10px] text-slate-400 leading-snug">
-                Scan with PhonePe, GPay, Paytm, or BHIM. Zero gateway markup. Activated within 5–15 minutes after submitting the 12-digit UTR below.
-              </p>
-            </div>
-          </div>
-
-          {/* 12-Digit UTR Verification Form */}
-          <form
-            onSubmit={handleUtrSubmit}
-            className="rounded-2xl border border-slate-800 bg-[#0d1424] p-3.5 shadow-md space-y-2.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                <CheckCircle2 size={13} className="text-emerald-400" />
-                <span>Submit 12-Digit UTR for Verification</span>
-              </span>
-            </div>
-
-            <div>
-              <label className="text-[10px] text-slate-400 block mb-1">
-                UPI Ref / UTR Transaction ID *
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. 428919028391 (12 digits)"
-                value={utrInput}
-                onChange={(e) => setUtrInput(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400 font-mono tracking-wider"
-              />
-            </div>
-
-            <div>
-              <label className="text-[10px] text-slate-400 block mb-1">
-                Payer Notes (Optional)
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Paid via GPay / PhonePe"
-                value={utrNotes}
-                onChange={(e) => setUtrNotes(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400"
-              />
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-center gap-2 pt-1">
-              <button
-                type="submit"
-                disabled={submittingUtr}
-                className="w-full sm:flex-1 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 py-2 text-xs font-black text-slate-950 shadow-md hover:brightness-110 active:scale-95 transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                {submittingUtr ? (
-                  <>
-                    <RefreshCw size={13} className="animate-spin" />
-                    <span>Verifying...</span>
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 size={13} />
-                    <span>Submit UTR (₹{payableAmount.toLocaleString()})</span>
-                  </>
-                )}
-              </button>
-
+            <div className="flex items-center justify-between pt-1 text-[10px] text-slate-400">
+              <span>Secured by Razorpay • Instant plan activation</span>
               <a
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/20 transition"
-                title="Send Payment Slip via WhatsApp"
+                className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-semibold transition"
               >
-                <MessageSquare size={13} />
-                <span>WhatsApp Proof</span>
+                <MessageSquare size={11} />
+                <span>Support</span>
               </a>
             </div>
-          </form>
+          </div>
 
           {/* Collapsible Submissions History Toggle */}
           {submissions.length > 0 && (
