@@ -62,15 +62,36 @@ export default function LoginPage() {
       // Clear any stale cached tenant context from a previous login or staff session
       clearTenantCache();
 
+      if (isAdminEmail(data.user?.email)) {
+        if (typeof document !== "undefined") {
+          document.cookie = "dd_admin_session=1; path=/; max-age=86400; SameSite=Lax";
+        }
+        router.push("/admin/super");
+        return;
+      }
+
+      // Verify that this Auth account belongs to a registered center in `tenants`
+      const { data: tenantRow, error: tenantErr } = await supabase
+        .from("tenants")
+        .select("id, is_locked")
+        .eq("id", data.user.id)
+        .maybeSingle();
+
+      if (tenantErr || !tenantRow) {
+        await supabase.auth.signOut();
+        if (typeof document !== "undefined") {
+          document.cookie = "dd_admin_session=; path=/; max-age=0; SameSite=Lax";
+        }
+        stopGlobalLoader();
+        setError("This account is not registered as an active DenBooks center. Please sign up or contact support.");
+        return;
+      }
+
       if (typeof document !== "undefined") {
         document.cookie = "dd_admin_session=1; path=/; max-age=86400; SameSite=Lax";
       }
 
-      if (isAdminEmail(data.user?.email)) {
-        router.push("/admin/super");
-      } else {
-        router.push("/dashboard");
-      }
+      router.push("/dashboard");
     } catch (err: any) {
       stopGlobalLoader();
       setError(err.message || "Failed to sign in. Please verify your email and password.");

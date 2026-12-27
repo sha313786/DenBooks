@@ -523,22 +523,31 @@ export default function SuperAdminPage() {
 
   // --- AUTHENTICATED SUPER ADMIN DASHBOARD ---
   return (
-    <div className="min-h-screen bg-[#f8fafc] dark:bg-[#09090b] text-slate-900 dark:text-zinc-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#f2f4fc] dark:bg-[#0b1026] text-slate-900 dark:text-slate-100 flex flex-col font-sans">
       {/* Top Super Header */}
-      <header className="border-b border-slate-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md px-4 md:px-6 py-3 sticky top-0 z-40 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+      <header
+        className="keep-gradient keep-white border-b border-indigo-900/40 px-4 md:px-6 py-3 sticky top-0 z-40 shadow-md shadow-indigo-950/15 flex flex-wrap items-center justify-between gap-3"
+        style={{ background: "linear-gradient(135deg, #0d1440 0%, #182369 100%)" }}
+      >
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-zinc-700">
+          <div
+            className="keep-gradient keep-white flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 shadow-md"
+            style={{ background: "linear-gradient(135deg, #6d4aff 0%, #3b82f6 100%)", color: "#ffffff" }}
+          >
             <ShieldCheck size={20} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">DenBooks Super Admin</h1>
-              <span className="rounded-md bg-indigo-50 dark:bg-zinc-800 border border-indigo-200 dark:border-zinc-700 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
+              <h1 className="keep-white text-base font-extrabold tracking-tight" style={{ color: "#ffffff" }}>DenBooks Super Admin</h1>
+              <span
+                className="keep-gradient keep-white rounded-md bg-white/15 border border-white/25 px-2 py-0.5 text-[10px] font-bold"
+                style={{ color: "#e0e7ff" }}
+              >
                 Master Portal
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-              UPI Subscription Approvals &bull; Tenant Lockouts &bull; Center Lifecycles
+            <p className="keep-white text-[11px]" style={{ color: "rgba(224, 231, 255, 0.78)" }}>
+              Razorpay Subscriptions &bull; Tenant Lockouts &bull; Center Lifecycles
             </p>
           </div>
         </div>
@@ -548,15 +557,17 @@ export default function SuperAdminPage() {
             type="button"
             onClick={loadData}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-700 transition"
+            className="keep-gradient keep-white inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20 transition"
+            style={{ color: "#ffffff" }}
           >
-            <RefreshCw size={13} className={loading ? "animate-spin text-indigo-600" : ""} />
+            <RefreshCw size={13} className={loading ? "animate-spin text-indigo-200" : ""} />
             <span>Refresh</span>
           </button>
 
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-700 transition"
+            className="keep-gradient keep-white inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20 transition"
+            style={{ color: "#e0e7ff" }}
           >
             <ArrowLeft size={13} />
             <span>Shop Panel</span>
@@ -567,7 +578,8 @@ export default function SuperAdminPage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition"
+            className="keep-gradient keep-white inline-flex items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold hover:bg-rose-500/30 transition"
+            style={{ color: "#fecdd3" }}
           >
             <LogOut size={13} />
             <span>Sign Out</span>
@@ -587,67 +599,68 @@ export default function SuperAdminPage() {
 
         {/* Top Metric Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="rounded-2xl border border-slate-800 bg-[#0e1627] p-4 flex flex-col justify-between shadow-sm">
+          <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-4 flex flex-col justify-between shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-400">Total Centers</span>
-              <Building size={16} className="text-cyan-400" />
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Total Centers</span>
+              <Building size={16} className="text-[#5b3ff5] dark:text-indigo-400" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-black text-white">{totalTenants}</span>
-              <span className="text-[11px] text-slate-400">All registered</span>
+              <span className="text-2xl font-black text-slate-900 dark:text-white">{totalTenants}</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">All registered</span>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-emerald-900/40 bg-emerald-950/15 p-4 flex flex-col justify-between shadow-sm">
+          <div className="rounded-2xl border border-emerald-200/80 dark:border-emerald-900/40 bg-emerald-50/70 dark:bg-emerald-950/20 p-4 flex flex-col justify-between shadow-[0_8px_24px_rgba(37,43,104,0.05)]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-emerald-400">Active Paid</span>
-              <ShieldCheck size={16} className="text-emerald-400" />
+              <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Active Paid</span>
+              <ShieldCheck size={16} className="text-emerald-600 dark:text-emerald-400" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-black text-emerald-300">{activeCount}</span>
-              <span className="text-[11px] text-emerald-400/80">Monthly / Yearly</span>
+              <span className="text-2xl font-black text-emerald-800 dark:text-emerald-300">{activeCount}</span>
+              <span className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80">Monthly / Yearly</span>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-amber-900/40 bg-amber-950/15 p-4 flex flex-col justify-between shadow-sm">
+          <div className="rounded-2xl border border-amber-200/80 dark:border-amber-900/40 bg-amber-50/70 dark:bg-amber-950/20 p-4 flex flex-col justify-between shadow-[0_8px_24px_rgba(37,43,104,0.05)]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-amber-400">In 14d Trial</span>
-              <Clock size={16} className="text-amber-400" />
+              <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">In 14d Trial</span>
+              <Clock size={16} className="text-amber-600 dark:text-amber-400" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-black text-amber-300">{trialCount}</span>
-              <span className="text-[11px] text-amber-400/80">Exploring</span>
+              <span className="text-2xl font-black text-amber-800 dark:text-amber-300">{trialCount}</span>
+              <span className="text-[11px] text-amber-700/80 dark:text-amber-400/80">Exploring</span>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-rose-900/40 bg-rose-950/15 p-4 flex flex-col justify-between shadow-sm">
+          <div className="rounded-2xl border border-rose-200/80 dark:border-rose-900/40 bg-rose-50/70 dark:bg-rose-950/20 p-4 flex flex-col justify-between shadow-[0_8px_24px_rgba(37,43,104,0.05)]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-rose-400">Locked / Expired</span>
-              <ShieldAlert size={16} className="text-rose-400" />
+              <span className="text-xs font-semibold text-rose-700 dark:text-rose-400">Locked / Expired</span>
+              <ShieldAlert size={16} className="text-rose-600 dark:text-rose-400" />
             </div>
             <div className="mt-2 flex items-baseline justify-between">
-              <span className="text-2xl font-black text-rose-300">{lockedCount}</span>
-              <span className="text-[11px] text-rose-400/80">Access frozen</span>
+              <span className="text-2xl font-black text-rose-800 dark:text-rose-300">{lockedCount}</span>
+              <span className="text-[11px] text-rose-700/80 dark:text-rose-400/80">Access frozen</span>
             </div>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 rounded-xl p-1.5 gap-1.5 overflow-x-auto shadow-2xs">
+        <div className="flex border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] rounded-2xl p-1.5 gap-1.5 overflow-x-auto shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
           <button
             type="button"
             onClick={() => setActiveTab("pending")}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition whitespace-nowrap ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition whitespace-nowrap ${
               activeTab === "pending"
-                ? "bg-indigo-600 text-white shadow-2xs"
-                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800"
+                ? "keep-gradient keep-white shadow-sm shadow-indigo-500/25"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-indigo-950/60"
             }`}
+            style={activeTab === "pending" ? { background: "linear-gradient(135deg, #5b3ff5 0%, #3b82f6 100%)", color: "#ffffff" } : undefined}
           >
             <CreditCard size={14} />
-            <span>Pending Approvals</span>
+            <span>Razorpay &amp; Payments</span>
             {pendingSubmissions.length > 0 && (
               <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                activeTab === "pending" ? "bg-white/20 text-white" : "bg-amber-400 text-slate-950"
+                activeTab === "pending" ? "bg-white/25 keep-white" : "bg-amber-400 text-slate-950"
               }`}>
                 {pendingSubmissions.length}
               </span>
@@ -657,16 +670,17 @@ export default function SuperAdminPage() {
           <button
             type="button"
             onClick={() => setActiveTab("tenants")}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition whitespace-nowrap ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition whitespace-nowrap ${
               activeTab === "tenants"
-                ? "bg-indigo-600 text-white shadow-2xs"
-                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800"
+                ? "keep-gradient keep-white shadow-sm shadow-indigo-500/25"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-indigo-950/60"
             }`}
+            style={activeTab === "tenants" ? { background: "linear-gradient(135deg, #5b3ff5 0%, #3b82f6 100%)", color: "#ffffff" } : undefined}
           >
             <Building size={14} />
-            <span>All Centers & Control</span>
-            <span className={`rounded-full px-2 py-0.5 text-[10px] ${
-              activeTab === "tenants" ? "bg-white/20 text-white" : "bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300"
+            <span>All Centers &amp; Control</span>
+            <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+              activeTab === "tenants" ? "bg-white/25 keep-white" : "bg-slate-100 dark:bg-indigo-950 text-slate-700 dark:text-slate-300"
             }`}>
               {tenants.length}
             </span>
@@ -675,41 +689,43 @@ export default function SuperAdminPage() {
           <button
             type="button"
             onClick={() => setActiveTab("settings")}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition whitespace-nowrap ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition whitespace-nowrap ${
               activeTab === "settings"
-                ? "bg-indigo-600 text-white shadow-2xs"
-                : "text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800"
+                ? "keep-gradient keep-white shadow-sm shadow-indigo-500/25"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-indigo-950/60"
             }`}
+            style={activeTab === "settings" ? { background: "linear-gradient(135deg, #5b3ff5 0%, #3b82f6 100%)", color: "#ffffff" } : undefined}
           >
             <Sliders size={14} />
-            <span>Payment & UPI Rates</span>
+            <span>Plans &amp; Gateway Settings</span>
           </button>
         </div>
 
-        {/* TAB 1: PENDING UTR APPROVALS */}
+        {/* TAB 1: RAZORPAY & PAYMENTS */}
         {activeTab === "pending" && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                  <CreditCard size={16} className="text-cyan-400" />
-                  <span>Pending UPI UTR Submissions</span>
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <CreditCard size={16} className="text-[#5b3ff5] dark:text-indigo-400" />
+                  <span>Razorpay Auto-Verified Payments</span>
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Check your bank account (PhonePe/GPay/Paytm) for these UTR references, then approve with 1 click.
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  All new subscriptions are processed automatically via Razorpay Standard Checkout (UPI, Cards, NetBanking) with instant HMAC-SHA256 activation.
                 </p>
               </div>
-              <span className="text-xs font-mono text-cyan-400 bg-cyan-950/50 border border-cyan-800/50 px-2.5 py-1 rounded-xl">
-                UPI ID: {config.upi_id}
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 px-3 py-1.5 rounded-xl">
+                <CheckCircle2 size={13} />
+                <span>Razorpay Checkout Active</span>
               </span>
             </div>
 
             {pendingSubmissions.length === 0 ? (
-              <div className="rounded-2xl border border-slate-800/80 bg-[#0d1424] p-12 text-center">
-                <CheckCircle2 size={36} className="mx-auto text-emerald-400/60 mb-3" />
-                <h3 className="text-sm font-bold text-slate-200">No Pending Approvals!</h3>
-                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                  All submitted center payments have been reviewed. When a center scans the QR code and submits their 12-digit UTR, it will appear here.
+              <div className="rounded-2xl border border-slate-200/80 dark:border-indigo-900/50 bg-white dark:bg-[#111736] p-12 text-center shadow-[0_8px_24px_rgba(37,43,104,0.06)]">
+                <CheckCircle2 size={38} className="mx-auto text-emerald-500 mb-3" />
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">No Pending Manual Reviews</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+                  Subscription payments are now verified and activated automatically through Razorpay. Check the <span className="font-semibold text-[#5b3ff5] dark:text-indigo-300">All Centers &amp; Control</span> tab to view active plans and expiry dates.
                 </p>
               </div>
             ) : (
