@@ -61,6 +61,9 @@ export async function GET() {
   }
 }
 
+const MAX_WALLET_DELTA = 500000;
+const ALLOWED_REASONS = new Set(["topup", "bank_credit", "deduction"]);
+
 export async function POST(req: Request) {
   try {
     const ctx = await resolveStaffTenant();
@@ -68,18 +71,57 @@ export async function POST(req: Request) {
 
     const body = await req.json();
     const walletId = typeof body?.walletId === "string" ? body.walletId.trim() : "";
-    const balance = body?.balance;
-    if (!walletId || typeof balance !== "number" || !Number.isFinite(balance) || balance < 0) {
-      return NextResponse.json({ error: "Invalid wallet update payload" }, { status: 400 });
+    const delta = body?.delta;
+    const reason = typeof body?.reason === "string" ? body.reason.trim() : "";
+
+    // Reject arbitrary absolute balance overwrites from staff clients
+    if (
+      !walletId ||
+      typeof delta !== "number" ||
+      !Number.isFinite(delta) ||
+      delta === 0 ||
+      Math.abs(delta) > MAX_WALLET_DELTA ||
+      !ALLOWED_REASONS.has(reason)
+    ) {
+      return NextResponse.json(
+        { error: "Invalid wallet transaction delta payload" },
+        { status: 400 }
+      );
     }
 
-    // Strict allowlist to prevent mass assignment
-    const updatePayload: Record<string, any> = { balance };
-    if (typeof body?.last_topup_date === "string" || body?.last_topup_date === null) {
-      updatePayload.last_topup_date = body.last_topup_date;
+    if (reason === "deduction" && delta > 0) {
+      return NextResponse.json(
+        { error: "Deduction delta must be negative" },
+        { status: 400 }
+      );
     }
-    if (typeof body?.last_topup_amount === "number" && Number.isFinite(body.last_topup_amount)) {
-      updatePayload.last_topup_amount = body.last_topup_amount;
+    if ((reason === "topup" || reason === "bank_credit") && delta < 0) {
+      return NextResponse.json(
+        { error: "Credit/topup delta must be positive" },
+        { status: 400 }
+      );
+    }
+
+    // Fetch authoritative current balance scoped strictly to the staff's tenant
+    const { data: currentWallet, error: fetchErr } = await ctx.adminClient
+      .from("portal_wallets")
+      .select("id, balance")
+      .eq("id", walletId)
+      .eq("tenant_id", ctx.tenantId)
+      .maybeSingle();
+
+    if (fetchErr || !currentWallet) {
+      return NextResponse.json({ error: "Wallet not found" }, { status: 404 });
+    }
+
+    const currentBalance = Number(currentWallet.balance) || 0;
+    const nextBalance = Math.max(0, Number((currentBalance + delta).toFixed(2)));
+
+    // Strict allowlist update computed entirely server-side
+    const updatePayload: Record<string, any> = { balance: nextBalance };
+    if (delta > 0) {
+      updatePayload.last_topup_date = new Date().toISOString();
+      updatePayload.last_topup_amount = Number(delta.toFixed(2));
     }
 
     const { error } = await ctx.adminClient
@@ -92,7 +134,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Wallet update failed" }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json(
+      { success: true, balance: nextBalance },
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
   } catch {
     return NextResponse.json({ error: "Wallet update failed" }, { status: 500 });
   }

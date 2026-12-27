@@ -960,16 +960,22 @@ export async function topupPortalWallet(
 
   try {
     if (isStaffPortalClient()) {
-      await fetch("/api/staff/wallets", {
+      const res = await fetch("/api/staff/wallets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           walletId,
-          balance: wallet.balance,
-          last_topup_date: wallet.last_topup_date,
-          last_topup_amount: wallet.last_topup_amount,
+          delta: amount,
+          reason: "topup",
         }),
       });
+      if (res.ok) {
+        const json = await res.json().catch(() => null);
+        if (typeof json?.balance === "number") {
+          wallet.balance = json.balance;
+          saveToStorage(tenantId);
+        }
+      }
       notifyWalletsChanged();
       return wallet;
     }
@@ -1012,16 +1018,22 @@ export async function creditBankWallet(amount: number): Promise<PortalWallet | n
 
   try {
     if (isStaffPortalClient()) {
-      await fetch("/api/staff/wallets", {
+      const res = await fetch("/api/staff/wallets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           walletId: bankWallet.id,
-          balance: bankWallet.balance,
-          last_topup_date: bankWallet.last_topup_date,
-          last_topup_amount: bankWallet.last_topup_amount,
+          delta: amount,
+          reason: "bank_credit",
         }),
       });
+      if (res.ok) {
+        const json = await res.json().catch(() => null);
+        if (typeof json?.balance === "number") {
+          bankWallet.balance = json.balance;
+          saveToStorage(tenantId);
+        }
+      }
       notifyWalletsChanged();
       return bankWallet;
     }
@@ -1054,11 +1066,22 @@ export async function deductPortalWallet(
     saveToStorage(tenantId);
     try {
       if (isStaffPortalClient()) {
-        await fetch("/api/staff/wallets", {
+        const res = await fetch("/api/staff/wallets", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ walletId: wallet.id, balance: wallet.balance }),
+          body: JSON.stringify({
+            walletId: wallet.id,
+            delta: -Math.abs(amount),
+            reason: "deduction",
+          }),
         });
+        if (res.ok) {
+          const json = await res.json().catch(() => null);
+          if (typeof json?.balance === "number") {
+            wallet.balance = json.balance;
+            saveToStorage(tenantId);
+          }
+        }
         notifyWalletsChanged();
         return;
       }
