@@ -1373,17 +1373,57 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
           : 0;
         const upiDelta = Number((newUpi - oldUpi).toFixed(2));
         if (upiDelta > 0) {
-          const updatedBank = await creditBankWallet(upiDelta);
-          if (updatedBank) setWallets((prev) => prev.map((w) => (w.id === updatedBank.id ? updatedBank : w)));
+          await creditBankWallet(upiDelta);
         } else if (upiDelta < 0) {
           const bankW = findBankWallet(wallets);
           if (bankW) {
             await deductPortalWallet(bankW.id, Math.abs(upiDelta));
-            setWallets((prev) =>
-              prev.map((w) => (w.id === bankW.id ? { ...w, balance: Math.max(0, w.balance - Math.abs(upiDelta)) } : w))
-            );
           }
         }
+        // Adjust portal/Bank wallet if govt_fee or wallet_name changed on edit
+        const oldGovt = prevTx ? Number(prevTx.govt_fee) || 0 : 0;
+        const newGovt = Number(govtFee) || 0;
+        const oldWalletName = (prevTx?.wallet_name || "").trim();
+        const newWalletName = (walletName || "").trim();
+        const oldWallet = oldWalletName
+          ? wallets.find((w) => w.name.toLowerCase() === oldWalletName.toLowerCase())
+          : undefined;
+        const newWallet = newWalletName
+          ? wallets.find((w) => w.name.toLowerCase() === newWalletName.toLowerCase())
+          : undefined;
+        if (oldWallet?.id && newWallet?.id && oldWallet.id === newWallet.id) {
+          const feeDelta = Number((newGovt - oldGovt).toFixed(2));
+          if (feeDelta > 0) {
+            await deductPortalWallet(newWallet.id, feeDelta);
+          } else if (feeDelta < 0) {
+            const bankW = findBankWallet(wallets);
+            if (bankW && newWallet.id === bankW.id) {
+              await creditBankWallet(Math.abs(feeDelta));
+            } else {
+              await supabase
+                .from("portal_wallets")
+                .update({ balance: Number((newWallet.balance + Math.abs(feeDelta)).toFixed(2)) })
+                .eq("id", newWallet.id);
+            }
+          }
+        } else {
+          const bankW = findBankWallet(wallets);
+          if (oldWallet && oldGovt > 0) {
+            if (bankW && oldWallet.id === bankW.id) {
+              await creditBankWallet(oldGovt);
+            } else {
+              await supabase
+                .from("portal_wallets")
+                .update({ balance: Number((oldWallet.balance + oldGovt).toFixed(2)) })
+                .eq("id", oldWallet.id);
+            }
+          }
+          if (newWallet && newGovt > 0) {
+            await deductPortalWallet(newWallet.id, newGovt);
+          }
+        }
+        const refreshedAfterEdit = await getPortalWallets();
+        setWallets(refreshedAfterEdit);
         setTransactions((prev) =>
           prev.map((t) => (t.id === editingTxId ? updatedTx : t))
         );
@@ -2060,9 +2100,15 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
             await deductPortalWallet(bankW.id, upiAmt);
           }
           if (tx.wallet_name && (Number(tx.govt_fee) || 0) > 0) {
-            const w = wallets.find((wal) => wal.name === tx.wallet_name);
+            const w = wallets.find((wal) => wal.name.toLowerCase() === (tx.wallet_name || "").toLowerCase());
+            const feeAmt = Number(tx.govt_fee) || 0;
             if (w && w.id === bankW?.id) {
-              await creditBankWallet(Number(tx.govt_fee) || 0);
+              await creditBankWallet(feeAmt);
+            } else if (w) {
+              await supabase
+                .from("portal_wallets")
+                .update({ balance: Number((w.balance + feeAmt).toFixed(2)) })
+                .eq("id", w.id);
             }
           }
         } else if (tx.type === "expense" && (tx.payment_method === "UPI" || tx.payment_method === "Bank Transfer")) {
