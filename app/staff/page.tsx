@@ -1202,6 +1202,19 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
           : "Cash";
 
       if (editingTxId) {
+        const prevTx =
+          transactions.find((t) => t.id === editingTxId) ||
+          allShopTransactions.find((t) => t.id === editingTxId);
+        const editedWalletName = savedItems
+          ? Array.from(
+              new Set(
+                savedItems
+                  .map((it) => (it.wallet_name || "").trim())
+                  .filter(Boolean)
+              )
+            ).join(", ")
+          : prevTx?.wallet_name || "";
+
         const updatedTx = await updateAccountTransaction(editingTxId, {
           category,
           title,
@@ -1216,8 +1229,83 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
           is_settled: creditVal <= 0,
           items: savedItems,
           payment_split: { cash: cashVal, upi: upiVal, credit: creditVal },
+          wallet_name: editedWalletName,
         });
+
+        // Adjust Bank wallet if UPI portion changed on edit
+        const oldUpi = prevTx
+          ? prevTx.payment_split
+            ? Number(prevTx.payment_split.upi) || 0
+            : prevTx.is_settled && (prevTx.payment_method === "UPI" || prevTx.payment_method === "Bank Transfer")
+            ? Number(prevTx.amount) || 0
+            : 0
+          : 0;
+        const newUpi = Number(upiVal) || 0;
+        const upiDelta = Number((newUpi - oldUpi).toFixed(2));
+        if (upiDelta > 0) {
+          await creditBankWallet(upiDelta);
+        } else if (upiDelta < 0) {
+          const bankW = findBankWallet(wallets);
+          if (bankW) await deductPortalWallet(bankW.id, Math.abs(upiDelta));
+        }
+
+        // Adjust portal/Bank wallets if govt_fee or wallet selection changed on edit
+        const oldFeeByWallet: Record<string, number> = {};
+        const newFeeByWallet: Record<string, number> = {};
+        if (prevTx?.items && prevTx.items.length > 0) {
+          for (const it of prevTx.items) {
+            const fee = Number(it.online_payment) || 0;
+            const wName = (it.wallet_name || "").trim();
+            if (fee > 0 && wName) {
+              const w = wallets.find((wal) => wal.name.toLowerCase() === wName.toLowerCase());
+              if (w) oldFeeByWallet[w.id] = (oldFeeByWallet[w.id] || 0) + fee;
+            }
+          }
+        } else if (prevTx && (Number(prevTx.govt_fee) || 0) > 0 && prevTx.wallet_name) {
+          const w = wallets.find((wal) => wal.name.toLowerCase() === (prevTx.wallet_name || "").toLowerCase());
+          if (w) oldFeeByWallet[w.id] = Number(prevTx.govt_fee) || 0;
+        }
+        if (savedItems && savedItems.length > 0) {
+          for (const it of savedItems) {
+            const fee = Number(it.online_payment) || 0;
+            const w = wallets.find(
+              (wal) =>
+                (it.wallet_id && wal.id === it.wallet_id) ||
+                (it.wallet_name && wal.name.toLowerCase() === it.wallet_name.toLowerCase())
+            );
+            if (fee > 0 && w) {
+              newFeeByWallet[w.id] = (newFeeByWallet[w.id] || 0) + fee;
+            }
+          }
+        }
+        const allWalletIds = Array.from(
+          new Set([...Object.keys(oldFeeByWallet), ...Object.keys(newFeeByWallet)])
+        );
+        const bankW = findBankWallet(wallets);
+        for (const wId of allWalletIds) {
+          const delta = Number(((newFeeByWallet[wId] || 0) - (oldFeeByWallet[wId] || 0)).toFixed(2));
+          if (delta > 0) {
+            await deductPortalWallet(wId, delta);
+          } else if (delta < 0) {
+            const refund = Math.abs(delta);
+            if (bankW && wId === bankW.id) {
+              await creditBankWallet(refund);
+            } else {
+              await fetch("/api/staff/wallets", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ walletId: wId, delta: refund, reason: "bank_credit" }),
+              }).catch(() => {});
+            }
+          }
+        }
+        const refreshedWallets = await getPortalWallets();
+        setWallets(refreshedWallets);
+
         setTransactions((prev) =>
+          prev.map((t) => (t.id === editingTxId ? updatedTx : t))
+        );
+        setAllShopTransactions((prev) =>
           prev.map((t) => (t.id === editingTxId ? updatedTx : t))
         );
         setEditingTxId(null);
