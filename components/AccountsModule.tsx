@@ -2873,7 +2873,15 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                           {tx.govt_fee ? `₹${tx.govt_fee}` : "—"}
                         </td>
                         <td className="px-4 py-3.5 text-right font-mono text-cyan-700 dark:text-cyan-300 font-bold text-xs">
-                          {tx.service_charge ? `₹${tx.service_charge}` : (tx.type === "income" ? `₹${tx.amount}` : "—")}
+                          {tx.type === "income"
+                            ? (() => {
+                                const shopCharge =
+                                  tx.service_charge !== undefined && tx.service_charge !== null
+                                    ? Number(tx.service_charge) || 0
+                                    : Math.max(0, (Number(tx.amount) || 0) - (Number(tx.govt_fee) || 0));
+                                return shopCharge > 0 ? `₹${shopCharge}` : "—";
+                              })()
+                            : "—"}
                         </td>
                         <td
                           className={`px-4 py-3.5 text-right font-bold text-sm font-mono whitespace-nowrap ${
