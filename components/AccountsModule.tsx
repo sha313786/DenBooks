@@ -72,6 +72,7 @@ import {
   saveCloudOpeningOverride,
   reversePortalTopup,
   isOpeningOverrideTx,
+  isNonExpenseCashOut,
   getCounterProducts,
   saveCounterProducts,
   getServiceChargesMaster,
@@ -743,12 +744,66 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   }, [selectedDate, transactions]);
 
   // Daybook Summary for the selected date & staff filter
+  const [profitView, setProfitView] = useState<"daily" | "monthly">("daily");
   const summary = useMemo(() => {
     const relevantTx = staffFilter === "all"
       ? transactions
       : transactions.filter((tx) => tx.employee_id === staffFilter);
     return calculateDaybookSummary(relevantTx, selectedDate, openingOverrideVal);
   }, [transactions, selectedDate, staffFilter, openingOverrideVal]);
+
+  // Monthly Profit Summary for the selected month & staff filter
+  const monthlySummary = useMemo(() => {
+    const monthPrefix = (selectedDate || getTodayDateString()).slice(0, 7);
+    const [yr, mo] = monthPrefix.split("-").map(Number);
+    const monthLabel =
+      yr && mo
+        ? new Date(yr, mo - 1, 1).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
+        : monthPrefix;
+    const relevantTx = (staffFilter === "all"
+      ? transactions
+      : transactions.filter((tx) => tx.employee_id === staffFilter)
+    ).filter((tx) => tx.transaction_date?.startsWith(monthPrefix) && !isOpeningOverrideTx(tx));
+
+    let monthRevenue = 0;
+    let monthExpense = 0;
+    const activeDays = new Set<string>();
+
+    for (const tx of relevantTx) {
+      if (tx.transaction_date) activeDays.add(tx.transaction_date);
+      if (tx.type === "income") {
+        if (tx.payment_split) {
+          const c = Number(tx.payment_split.cash) || 0;
+          const u = Number(tx.payment_split.upi) || 0;
+          if (c + u > 0) {
+            const shopCharge =
+              tx.service_charge !== undefined && tx.service_charge !== null
+                ? Number(tx.service_charge) || 0
+                : (Number(tx.amount) || 0) - (Number(tx.govt_fee) || 0);
+            monthRevenue += tx.is_settled
+              ? shopCharge
+              : Math.max(0, c + u - (Number(tx.govt_fee) || 0));
+          }
+        } else if (tx.is_settled) {
+          const shopCharge =
+            tx.service_charge !== undefined && tx.service_charge !== null
+              ? Number(tx.service_charge) || 0
+              : (Number(tx.amount) || 0) - (Number(tx.govt_fee) || 0);
+          monthRevenue += shopCharge;
+        }
+      } else if (tx.type === "expense" && !isNonExpenseCashOut(tx)) {
+        monthExpense += Number(tx.amount) || 0;
+      }
+    }
+
+    return {
+      monthLabel,
+      monthRevenue,
+      monthExpense,
+      monthProfit: monthRevenue - monthExpense,
+      daysCount: activeDays.size,
+    };
+  }, [transactions, selectedDate, staffFilter]);
 
   function openOpeningBalanceModal() {
     setOpeningModalTab("withdraw");
@@ -2579,19 +2634,41 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
               trend={summary.realShopRevenue > 0 ? "+ today" : "₹0 billed"}
               isDark={isDark}
             />
-            <KpiCard
-              label={summary.netShopProfit >= 0 ? "Net Profit" : "Net Loss"}
-              value={
-                summary.netShopProfit < 0
-                  ? `-${Math.abs(summary.netShopProfit).toFixed(0)}`
-                  : summary.netShopProfit.toFixed(0)
-              }
-              icon={summary.netShopProfit >= 0 ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
-              color={summary.netShopProfit >= 0 ? "teal" : "red"}
-              sublabel={`After ₹${summary.totalExpense.toFixed(0)} exp`}
-              trend={summary.netShopProfit >= 0 ? "Profit" : "Loss"}
-              isDark={isDark}
-            />
+            <div
+              className="relative group cursor-pointer"
+              onClick={() => setProfitView((v) => (v === "daily" ? "monthly" : "daily"))}
+              title="Click to switch between Daily Profit and Monthly Profit"
+            >
+              {profitView === "daily" ? (
+                <KpiCard
+                  label={summary.netShopProfit >= 0 ? "Net Profit" : "Net Loss"}
+                  value={
+                    summary.netShopProfit < 0
+                      ? `-${Math.abs(summary.netShopProfit).toFixed(0)}`
+                      : summary.netShopProfit.toFixed(0)
+                  }
+                  icon={summary.netShopProfit >= 0 ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
+                  color={summary.netShopProfit >= 0 ? "teal" : "red"}
+                  sublabel={`After ₹${summary.totalExpense.toFixed(0)} exp`}
+                  trend="Monthly ⇄"
+                  isDark={isDark}
+                />
+              ) : (
+                <KpiCard
+                  label={`${monthlySummary.monthLabel} ${monthlySummary.monthProfit >= 0 ? "Profit" : "Loss"}`}
+                  value={
+                    monthlySummary.monthProfit < 0
+                      ? `-${Math.abs(monthlySummary.monthProfit).toFixed(0)}`
+                      : monthlySummary.monthProfit.toFixed(0)
+                  }
+                  icon={monthlySummary.monthProfit >= 0 ? <ArrowUpRight size={15} /> : <ArrowDownRight size={15} />}
+                  color={monthlySummary.monthProfit >= 0 ? "teal" : "red"}
+                  sublabel={`Rev ₹${monthlySummary.monthRevenue.toFixed(0)} − Exp ₹${monthlySummary.monthExpense.toFixed(0)}`}
+                  trend="Daily ⇄"
+                  isDark={isDark}
+                />
+              )}
+            </div>
           </div>
 
           {/* Bottom: Bank & Portal Accounts Horizontal Grid */}
