@@ -47,7 +47,28 @@ import {
 
 export default function EmployeeManagementModule() {
   const [employees, setEmployees] = useState<Employee[]>([]);
+  const [activeBranchId, setActiveBranchId] = useState<string>("all");
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncBranch = () => {
+      try {
+        const storedTenant = localStorage.getItem("denbooks_current_tenant");
+        const parsed = storedTenant ? JSON.parse(storedTenant) : null;
+        if (parsed?.id) {
+          setActiveBranchId(localStorage.getItem(`denbooks_active_branch_${parsed.id}`) || "all");
+        } else {
+          setActiveBranchId("all");
+        }
+      } catch {
+        setActiveBranchId("all");
+      }
+    };
+    syncBranch();
+    window.addEventListener("denbooks:branch-changed", syncBranch);
+    return () => window.removeEventListener("denbooks:branch-changed", syncBranch);
+  }, []);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -254,8 +275,18 @@ export default function EmployeeManagementModule() {
     setTimeout(() => setCopiedLink(false), 2000);
   }
 
-  const filteredEmployees = useMemo(() => {
+  const branchEmployees = useMemo(() => {
     return employees.filter((emp) => {
+      if (!activeBranchId || activeBranchId === "all") return true;
+      if (activeBranchId.startsWith("br-main-")) {
+        return !emp.branch_id || emp.branch_id === activeBranchId;
+      }
+      return emp.branch_id === activeBranchId;
+    });
+  }, [employees, activeBranchId]);
+
+  const filteredEmployees = useMemo(() => {
+    return branchEmployees.filter((emp) => {
       if (roleFilter !== "all" && emp.role !== roleFilter) return false;
       if (statusFilter === "active" && !emp.isActive) return false;
       if (statusFilter === "inactive" && emp.isActive) return false;
@@ -268,10 +299,10 @@ export default function EmployeeManagementModule() {
       }
       return true;
     });
-  }, [employees, searchQuery, roleFilter, statusFilter]);
+  }, [branchEmployees, searchQuery, roleFilter, statusFilter]);
 
-  const activeCount = employees.filter((e) => e.isActive).length;
-  const operatorCount = employees.filter(
+  const activeCount = branchEmployees.filter((e) => e.isActive).length;
+  const operatorCount = branchEmployees.filter(
     (e) => e.role === "Staff" || e.role === "Cashier"
   ).length;
 
@@ -396,7 +427,7 @@ export default function EmployeeManagementModule() {
             <span className="text-xs font-medium text-slate-400">Total Staff</span>
             <Users size={16} className="text-cyan-400" />
           </div>
-          <div className="mt-2 text-2xl font-black text-white">{employees.length}</div>
+          <div className="mt-2 text-2xl font-black text-white">{branchEmployees.length}</div>
           <div className="mt-1 text-[11px] text-slate-400">Registered employees</div>
         </div>
 

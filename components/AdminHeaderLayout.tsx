@@ -85,6 +85,7 @@ import {
   topupPortalWallet,
   getServiceChargesMaster,
   saveServiceChargesMaster,
+  matchesActiveBranch,
 } from "@/lib/services/accounts.service";
 import {
   TenantSubscription,
@@ -1165,7 +1166,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                 <Users size={14} />
                 <span>Staff Management</span>
                 <span className="rounded-full bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-[10px] text-slate-300 font-mono">
-                  {staffList.length}
+                  {staffList.filter((emp) => matchesActiveBranch(emp.branch_id, activeBranchId)).length}
                 </span>
               </button>
               <button
@@ -1399,7 +1400,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-white">Registered Front Desk Staff:</span>
                       <span className="text-xs font-mono text-cyan-400 font-bold bg-cyan-950/60 border border-cyan-800/60 px-2 py-0.5 rounded-full">
-                        {staffList.length} Active Operators
+                        {staffList.filter((emp) => matchesActiveBranch(emp.branch_id, activeBranchId)).length} Active Operators
                       </span>
                     </div>
 
@@ -1572,7 +1573,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                   {/* Staff List */}
                   {loadingStaff ? (
                     <div className="text-center py-8 text-xs text-slate-400">Loading staff records...</div>
-                  ) : staffList.length === 0 ? (
+                  ) : staffList.filter((emp) => matchesActiveBranch(emp.branch_id, activeBranchId)).length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-slate-800 p-8 text-center space-y-2">
                       <Users size={32} className="mx-auto text-slate-600" />
                       <p className="text-xs font-bold text-slate-300">No Staff Members Registered Yet</p>
@@ -1590,7 +1591,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                     </div>
                   ) : (
                     <div className="grid gap-2.5">
-                      {staffList.map((emp) => {
+                      {staffList.filter((emp) => matchesActiveBranch(emp.branch_id, activeBranchId)).map((emp) => {
                         const isPinVisible = !!visiblePins[emp.id];
                         return (
                           <div

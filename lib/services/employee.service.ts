@@ -172,6 +172,7 @@ export async function getEmployees(): Promise<Employee[]> {
             canRecordExpense: d.permissions?.canRecordExpense ?? defaults.canRecordExpense,
           },
           notes: d.notes,
+          branch_id: d.branch_id || null,
         };
       });
       saveToStorage(synced);
