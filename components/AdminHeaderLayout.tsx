@@ -1196,7 +1196,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                 <Landmark size={14} />
                 <span>Bank & Wallets</span>
                 <span className="rounded-full bg-slate-800 border border-slate-700 px-1.5 py-0.5 text-[10px] text-slate-300 font-mono">
-                  {walletList.length}
+                  {walletList.filter((w) => matchesActiveBranch(w.branch_id, activeBranchId)).length}
                 </span>
               </button>
               <button
@@ -1975,7 +1975,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                   {/* Wallets Cards List */}
                   {loadingWallets ? (
                     <div className="text-center py-8 text-xs text-slate-400">Loading bank & portal accounts...</div>
-                  ) : walletList.length === 0 ? (
+                  ) : walletList.filter((w) => matchesActiveBranch(w.branch_id, activeBranchId)).length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-slate-800 p-8 text-center space-y-2">
                       <Landmark size={32} className="mx-auto text-slate-600" />
                       <p className="text-xs font-bold text-slate-300">No Bank or Portal Accounts Found</p>
@@ -1990,7 +1990,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
                     </div>
                   ) : (
                     <div className="grid gap-3 sm:grid-cols-2">
-                      {walletList.map((wallet) => {
+                      {walletList.filter((w) => matchesActiveBranch(w.branch_id, activeBranchId)).map((wallet) => {
                         const isLow = wallet.balance <= wallet.min_alert_balance;
                         return (
                           <div
