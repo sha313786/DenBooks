@@ -301,6 +301,33 @@ export default function SuperAdminPage() {
     }
   }
 
+  async function handleChangePlan(tenant: TenantSubscription, newPlan: SubscriptionPlan) {
+    if (newPlan === tenant.plan) return;
+    const isTrial = newPlan === "trial";
+    try {
+      const res = await fetch("/api/admin/tenants", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: tenant.id,
+          plan: newPlan,
+          status: isTrial ? "trial" : "active",
+          is_locked: false,
+          lock_reason: null,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        notify(`Failed to change plan: ${err?.error || res.statusText}`);
+        return;
+      }
+      notify(`Changed ${tenant.shop_name} plan to ${newPlan.toUpperCase()}!`);
+      loadData();
+    } catch (e: any) {
+      notify(`Failed to change plan: ${e?.message || e}`);
+    }
+  }
+
   async function handleExtendTenant(tenantId: string, days: number, planName: SubscriptionPlan = "monthly") {
     const updated = await extendTenantSubscription(tenantId, days, planName);
     notify(`Extended ${updated.shop_name} by +${days} days! (Status: Active)`);
@@ -925,16 +952,26 @@ export default function SuperAdminPage() {
 
                           {/* Plan & Status */}
                           <td className="px-4 py-3.5">
-                            <div className="flex items-center gap-2">
-                              <span className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-black uppercase ${
-                                t.plan === "yearly"
-                                  ? "bg-purple-950 text-purple-300 border border-purple-800"
-                                  : t.plan === "monthly"
-                                  ? "bg-cyan-950 text-cyan-300 border border-cyan-800"
-                                  : "bg-slate-800 text-slate-300 border border-slate-700"
-                              }`}>
-                                {t.plan}
-                              </span>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <select
+                                value={t.plan || "trial"}
+                                onChange={(e) => handleChangePlan(t, e.target.value as SubscriptionPlan)}
+                                aria-label={`Change plan for ${t.shop_name}`}
+                                className={`rounded-lg px-2 py-1 text-[10px] font-black uppercase outline-none border cursor-pointer ${
+                                  t.plan === "multi"
+                                    ? "bg-indigo-950 text-indigo-200 border-indigo-600"
+                                    : t.plan === "pro" || t.plan === "yearly"
+                                    ? "bg-purple-950 text-purple-200 border-purple-700"
+                                    : t.plan === "single" || t.plan === "monthly"
+                                    ? "bg-cyan-950 text-cyan-200 border-cyan-700"
+                                    : "bg-slate-800 text-slate-200 border-slate-600"
+                                }`}
+                              >
+                                <option value="trial">TRIAL</option>
+                                <option value="single">SINGLE</option>
+                                <option value="pro">PRO</option>
+                                <option value="multi">MULTI-BRANCH</option>
+                              </select>
 
                               {t.is_locked ? (
                                 <span className="rounded-full bg-rose-500/20 border border-rose-500/40 px-2 py-0.5 text-[10px] font-bold text-rose-300 flex items-center gap-1">
