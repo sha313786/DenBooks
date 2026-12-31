@@ -1121,9 +1121,17 @@ export async function createPortalWallet(
 ): Promise<PortalWallet> {
   const tenantId = await resolveCurrentTenantId();
   loadFromStorage(tenantId);
+  const activeBranchId = getActiveBranchIdSync(tenantId || undefined);
+  const resolvedBranchId =
+    wallet.branch_id !== undefined
+      ? wallet.branch_id
+      : activeBranchId && activeBranchId !== "all"
+      ? activeBranchId
+      : null;
   const newWallet: PortalWallet = {
     ...wallet,
     id: `w-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+    ...(resolvedBranchId ? { branch_id: resolvedBranchId } : {}),
   };
   memoryWallets.push(newWallet);
   saveToStorage(tenantId);

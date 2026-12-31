@@ -333,6 +333,10 @@ export function AccountsModule({ initialTab, hideHeaderWidgets = false }: Accoun
     [transactions, activeBranchId]
   );
   const [wallets, setWallets] = useState<PortalWallet[]>([]);
+  const branchWallets = useMemo(
+    () => wallets.filter((w) => matchesActiveBranch(w.branch_id, activeBranchId)),
+    [wallets, activeBranchId]
+  );
   const [products, setProducts] = useState<CounterProduct[]>([]);
   const [serviceCharges, setServiceCharges] = useState<ServiceChargeItem[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -2697,7 +2701,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                   Bank &amp; Portal Accounts
                 </h3>
                 <span className="font-mono text-xs font-bold text-indigo-700 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-500/30 px-2.5 py-0.5 rounded-full">
-                  Total: ₹ {wallets.reduce((s, w) => s + w.balance, 0).toLocaleString("en-IN")}
+                  Total: ₹ {branchWallets.reduce((s, w) => s + w.balance, 0).toLocaleString("en-IN")}
                 </span>
               </div>
               <button
@@ -2711,7 +2715,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {wallets.map((wallet, idx) => {
+              {branchWallets.map((wallet, idx) => {
                 const isLow = wallet.balance <= wallet.min_alert_balance;
                 const tintClass = isLow
                   ? "keep-gradient bg-gradient-to-br from-[#fff7ed] to-[#ffedd5] border-amber-200/90 dark:from-[#2b1f10] dark:to-[#1f160a] dark:border-amber-500/40"
@@ -2789,7 +2793,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                   </div>
                 );
               })}
-              {wallets.length === 0 && (
+              {branchWallets.length === 0 && (
                 <div className="col-span-full rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 p-6 flex flex-col items-center justify-center text-center">
                   <Landmark size={24} className="text-slate-400 dark:text-slate-600 mb-2" />
                   <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">No portal or bank accounts configured yet</p>
@@ -3656,7 +3660,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                             className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1.5 text-xs text-slate-900 dark:text-white outline-none focus:border-indigo-500 dark:focus:border-cyan-400"
                           >
                             <option value="">None / External Cash</option>
-                            {wallets.map((w) => (
+                            {branchWallets.map((w) => (
                               <option key={w.id} value={w.id}>
                                 {w.name} (₹{w.balance})
                               </option>
