@@ -75,9 +75,31 @@ export async function getBranches(): Promise<Branch[]> {
       .order("is_default", { ascending: false })
       .order("created_at", { ascending: true });
 
-    if (!error && Array.isArray(data) && data.length > 0) {
-      writeLocalBranches(tenantId, data as Branch[]);
-      return data as Branch[];
+    if (!error && Array.isArray(data)) {
+      if (data.length > 0) {
+        // Ensure a default Main Branch always exists even if an older branch was created first
+        const hasDefault = data.some((b: any) => b.is_default);
+        if (!hasDefault) {
+          const mainBranch = makeDefaultBranch(tenantId);
+          await supabase.from("branches").upsert(mainBranch, { onConflict: "id" });
+          const combined = [mainBranch, ...(data as Branch[])];
+          writeLocalBranches(tenantId, combined);
+          return combined;
+        }
+        writeLocalBranches(tenantId, data as Branch[]);
+        return data as Branch[];
+      }
+
+      // First visit after migration: persist Main Branch in Supabase so creating a 2nd branch never hides it
+      const mainBranch = makeDefaultBranch(tenantId);
+      const { data: inserted } = await supabase
+        .from("branches")
+        .upsert(mainBranch, { onConflict: "id" })
+        .select("*")
+        .maybeSingle();
+      const seeded = [(inserted || mainBranch) as Branch];
+      writeLocalBranches(tenantId, seeded);
+      return seeded;
     }
   } catch {
     // Fallback cleanly to localStorage if table migration hasn't been executed yet
@@ -129,6 +151,14 @@ export async function createBranch(input: {
     throw new Error(`Maximum ${MAX_BRANCHES_MULTI_PLAN} branches allowed on the Multi-Branch plan.`);
   }
 
+  // Ensure existing default Main Branch is persisted in Supabase before adding another branch
+  const defaultBranch = existing.find((b) => b.is_default);
+  if (defaultBranch) {
+    try {
+      await supabase.from("branches").upsert(defaultBranch, { onConflict: "id" });
+    } catch {}
+  }
+
   const now = new Date().toISOString();
   const branch: Branch = {
     id: `br-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
@@ -137,7 +167,7 @@ export async function createBranch(input: {
     code: (input.code || "").trim().toUpperCase().slice(0, 10),
     address: (input.address || "").trim(),
     phone: (input.phone || "").trim(),
-    is_default: existing.length === 0,
+    is_default: false,
     created_at: now,
     updated_at: now,
   };

@@ -14,6 +14,12 @@ import {
   saveFrontDeskPlugins,
 } from "@/lib/plugins";
 import {
+  Branch,
+  getBranches,
+  getActiveBranchIdSync,
+  setActiveBranchId,
+} from "@/lib/services/branch.service";
+import {
   Receipt,
   LogOut,
   Sparkles,
@@ -138,6 +144,22 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
     fetchFrontDeskPlugins().then(setPlugins).catch(() => {});
   }, []);
   const [centerCode, setCenterCode] = useState("");
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [activeBranchId, setActiveBranchIdState] = useState<string>("all");
+
+  useEffect(() => {
+    const syncBranches = () => {
+      getBranches()
+        .then((list) => {
+          setBranches(list);
+          setActiveBranchIdState(getActiveBranchIdSync());
+        })
+        .catch(() => {});
+    };
+    syncBranches();
+    window.addEventListener("denbooks:branch-changed", syncBranches);
+    return () => window.removeEventListener("denbooks:branch-changed", syncBranches);
+  }, []);
 
   // --- Attendance State ---
   const [attendanceList, setAttendanceList] = useState<StaffAttendanceRecord[]>([]);
@@ -843,6 +865,33 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
               </p>
             </div>
           </Link>
+
+          {/* Compact Branch Switcher */}
+          {branches.length > 1 && (
+            <div className="px-0.5">
+              <label className="keep-white text-[10px] font-bold uppercase tracking-wider block mb-1" style={{ color: "rgba(199, 210, 254, 0.72)" }}>
+                Active Branch
+              </label>
+              <select
+                value={activeBranchId}
+                onChange={async (e) => {
+                  const val = e.target.value;
+                  setActiveBranchIdState(val);
+                  await setActiveBranchId(val);
+                }}
+                aria-label="Switch active branch"
+                className="keep-gradient keep-white w-full rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold outline-none focus:border-indigo-300 cursor-pointer"
+                style={{ color: "#ffffff", backgroundColor: "rgba(255,255,255,0.10)" }}
+              >
+                <option value="all" className="text-slate-900 bg-white">All Branches ({branches.length})</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id} className="text-slate-900 bg-white">
+                    {b.name}{b.code ? ` (${b.code})` : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Primary Nav */}
           <nav className="space-y-1.5">
