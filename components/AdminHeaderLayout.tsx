@@ -30,6 +30,7 @@ import {
   Clock3,
   CreditCard,
   BarChart3,
+  GitBranch,
   LayoutDashboard,
   Landmark,
   Plus,
@@ -796,6 +797,7 @@ export default function AdminHeaderLayout({ children }: AdminHeaderLayoutProps) 
     { label: "Daybook", href: "/dashboard/daybook", icon: FileText },
     { label: "Customer Khata", href: "/dashboard/khata", icon: Clock3 },
     { label: "Monthly Reports", href: "/dashboard/reports", icon: BarChart3 },
+    { label: "Branches", href: "/dashboard/branches", icon: GitBranch },
     { label: "Manage Staff", href: "/dashboard/staff", icon: Users },
     { label: "Subscription", href: "/dashboard/subscription", icon: CreditCard },
   ];
