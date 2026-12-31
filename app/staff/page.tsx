@@ -1912,10 +1912,13 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
     };
   }, [transactions, allShopTransactions]);
 
-  // Unsettled Khata / Dues list
+  // Unsettled Khata / Dues list (across ALL dates, not just today)
   const khataList = useMemo(() => {
-    return transactions.filter((tx) => !tx.is_settled);
-  }, [transactions]);
+    const source = allShopTransactions.length > 0 ? allShopTransactions : transactions;
+    return source
+      .filter((tx) => tx.type === "income" && !tx.is_settled && tx.reference_id !== "OPENING-OVERRIDE")
+      .sort((a, b) => (b.transaction_date || "").localeCompare(a.transaction_date || ""));
+  }, [allShopTransactions, transactions]);
 
   // Filtered transactions for search
   const filteredTx = useMemo(() => {
@@ -4091,7 +4094,19 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                         <tr key={tx.id} className="hover:bg-slate-900/40">
                           <td className="px-4 py-3 font-bold text-white">{tx.customer_name || "Walk-in"}</td>
                           <td className="px-4 py-3 font-mono">{tx.customer_phone || "—"}</td>
-                          <td className="px-4 py-3">{tx.title}</td>
+                          <td className="px-4 py-3">
+                            <div>{tx.title}</div>
+                            <div className="text-[10px] font-mono text-slate-400">
+                              {tx.transaction_date
+                                ? new Date(`${tx.transaction_date}T00:00:00`).toLocaleDateString("en-IN", {
+                                    day: "2-digit",
+                                    month: "short",
+                                    year: "numeric",
+                                  })
+                                : "—"}
+                              {tx.reference_id ? ` • ${tx.reference_id}` : ""}
+                            </div>
+                          </td>
                           <td className="px-4 py-3 text-right font-mono font-bold text-amber-300">
                             ₹ {tx.amount.toFixed(2)}
                           </td>
@@ -4126,13 +4141,21 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                               ) : (
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    alert(`Collected ₹${tx.amount} from ${tx.customer_name}. Marked settled.`);
-                                    setTransactions((prev) =>
-                                      prev.map((t) => (t.id === tx.id ? { ...t, is_settled: true } : t))
-                                    );
+                                  onClick={async () => {
+                                    try {
+                                      await updateAccountTransaction(tx.id, { is_settled: true });
+                                      setTransactions((prev) =>
+                                        prev.map((t) => (t.id === tx.id ? { ...t, is_settled: true } : t))
+                                      );
+                                      setAllShopTransactions((prev) =>
+                                        prev.map((t) => (t.id === tx.id ? { ...t, is_settled: true } : t))
+                                      );
+                                      alert(`Collected ₹${tx.amount} from ${tx.customer_name || "Customer"}. Marked settled.`);
+                                    } catch (e: any) {
+                                      alert("Failed to settle due: " + (e?.message || e));
+                                    }
                                   }}
-                                  className="rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 text-xs font-bold text-emerald-300 hover:bg-emerald-500/30 transition"
+                                  className="rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 text-xs font-bold text-emerald-300 hover:bg-emerald-500/30 transition cursor-pointer"
                                 >
                                   Collect & Settle
                                 </button>
