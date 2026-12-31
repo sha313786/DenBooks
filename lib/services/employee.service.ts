@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { getScopedStorageKey, resolveCurrentTenantId } from "@/lib/services/tenant";
+import { getActiveBranchIdSync } from "@/lib/services/branch.service";
 import { getCurrentTenantSubscription, getPlanLimits } from "@/lib/services/subscription.service";
 import { EmployeePermissions, UserRole, getRolePermissions } from "@/types";
 
@@ -46,6 +47,7 @@ export type Employee = {
   dailyTarget?: number;
   permissions: EmployeePermissions;
   notes?: string;
+  branch_id?: string | null;
 };
 
 export type StaffSession = {
@@ -56,6 +58,7 @@ export type StaffSession = {
   loginTime: string;
   token: string;
   permissions?: EmployeePermissions;
+  branch_id?: string | null;
 };
 
 // No default employees — admin adds real staff from the Employee Management portal
@@ -195,10 +198,19 @@ export async function createEmployee(
     );
   }
 
+  const activeBranchId = getActiveBranchIdSync(tenantId || undefined);
+  const resolvedBranchId =
+    data.branch_id !== undefined
+      ? data.branch_id
+      : activeBranchId && activeBranchId !== "all"
+      ? activeBranchId
+      : null;
+
   const newEmp: Employee = {
     ...data,
     id: `emp-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
     joinedDate: new Date().toISOString().split("T")[0],
+    ...(resolvedBranchId ? { branch_id: resolvedBranchId } : {}),
   };
 
   const list = [newEmp, ...currentList];
@@ -209,6 +221,7 @@ export async function createEmployee(
     await supabase.from("employees").insert({
       id: newEmp.id,
       ...(tenantId ? { tenant_id: tenantId } : {}),
+      ...(resolvedBranchId ? { branch_id: resolvedBranchId } : {}),
       name: newEmp.name,
       phone: newEmp.phone,
       email: newEmp.email,

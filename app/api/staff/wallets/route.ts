@@ -22,10 +22,10 @@ async function resolveStaffTenant() {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  // Strict server-side tenant resolution — never accept ?tenantId= from client
+  // Strict server-side tenant & branch resolution — never accept ?tenantId= from client
   const { data: emp } = await adminClient
     .from("employees")
-    .select("tenant_id")
+    .select("tenant_id, branch_id")
     .eq("id", session.employeeId)
     .eq("is_active", true)
     .maybeSingle();
@@ -34,7 +34,8 @@ async function resolveStaffTenant() {
     return { error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
   }
 
-  return { adminClient, tenantId: emp.tenant_id as string };
+  const branchId = typeof emp.branch_id === "string" && emp.branch_id.trim() ? emp.branch_id.trim() : null;
+  return { adminClient, tenantId: emp.tenant_id as string, branchId };
 }
 
 export async function GET() {
@@ -42,11 +43,22 @@ export async function GET() {
     const ctx = await resolveStaffTenant();
     if ("error" in ctx) return ctx.error;
 
-    const { data: wallets, error } = await ctx.adminClient
+    let walletQuery = ctx.adminClient
       .from("portal_wallets")
-      .select("id, name, category, balance, min_alert_balance, last_topup_date, last_topup_amount")
+      .select("id, name, category, balance, min_alert_balance, last_topup_date, last_topup_amount, branch_id")
       .eq("tenant_id", ctx.tenantId)
       .order("name", { ascending: true });
+
+    // Strict branch isolation for staff portal wallets
+    if (ctx.branchId && !ctx.branchId.startsWith("br-main-")) {
+      walletQuery = walletQuery.eq("branch_id", ctx.branchId);
+    } else if (ctx.branchId) {
+      walletQuery = walletQuery.or(`branch_id.is.null,branch_id.eq.${ctx.branchId}`);
+    } else {
+      walletQuery = walletQuery.is("branch_id", null);
+    }
+
+    const { data: wallets, error } = await walletQuery;
 
     if (error) {
       return NextResponse.json({ error: "Failed to load wallets" }, { status: 500 });

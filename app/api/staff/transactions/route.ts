@@ -104,10 +104,10 @@ async function resolveStaffTenant() {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  // Strict server-side tenant resolution — never accept ?tenantId= from client
+  // Strict server-side tenant & branch resolution — never accept ?tenantId= or branchId from client
   const { data: emp } = await adminClient
     .from("employees")
-    .select("tenant_id")
+    .select("tenant_id, branch_id")
     .eq("id", session.employeeId)
     .eq("is_active", true)
     .maybeSingle();
@@ -116,7 +116,8 @@ async function resolveStaffTenant() {
     return { error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
   }
 
-  return { adminClient, tenantId: emp.tenant_id as string, session };
+  const branchId = typeof emp.branch_id === "string" && emp.branch_id.trim() ? emp.branch_id.trim() : null;
+  return { adminClient, tenantId: emp.tenant_id as string, branchId, session };
 }
 
 export async function GET(req: Request) {
@@ -133,6 +134,15 @@ export async function GET(req: Request) {
       .select("*")
       .eq("tenant_id", ctx.tenantId)
       .order("created_at", { ascending: false });
+
+    // Strict branch isolation so Main Branch and secondary branches never leak data
+    if (ctx.branchId && !ctx.branchId.startsWith("br-main-")) {
+      query = query.eq("branch_id", ctx.branchId);
+    } else if (ctx.branchId) {
+      query = query.or(`branch_id.is.null,branch_id.eq.${ctx.branchId}`);
+    } else {
+      query = query.is("branch_id", null);
+    }
 
     if (date) {
       query = query.eq("transaction_date", date);
@@ -192,6 +202,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid transaction fields" }, { status: 400 });
     }
     safeInsert.tenant_id = ctx.tenantId;
+    safeInsert.branch_id = ctx.branchId;
     safeInsert.employee_id = safeInsert.employee_id || ctx.session.employeeId;
     safeInsert.employee_name = safeInsert.employee_name || ctx.session.employeeName;
 
