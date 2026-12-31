@@ -73,6 +73,7 @@ import {
   reversePortalTopup,
   isOpeningOverrideTx,
   isNonExpenseCashOut,
+  matchesActiveBranch,
   getCounterProducts,
   saveCounterProducts,
   getServiceChargesMaster,
@@ -82,6 +83,7 @@ import {
   resetDaybookTransactions,
 } from "@/lib/services/accounts.service";
 import { getEmployees, Employee } from "@/lib/services/employee.service";
+import { getActiveBranchIdSync } from "@/lib/services/branch.service";
 import { getCurrentTenantSubscription, isOnFreePlan } from "@/lib/services/subscription.service";
 
 export type AccountsSubTab = "daybook" | "counter_pos" | "khata";
@@ -317,6 +319,19 @@ export function AccountsModule({ initialTab, hideHeaderWidgets = false }: Accoun
   }, []);
   const [selectedDate, setSelectedDate] = useState<string>(getTodayDateString());
   const [transactions, setTransactions] = useState<AccountTransaction[]>([]);
+  const [activeBranchId, setActiveBranchId] = useState<string>("all");
+
+  useEffect(() => {
+    const syncBranch = () => setActiveBranchId(getActiveBranchIdSync());
+    syncBranch();
+    window.addEventListener("denbooks:branch-changed", syncBranch);
+    return () => window.removeEventListener("denbooks:branch-changed", syncBranch);
+  }, []);
+
+  const branchTransactions = useMemo(
+    () => transactions.filter((tx) => matchesActiveBranch(tx.branch_id, activeBranchId)),
+    [transactions, activeBranchId]
+  );
   const [wallets, setWallets] = useState<PortalWallet[]>([]);
   const [products, setProducts] = useState<CounterProduct[]>([]);
   const [serviceCharges, setServiceCharges] = useState<ServiceChargeItem[]>([]);
@@ -747,10 +762,10 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [profitView, setProfitView] = useState<"daily" | "monthly">("daily");
   const summary = useMemo(() => {
     const relevantTx = staffFilter === "all"
-      ? transactions
-      : transactions.filter((tx) => tx.employee_id === staffFilter);
-    return calculateDaybookSummary(relevantTx, selectedDate, openingOverrideVal);
-  }, [transactions, selectedDate, staffFilter, openingOverrideVal]);
+      ? branchTransactions
+      : branchTransactions.filter((tx) => tx.employee_id === staffFilter);
+    return calculateDaybookSummary(relevantTx, selectedDate, activeBranchId === "all" || activeBranchId.startsWith("br-main-") ? openingOverrideVal : null);
+  }, [branchTransactions, selectedDate, staffFilter, openingOverrideVal, activeBranchId]);
 
   // Monthly Profit Summary for the selected month & staff filter
   const monthlySummary = useMemo(() => {
@@ -761,8 +776,8 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
         ? new Date(yr, mo - 1, 1).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
         : monthPrefix;
     const relevantTx = (staffFilter === "all"
-      ? transactions
-      : transactions.filter((tx) => tx.employee_id === staffFilter)
+      ? branchTransactions
+      : branchTransactions.filter((tx) => tx.employee_id === staffFilter)
     ).filter((tx) => tx.transaction_date?.startsWith(monthPrefix) && !isOpeningOverrideTx(tx));
 
     let monthRevenue = 0;
@@ -922,7 +937,7 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   // Filtered transactions for daybook (hide internal OPENING-OVERRIDE sync rows)
   const filteredDaybookTx = useMemo(() => {
-    return transactions.filter((tx) => {
+    return branchTransactions.filter((tx) => {
       if (isOpeningOverrideTx(tx)) return false;
       if (tx.transaction_date !== selectedDate) return false;
       if (filterType !== "all" && tx.type !== filterType) return false;
@@ -953,8 +968,8 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   // Unsettled Khata (Credit/Due) across all dates
   const khataList = useMemo(() => {
-    return transactions.filter((tx) => !tx.is_settled);
-  }, [transactions]);
+    return branchTransactions.filter((tx) => !tx.is_settled);
+  }, [branchTransactions]);
 
   // Date Navigation Helpers
   function handlePrevDay() {

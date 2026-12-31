@@ -22,7 +22,9 @@ import {
   getAccountTransactions,
   isOpeningOverrideTx,
   isNonExpenseCashOut,
+  matchesActiveBranch,
 } from "@/lib/services/accounts.service";
+import { getActiveBranchIdSync } from "@/lib/services/branch.service";
 import { getEmployees, Employee } from "@/lib/services/employee.service";
 
 interface DayRow {
@@ -63,7 +65,15 @@ export default function MonthlyReportsPage() {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentMonthKey);
   const [staffFilter, setStaffFilter] = useState<string>("all");
+  const [activeBranchId, setActiveBranchId] = useState<string>("all");
   const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    const syncBranch = () => setActiveBranchId(getActiveBranchIdSync());
+    syncBranch();
+    window.addEventListener("denbooks:branch-changed", syncBranch);
+    return () => window.removeEventListener("denbooks:branch-changed", syncBranch);
+  }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -89,6 +99,7 @@ export default function MonthlyReportsPage() {
     const filtered = transactions.filter((tx) => {
       if (!tx.transaction_date?.startsWith(selectedMonth)) return false;
       if (isOpeningOverrideTx(tx)) return false;
+      if (!matchesActiveBranch(tx.branch_id, activeBranchId)) return false;
       if (staffFilter !== "all" && tx.employee_id !== staffFilter) return false;
       return true;
     });
@@ -194,7 +205,7 @@ export default function MonthlyReportsPage() {
       netProfit: totalShopRevenue - totalExpenses,
       activeDays: dailyRows.length,
     };
-  }, [transactions, selectedMonth, staffFilter]);
+  }, [transactions, selectedMonth, staffFilter, activeBranchId]);
 
   function handleExportCsv() {
     const headers = [

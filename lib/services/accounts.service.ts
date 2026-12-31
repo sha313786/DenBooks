@@ -1,4 +1,16 @@
 import { supabase } from "@/lib/supabase";
+import { getActiveBranchIdSync } from "./branch.service";
+
+export function matchesActiveBranch(
+  rowBranchId?: string | null,
+  activeBranchId: string = "all"
+): boolean {
+  if (!activeBranchId || activeBranchId === "all") return true;
+  if (activeBranchId.startsWith("br-main-")) {
+    return !rowBranchId || rowBranchId === activeBranchId;
+  }
+  return rowBranchId === activeBranchId;
+}
 import { getScopedStorageKey, isStaffPortalClient, resolveCurrentTenantId } from "@/lib/services/tenant";
 
 export type TransactionType = "income" | "expense" | "portal_topup";
@@ -95,6 +107,7 @@ export type AccountTransaction = {
   items?: CitizenInvoiceItem[];
   payment_split?: PaymentSplit;
   invoice_number?: string;
+  branch_id?: string | null;
 };
 
 export function getNextInvoiceNumber(centerCode: string = ""): string {
@@ -141,6 +154,7 @@ export type PortalWallet = {
   min_alert_balance: number;
   last_topup_date?: string;
   last_topup_amount?: number;
+  branch_id?: string | null;
 };
 
 export type CounterProduct = {
@@ -694,6 +708,16 @@ export async function createAccountTransaction(
 
   let finalTx = newTx;
   let tenantId: string | null = await resolveCurrentTenantId();
+  const activeBranchId = getActiveBranchIdSync(tenantId || undefined);
+  const resolvedBranchId =
+    payload.branch_id !== undefined
+      ? payload.branch_id
+      : activeBranchId && activeBranchId !== "all"
+      ? activeBranchId
+      : null;
+  if (resolvedBranchId) {
+    newTx.branch_id = resolvedBranchId;
+  }
 
   try {
     if (isStaffPortalClient()) {
