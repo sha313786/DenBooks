@@ -536,6 +536,10 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   // Settle credit modal/state
   const [settlingId, setSettlingId] = useState<string | null>(null);
+  const [partialPayTx, setPartialPayTx] = useState<AccountTransaction | null>(null);
+  const [partialPayAmount, setPartialPayAmount] = useState<string>("");
+  const [partialPayMethod, setPartialPayMethod] = useState<PaymentMethod>("Cash");
+  const [savingPartialPay, setSavingPartialPay] = useState<boolean>(false);
 
   // Load Data
   const loadData = useCallback(async () => {
@@ -2126,6 +2130,67 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
     }
   }
 
+  function openPartialPayModal(tx: AccountTransaction) {
+    const due = tx.payment_split
+      ? Math.max(0, Number(tx.payment_split.credit) || 0)
+      : Number(tx.amount) || 0;
+    setPartialPayTx(tx);
+    setPartialPayAmount(due > 0 ? String(due) : "");
+    setPartialPayMethod("Cash");
+  }
+
+  async function handleSubmitPartialPay(e: React.FormEvent) {
+    e.preventDefault();
+    if (!partialPayTx) return;
+    const tx = partialPayTx;
+    const oldCash = Number(tx.payment_split?.cash) || 0;
+    const oldUpi = Number(tx.payment_split?.upi) || 0;
+    const currentDue = tx.payment_split
+      ? Math.max(0, Number(tx.payment_split.credit) || 0)
+      : Number(tx.amount) || 0;
+    const payAmt = Number(partialPayAmount);
+    if (!Number.isFinite(payAmt) || payAmt <= 0) {
+      alert("Please enter a valid payment amount greater than ₹0.");
+      return;
+    }
+    if (payAmt > currentDue) {
+      alert(`Payment amount cannot exceed remaining due (₹${currentDue.toFixed(2)}).`);
+      return;
+    }
+    const remainingCredit = Math.max(0, Number((currentDue - payAmt).toFixed(2)));
+    const isNowSettled = remainingCredit <= 0;
+    const newSplit: PaymentSplit = {
+      cash: Number((oldCash + (partialPayMethod === "Cash" ? payAmt : 0)).toFixed(2)),
+      upi: Number((oldUpi + (partialPayMethod === "UPI" || partialPayMethod === "Bank Transfer" ? payAmt : 0)).toFixed(2)),
+      credit: remainingCredit,
+    };
+
+    setSavingPartialPay(true);
+    try {
+      const updated = await updateAccountTransaction(tx.id, {
+        is_settled: isNowSettled,
+        payment_method: isNowSettled ? partialPayMethod : tx.payment_method,
+        payment_split: newSplit,
+      });
+      if (partialPayMethod === "UPI" || partialPayMethod === "Bank Transfer") {
+        const updatedBank = await creditBankWallet(payAmt);
+        if (updatedBank) {
+          setWallets((prev) => prev.map((w) => (w.id === updatedBank.id ? updatedBank : w)));
+        }
+      }
+      setTransactions((prev) =>
+        prev.map((t) => (t.id === tx.id ? updated || { ...t, is_settled: isNowSettled, payment_split: newSplit } : t))
+      );
+      setPartialPayTx(null);
+      setPartialPayAmount("");
+    } catch (err: any) {
+      console.error(err);
+      alert("Failed to record partial payment: " + (err?.message || err));
+    } finally {
+      setSavingPartialPay(false);
+    }
+  }
+
   // Settle Credit (Mark as Paid)
   async function handleSettleCredit(txId: string, method: PaymentMethod) {
     setSettlingId(txId);
@@ -3438,10 +3503,33 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
                           )}
                         </td>
                         <td className="px-4 py-3.5 text-right font-black text-amber-300 text-base font-mono">
-                          ₹{tx.amount}
+                          {(() => {
+                            const due = tx.payment_split
+                              ? Math.max(0, Number(tx.payment_split.credit) || 0)
+                              : Number(tx.amount) || 0;
+                            const paid = Math.max(0, Number(tx.amount) - due);
+                            return (
+                              <div>
+                                <div>₹{due.toFixed(0)}</div>
+                                {paid > 0 && (
+                                  <div className="text-[10px] font-medium text-emerald-400">
+                                    Paid ₹{paid.toFixed(0)} of ₹{tx.amount}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td className="px-4 py-3.5 text-center">
                           <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={settlingId === tx.id}
+                              onClick={() => openPartialPayModal(tx)}
+                              className="rounded-lg bg-indigo-500/15 border border-indigo-400/40 px-2.5 py-1.5 text-xs font-bold text-indigo-300 hover:bg-indigo-500/25 transition cursor-pointer"
+                            >
+                              Partial
+                            </button>
                             <button
                               type="button"
                               disabled={settlingId === tx.id}
@@ -5288,6 +5376,109 @@ const [showInvoiceModal, setShowInvoiceModal] = useState(false);
           </div>
         </div>
       )}
+
+      {/* Collect Partial Khata Payment Modal */}
+      {partialPayTx && (() => {
+        const due = partialPayTx.payment_split
+          ? Math.max(0, Number(partialPayTx.payment_split.credit) || 0)
+          : Number(partialPayTx.amount) || 0;
+        const paidSoFar = Math.max(0, Number(partialPayTx.amount) - due);
+        const payNum = Number(partialPayAmount) || 0;
+        const remainingAfter = Math.max(0, Number((due - payNum).toFixed(2)));
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setPartialPayTx(null);
+            }}
+          >
+            <form
+              onSubmit={handleSubmitPartialPay}
+              className="w-full max-w-sm rounded-3xl border border-slate-200 dark:border-indigo-800/70 bg-white dark:bg-[#111736] p-6 shadow-2xl space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                  Collect Partial Payment
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setPartialPayTx(null)}
+                  className="rounded-lg p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 dark:border-indigo-800/60 bg-slate-50 dark:bg-indigo-950/50 p-3 text-xs space-y-1">
+                <div className="font-bold text-slate-900 dark:text-white">{partialPayTx.customer_name || "Customer"}</div>
+                <div className="text-slate-500 dark:text-slate-400">{partialPayTx.title}</div>
+                <div className="flex items-center justify-between pt-1.5 border-t border-slate-200 dark:border-indigo-800/50 font-mono">
+                  <span className="text-slate-600 dark:text-slate-300">Total: ₹{partialPayTx.amount}</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">Paid: ₹{paidSoFar.toFixed(0)}</span>
+                  <span className="font-bold text-amber-600 dark:text-amber-400">Due: ₹{due.toFixed(0)}</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 block mb-1">
+                  Amount Received (₹) *
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max={due}
+                  step="any"
+                  required
+                  value={partialPayAmount}
+                  onChange={(e) => setPartialPayAmount(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 dark:border-indigo-800/70 bg-slate-50 dark:bg-indigo-950/50 px-3.5 py-2.5 text-sm font-mono font-bold text-slate-900 dark:text-white outline-none focus:border-indigo-500"
+                />
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                  Remaining after payment: <strong className={remainingAfter <= 0 ? "text-emerald-600" : "text-amber-600"}>₹{remainingAfter.toFixed(0)}</strong>
+                  {remainingAfter <= 0 ? " (Marks Fully Settled)" : ""}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {(["Cash", "UPI"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setPartialPayMethod(m)}
+                    className={`rounded-xl border py-2 text-xs font-bold transition cursor-pointer ${
+                      partialPayMethod === m
+                        ? m === "UPI"
+                          ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-200"
+                          : "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200"
+                        : "border-slate-200 dark:border-indigo-800/70 text-slate-600 dark:text-slate-300"
+                    }`}
+                  >
+                    {m === "UPI" ? "📱 UPI / Bank" : "💵 Cash"}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="submit"
+                  disabled={savingPartialPay}
+                  className="keep-gradient keep-white flex-1 rounded-xl py-2.5 text-xs font-extrabold shadow-md shadow-indigo-500/25 hover:brightness-110 transition disabled:opacity-60 cursor-pointer"
+                  style={{ background: "linear-gradient(135deg, #5b3ff5 0%, #3b82f6 100%)", color: "#ffffff" }}
+                >
+                  {savingPartialPay ? "Saving..." : `Record ₹${payNum || 0} (${partialPayMethod})`}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPartialPayTx(null)}
+                  className="rounded-xl border border-slate-200 dark:border-indigo-800/70 px-4 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        );
+      })()}
     </div>
   );
 }
