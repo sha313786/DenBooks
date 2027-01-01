@@ -4142,15 +4142,54 @@ export default function StaffCounterPage({ initialTab = "invoices", hideShiftWid
                                 <button
                                   type="button"
                                   onClick={async () => {
+                                    const viaUpi = window.confirm(
+                                      `Collect ₹${tx.amount} from ${tx.customer_name || "Customer"}.\n\nClick OK if paid via UPI / Bank (adds to Bank wallet).\nClick Cancel if paid via Cash.`
+                                    );
+                                    const method: PaymentMethod = viaUpi ? "UPI" : "Cash";
+                                    const settledAmt = tx.payment_split
+                                      ? Number(tx.payment_split.credit) || Number(tx.amount) || 0
+                                      : Number(tx.amount) || 0;
+                                    const newSplit = tx.payment_split
+                                      ? {
+                                          cash:
+                                            (Number(tx.payment_split.cash) || 0) +
+                                            (method === "Cash" ? settledAmt : 0),
+                                          upi:
+                                            (Number(tx.payment_split.upi) || 0) +
+                                            (method === "UPI" ? settledAmt : 0),
+                                          credit: 0,
+                                        }
+                                      : {
+                                          cash: method === "Cash" ? settledAmt : 0,
+                                          upi: method === "UPI" ? settledAmt : 0,
+                                          credit: 0,
+                                        };
                                     try {
-                                      await updateAccountTransaction(tx.id, { is_settled: true });
+                                      await updateAccountTransaction(tx.id, {
+                                        is_settled: true,
+                                        payment_method: method,
+                                        payment_split: newSplit,
+                                      });
+                                      if (method === "UPI" && settledAmt > 0) {
+                                        await creditBankWallet(settledAmt);
+                                        const refreshed = await getPortalWallets();
+                                        setWallets(refreshed);
+                                      }
                                       setTransactions((prev) =>
-                                        prev.map((t) => (t.id === tx.id ? { ...t, is_settled: true } : t))
+                                        prev.map((t) =>
+                                          t.id === tx.id
+                                            ? { ...t, is_settled: true, payment_method: method, payment_split: newSplit }
+                                            : t
+                                        )
                                       );
                                       setAllShopTransactions((prev) =>
-                                        prev.map((t) => (t.id === tx.id ? { ...t, is_settled: true } : t))
+                                        prev.map((t) =>
+                                          t.id === tx.id
+                                            ? { ...t, is_settled: true, payment_method: method, payment_split: newSplit }
+                                            : t
+                                        )
                                       );
-                                      alert(`Collected ₹${tx.amount} from ${tx.customer_name || "Customer"}. Marked settled.`);
+                                      alert(`Collected ₹${settledAmt} via ${method}. Marked settled.`);
                                     } catch (e: any) {
                                       alert("Failed to settle due: " + (e?.message || e));
                                     }
